@@ -1,0 +1,32 @@
+# ==============================================================================
+# Ordo Realitas VTT — Git Ignore (Privacidade & Dados Locais do Host)
+# ==============================================================================
+
+# Dependências e ambiente
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Dados vivos de sessão, perfis privados, uploads e túneis (NUNCA versionados)
+data/tabletop_data.json
+data/tabletop_data*.bak*
+data/tabletop_data*.tmp*
+data/tunnel_info.json
+data/sfx_custom.json
+data/sfx_categories.json
+data/profiles/*
+!data/profiles/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+data/sfx/*
+!data/sfx/.gitkeep
+
+# Backups temporários e caches do sistema operacional
+*.tmp
+*.bak
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

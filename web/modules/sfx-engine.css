@@ -1,0 +1,844 @@
+/* web/modules/sfx-engine.css
+   Soundboard Tática de Efeitos Sonoros (SFX) // Ordo Realitas
+   ========================================================================== */
+
+/* 1. Botão do Header [ 🔊 SFX ] */
+.btn-sfx-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #c9a227;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm, 4px);
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.btn-sfx-hud:hover {
+  background: rgba(201, 162, 39, 0.18);
+  border-color: #ffd700;
+  color: #ffd700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(201, 162, 39, 0.3);
+}
+
+.btn-sfx-hud.is-active {
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.3), rgba(245, 158, 11, 0.2));
+  border-color: #ffd700;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.sfx-hud-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* 2. Modal / Drawer da Soundboard */
+.sfx-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 10006;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sfx-drawer-backdrop.is-open {
+  display: flex !important;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sfx-drawer-dialog {
+  width: 90vw;
+  max-width: 780px;
+  max-height: 86vh;
+  background: #080b11;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), 0 0 24px rgba(201, 162, 39, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sfxDialogPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sfxDialogPop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Header */
+.sfx-drawer-header {
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #121824 0%, #0a0e17 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.sfx-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sfx-header-badge {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+  color: #000;
+  background: #c9a227;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+}
+
+.sfx-header-title {
+  margin: 0;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.sfx-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-sfx-header-add {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-header-add:hover {
+  background: rgba(34, 197, 94, 0.3);
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+.btn-sfx-header-cat {
+  background: rgba(201, 162, 39, 0.15);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #ffd700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-header-cat:hover {
+  background: rgba(201, 162, 39, 0.3);
+  border-color: #ffd700;
+  color: #ffffff;
+}
+
+.btn-sfx-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Toolbar: Volume e Ducking */
+.sfx-drawer-toolbar {
+  padding: 10px 18px;
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sfx-volume-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #cbd5e1;
+}
+
+.sfx-volume-slider {
+  width: 110px;
+  accent-color: #c9a227;
+  cursor: pointer;
+}
+
+.sfx-ducking-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sfx-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sfx-checkbox-label input {
+  accent-color: #c9a227;
+  cursor: pointer;
+}
+
+/* Abas de Categoria */
+.sfx-category-tabs {
+  display: flex;
+  background: #0b0f19;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+  flex-shrink: 0;
+}
+
+.sfx-category-tabs::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.sfx-tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #94a3b8;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sfx-tab-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sfx-tab-btn.is-active {
+  color: #ffd700;
+  border-bottom-color: #ffd700;
+  background: rgba(201, 162, 39, 0.08);
+}
+
+/* Grid de Pads */
+.sfx-pads-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.sfx-pads-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+/* Pad Card Individual */
+.sfx-pad-card {
+  background: #111724;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm, 6px);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.sfx-pad-card:hover {
+  background: #162032;
+  border-color: rgba(201, 162, 39, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+.sfx-pad-card:active {
+  transform: scale(0.97);
+}
+
+.sfx-pad-card.is-playing {
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.25) 0%, rgba(17, 23, 36, 0.9) 100%) !important;
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.5), inset 0 0 10px rgba(255, 215, 0, 0.2) !important;
+  animation: sfxPulse 0.6s infinite alternate ease-in-out;
+}
+
+@keyframes sfxPulse {
+  0% { border-color: #c9a227; }
+  100% { border-color: #ffd700; box-shadow: 0 0 22px rgba(255, 215, 0, 0.7); }
+}
+
+.sfx-pad-icon {
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+.sfx-pad-name {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.sfx-pad-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sfx-hotkey-badge {
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #ffd700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sfx-hotkey-badge:hover {
+  background: #c9a227;
+  color: #000;
+  border-color: #ffd700;
+}
+
+.sfx-hotkey-badge.is-binding {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  animation: sfxBindingPulse 0.5s infinite alternate;
+}
+
+@keyframes sfxBindingPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.1); box-shadow: 0 0 10px #ef4444; }
+}
+
+.sfx-pad-duration {
+  font-size: 9px;
+  color: #94a3b8;
+  font-family: monospace;
+}
+
+.btn-sfx-pad-edit {
+  background: none;
+  border: none;
+  color: #c9a227;
+  opacity: 0.75;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-pad-edit:hover {
+  opacity: 1;
+  background: rgba(201, 162, 39, 0.25);
+  transform: scale(1.1);
+}
+
+.btn-sfx-pad-delete {
+  background: none;
+  border: none;
+  color: #ef4444;
+  opacity: 0.65;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-pad-delete:hover {
+  opacity: 1;
+  background: rgba(239, 68, 68, 0.2);
+  transform: scale(1.1);
+}
+
+/* Modal de Upload / Edição de SFX */
+.sfx-upload-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 10010;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.sfx-upload-modal-backdrop.is-open {
+  display: flex !important;
+}
+
+.sfx-upload-modal-dialog {
+  width: 100%;
+  max-width: 500px;
+  background: #0d121c;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: var(--radius-md, 8px);
+  padding: 14px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 20px rgba(201, 162, 39, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  max-height: 94vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sfx-upload-modal-dialog,
+.sfx-upload-modal-dialog *,
+.sfx-upload-modal-dialog *::before,
+.sfx-upload-modal-dialog *::after {
+  box-sizing: border-box;
+}
+
+.sfx-upload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.25);
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+}
+
+.sfx-upload-title {
+  margin: 0;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.btn-sfx-modal-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.btn-sfx-modal-close:hover {
+  color: #ffd700;
+}
+
+.sfx-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sfx-form-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sfx-form-input {
+  background: #151d2c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  color: #f1f5f9;
+  padding: 6px 9px;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+
+.sfx-form-input:focus {
+  border-color: #ffd700;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.25);
+}
+
+.sfx-dropzone {
+  border: 2px dashed rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+  padding: 10px 12px;
+  text-align: center;
+  background: rgba(201, 162, 39, 0.04);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.sfx-dropzone:hover, .sfx-dropzone.drag-over {
+  border-color: #ffd700;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.sfx-dropzone-text {
+  font-size: 12px;
+  color: #cbd5e1;
+  word-break: break-all;
+}
+
+.sfx-url-status-badge {
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  margin-top: 4px;
+  display: none;
+}
+
+.sfx-url-status-badge.is-visible {
+  display: block;
+}
+
+/* Duas colunas responsivas e contidas */
+.sfx-form-cols {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.sfx-col-flex {
+  flex: 1;
+  min-width: 0;
+}
+
+.sfx-col-fixed-sm {
+  width: 76px;
+  min-width: 76px;
+}
+
+/* Seletor de Categoria com Botão Inline de Adicionar Nova */
+.sfx-category-select-wrap {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.btn-sfx-inline-cat {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-inline-cat:hover {
+  background: rgba(34, 197, 94, 0.3);
+  color: #ffffff;
+  border-color: #4ade80;
+}
+
+.sfx-new-category-box {
+  display: none;
+  background: #121927;
+  border: 1px dashed rgba(201, 162, 39, 0.5);
+  border-radius: 4px;
+  padding: 8px;
+  gap: 8px;
+  margin-top: 6px;
+  align-items: center;
+}
+
+.sfx-new-category-box.is-open {
+  display: flex;
+}
+
+.btn-sfx-save-cat {
+  background: #c9a227;
+  border: none;
+  color: #000;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Slider de Volume do SFX no Modal */
+.sfx-modal-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.sfx-modal-volume-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #c9a227;
+  cursor: pointer;
+}
+
+.sfx-modal-volume-val {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd700;
+  min-width: 44px;
+  text-align: right;
+}
+
+.sfx-upload-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.btn-sfx-cancel {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-cancel:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.btn-sfx-confirm {
+  background: linear-gradient(135deg, #c9a227 0%, #f59e0b 100%);
+  border: none;
+  color: #000;
+  padding: 8px 20px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  letter-spacing: 0.6px;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-confirm:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.btn-sfx-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. BOTÃO DESTACAR & MODO JANELA DESTACÁVEL (POPOUT)
+   -------------------------------------------------------------------------- */
+.btn-sfx-header-popout {
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #67e8f9;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-sfx-header-popout:hover {
+  background: rgba(0, 229, 255, 0.24);
+  border-color: #22d3ee;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+}
+
+.sfx-popout-mount {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sfx-drawer-backdrop.sfx-is-popout {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #080b11 !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  z-index: 1 !important;
+}
+
+.sfx-drawer-backdrop.sfx-is-popout .sfx-drawer-dialog {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.sfx-popout-sync-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  background: rgba(20, 83, 45, 0.35);
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.sfx-popout-sync-badge.is-standalone {
+  border-color: rgba(201, 162, 39, 0.45);
+  background: rgba(120, 53, 15, 0.3);
+  color: #fde68a;
+}
+
+.btn-sfx-reincorporate {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e2e8f0;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.4px;
+  transition: all 0.15s ease;
+}
+
+.btn-sfx-reincorporate:hover {
+  background: rgba(201, 162, 39, 0.2);
+  border-color: #c9a227;
+  color: #ffd700;
+}
+
+.sfx-popout-toast-stack {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.sfx-popout-toast {
+  background: rgba(10, 13, 20, 0.96);
+  color: #e2e8f0;
+  border: 1px solid #c9a227;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+
+.sfx-popout-toast.sfx-toast-success { border-color: #22c55e; }
+.sfx-popout-toast.sfx-toast-warning { border-color: #f97316; }

@@ -1,0 +1,27 @@
+{
+  "name": "ordo-realitas-vtt",
+  "version": "1.0.0",
+  "description": "Virtual Tabletop (VTT) auto-hospedável para Ordem Paranormal RPG v1.3 e Sobrevivendo ao Horror — Mesa Tática, Fichas C.R.I.S., Mural Investigativo, Grimório e Voz/Vídeo P2P.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "bun server.js",
+    "dev": "bun --watch server.js",
+    "tunnel": "bun scripts/tunnel.js",
+    "tunnel:py": "python3 scripts/tunnel_manager.py"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "keywords": [
+    "ordem-paranormal",
+    "sobrevivendo-ao-horror",
+    "vtt",
+    "virtual-tabletop",
+    "rpg",
+    "cris",
+    "self-hosted",
+    "bun",
+    "webrtc"
+  ]
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordo Realitas // Mural de Evidências C.R.I.S.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="ordo-design-system.css?v=20261124_01">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mural-stitch.css?v=20261124_01">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>👁️</text></svg>">
+</head>
+<body>
+  <!-- Main Corkboard Container -->
+  <div id="corkboard-container">
+    <canvas id="corkboard-canvas"></canvas>
+    
+    <!-- Atmospheric Visual Overlays -->
+    <div class="corkboard-frame"></div>
+    <div class="lamp-spotlight"></div>
+    
+    <!-- Floating Notification Status Banner -->
+    <div id="status-banner">Iniciando arquivo confidencial...</div>
+    
+    <!-- Canvas Tooltip for Hovered Connections / Items -->
+    <div id="canvas-tooltip"></div>
+
+    <!-- Top Investigation Toolbar -->
+    <header class="top-toolbar">
+      <div class="brand-section">
+        <span class="material-symbols-outlined brand-shield-icon">shield</span>
+        <div class="brand-badge">ORDO REALITAS</div>
+        <div class="board-title">
+          <span>MURAL INVESTIGATIVO</span>
+          <span class="sub">// REDE C.R.I.S.</span>
+        </div>
+      </div>
+
+      <!-- Navigation switch between Lobby, Mural and Tabletop -->
+      <div class="nav-switch-group">
+        <a href="lobby.html" class="nav-link-btn" title="Ir para a Recepção Ordo Realitas"><span class="material-symbols-outlined" style="font-size:14px;">space_dashboard</span> Recepção</a>
+        <span class="nav-link-btn active" title="Página Atual"><span class="material-symbols-outlined" style="font-size:14px;">hub</span> Mural</span>
+        <a href="tabletop.html" class="nav-link-btn" title="Ir para a Mesa Tática Tabletop"><span class="material-symbols-outlined" style="font-size:14px;">grid_4x4</span> Mesa Tática</a>
+      </div>
+
+      <div class="controls-cluster">
+        <!-- Search Input -->
+        <div class="search-box">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="text" id="search-input" class="search-input" placeholder="Buscar pistas, nomes, entidades..." autocomplete="off">
+          <span class="search-shortcut">/</span>
+        </div>
+
+        <!-- Filter: Season -->
+        <select id="season-filter" class="filter-select" title="Filtrar por Temporada">
+          <option value="ALL">Todas as Mídias</option>
+          <option value="Enigma do Medo">Enigma do Medo</option>
+          <option value="Arquivos Secretos">Arquivos Secretos</option>
+          <option value="AOP">A Ordem Paranormal</option>
+          <option value="OSNF">O Segredo na Floresta</option>
+          <option value="Desconjuração">Desconjuração</option>
+          <option value="Calamidade">Calamidade</option>
+          <option value="OSOL">Sinais do Outro Lado</option>
+          <option value="Quarentena">Quarentena</option>
+          <option value="Hexatombe">Hexatombe</option>
+        </select>
+
+        <!-- Filter: Status -->
+        <select id="status-filter" class="filter-select" title="Filtrar por Status Canônico">
+          <option value="ALL">Todos os Status</option>
+          <option value="Canônico">Canônico</option>
+          <option value="Extra-Sessão">Extra-Sessão</option>
+          <option value="Teoria">Teoria</option>
+          <option value="Ponta Solta">Ponta Solta</option>
+        </select>
+
+        <!-- Filter: Category -->
+        <select id="category-filter" class="filter-select" title="Filtrar por Categoria">
+          <option value="ALL">Categorias</option>
+          <option value="Personagem">Personagens</option>
+          <option value="Criatura">Criaturas</option>
+          <option value="Relíquia">Relíquias</option>
+          <option value="Organização">Organizações</option>
+          <option value="Local">Locais</option>
+          <option value="Documento">Documentos & Arquivos</option>
+          <option value="Teoria">Teorias</option>
+          <option value="Ponta Solta">Pontas Soltas</option>
+        </select>
+
+        <!-- Re-organize / Auto-cluster Layout -->
+        <button id="btn-organize" class="btn-tool" title="Reorganizar pistas em polos investigativos">
+          <span class="material-symbols-outlined">account_tree</span>
+          <span class="btn-label-text">Organizar</span>
+        </button>
+
+        <!-- Reset to Default Layout -->
+        <button id="btn-reset-layout" class="btn-tool" title="Restaurar posições canônicas originais do mural">
+          <span class="material-symbols-outlined">restart_alt</span>
+          <span class="btn-label-text">Padrão</span>
+        </button>
+
+        <!-- Reset Camera View -->
+        <button id="btn-reset-view" class="btn-tool" title="Centralizar visualização do mural">
+          <span class="material-symbols-outlined">my_location</span>
+          <span class="btn-label-text">Centralizar</span>
+        </button>
+
+        <!-- Audio toggle -->
+        <button id="btn-sound-toggle" class="btn-tool btn-icon-only" title="Ativar/Desativar Efeitos Sonoros Investigativos">
+          <span id="sound-icon" class="material-symbols-outlined">volume_off</span>
+        </button>
+
+        <!-- Telemetry & Performance -->
+        <div class="hud-telemetry">
+          <div class="telemetry-item" title="Nós visíveis">
+            <span>PISTAS</span>
+            <span id="node-count" class="telemetry-value">0</span>
+          </div>
+          <div class="telemetry-item" title="Conexões ativas">
+            <span>FIOS</span>
+            <span id="link-count" class="telemetry-value">0</span>
+          </div>
+          <div class="telemetry-item" title="Taxa de atualização de quadros">
+            <span id="fps-indicator" class="telemetry-value high">60 FPS</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom Cord Color Legend -->
+    <div class="bottom-legend">
+      <div class="legend-title"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">timeline</span> LIGAÇÕES:</div>
+      <div class="legend-items">
+        <div class="legend-item red" data-type="conflito" title="Clique para isolar conflitos e mortes">
+          <span class="legend-color"></span>
+          <span>Conflito / Morte</span>
+        </div>
+        <div class="legend-item yellow" data-type="teoria" title="Clique para isolar teorias e hipóteses">
+          <span class="legend-color"></span>
+          <span>Teoria / Suspeita</span>
+        </div>
+        <div class="legend-item blue" data-type="alianca" title="Clique para isolar alianças e laços canônicos">
+          <span class="legend-color"></span>
+          <span>Aliança / Canônico</span>
+        </div>
+        <div class="legend-item purple" data-type="paranormal" title="Clique para isolar manifestações do Outro Lado">
+          <span class="legend-color"></span>
+          <span>Paranormal / Relíquia</span>
+        </div>
+        <div class="legend-item orange" data-type="ponta_solta" title="Clique para isolar pontas soltas">
+          <span class="legend-color"></span>
+          <span>Ponta Solta</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Cluster -->
+    <div class="view-nav-cluster">
+      <button id="btn-zoom-in" class="btn-nav-circle" title="Aproximar (+)"><span class="material-symbols-outlined">add</span></button>
+      <button id="btn-zoom-out" class="btn-nav-circle" title="Afastar (-)"><span class="material-symbols-outlined">remove</span></button>
+      <button id="btn-fit-all" class="btn-nav-circle" title="Enquadrar todas as pistas"><span class="material-symbols-outlined">fit_screen</span></button>
+    </div>
+
+    <!-- Dossier Slide-in Drawer -->
+    <aside id="dossier-drawer" aria-label="Dossiê Confidencial">
+      <div class="dossier-stamp-header">
+        <button id="btn-close-drawer" class="btn-close-drawer" title="Fechar dossiê"><span class="material-symbols-outlined">close</span></button>
+        <div class="classified-stamp">ARQUIVO C.R.I.S // ULTRASECRETO</div>
+        <div class="dossier-title-area">
+          <h2 id="dossier-name" class="dossier-name">Carregando...</h2>
+          <div id="dossier-badges" class="dossier-badges">
+            <span id="badge-status" class="dossier-badge badge-canon">CANÔNICO</span>
+            <span id="badge-category" class="dossier-badge">PERSONAGEM</span>
+            <span id="badge-season" class="dossier-badge">OSNF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-content">
+        <!-- Polaroid Photo -->
+        <div class="dossier-photo-wrapper">
+          <div class="dossier-tape"></div>
+          <img id="dossier-photo" class="dossier-photo" src="" alt="Registro Visual">
+          <div id="dossier-caption" class="dossier-photo-caption">EVIDÊNCIA FOTOGRÁFICA REGISTRADA</div>
+        </div>
+
+        <!-- Section: Threat / Affinity -->
+        <div class="dossier-section">
+          <div class="section-label">Nível de Ameaça / Afinidade</div>
+          <p id="dossier-threat" class="dossier-summary-text">Avaliando índice paranormal...</p>
+        </div>
+
+        <!-- Section: Summary -->
+        <div class="dossier-section">
+          <div class="section-label">Relatório Investigativo</div>
+          <p id="dossier-summary" class="dossier-summary-text">Carregando transcrição dos agentes...</p>
+        </div>
+
+        <!-- Section: Connections -->
+        <div class="dossier-section">
+          <div class="section-label">Conexões Mapeadas no Mural</div>
+          <div id="dossier-connections" class="connections-list">
+            <!-- Dynamic connection cards inserted here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="dossier-footer">
+        <button id="btn-dossier-focus" class="btn-dossier-action btn-focus-node">
+          <span class="material-symbols-outlined" style="font-size:16px;">my_location</span>
+          <span>Focar no Mural</span>
+        </button>
+        <a id="dossier-wiki-link" class="btn-dossier-action btn-wiki-link" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+          <span>Wiki da Ordem</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scripts -->
+  <script src="canvas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

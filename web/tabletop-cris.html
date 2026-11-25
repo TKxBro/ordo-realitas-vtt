@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C.R.I.S - Centro de Reconhecimento e Intervenção Sobrenatural // Mesa de Dossiês</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="ordo-design-system.css?v=20261124_01">
+  <link rel="stylesheet" href="tabletop-cris.css?v=20261105_09">
+  <link rel="stylesheet" href="modules/rituals-engine.css?v=20261109_01">
+  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261124_01">
+  <link rel="stylesheet" href="tabletop-cris-stitch.css?v=20261124_01">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>👁️</text></svg>">
+</head>
+<body class="cris-body">
+
+  <!-- TOP TACTICAL HEADER (STITCH C.R.I.S. EXTERNALIZADO) -->
+  <header class="cris-master-desk-header stitch-cris-header">
+    <div class="desk-left-brand">
+      <div class="stitch-cris-emblem">
+        <span class="material-symbols-outlined">shield</span>
+      </div>
+      <div class="desk-brand-titles">
+        <div class="stitch-cris-brand-row">
+          <span class="desk-logo-badge">C.R.I.S.</span>
+          <span class="stitch-cris-ver">V4.2</span>
+        </div>
+        <span class="brand-title">ORDO REALITAS // TERMINAL TÁTICO</span>
+      </div>
+    </div>
+
+    <!-- PASTAS DE DOCUMENTOS (Ficha de Players, Monstros, Props) -->
+    <nav class="manila-tabs-container">
+      <button id="tab-folder-players" class="manila-tab-btn tab-players active" data-folder="players" title="Dossiês dos Agentes da Campanha Ativa">
+        <span class="tab-folder-label">Ficha Players</span>
+        <span class="tab-folder-badge badge-gold" id="badge-players-count">4</span>
+      </button>
+
+      <button id="tab-folder-monsters" class="manila-tab-btn tab-monsters" data-folder="monsters" title="Bestiário Completo do Outro Lado">
+        <span class="tab-folder-label">Monstros</span>
+        <span class="tab-folder-badge badge-purple" id="badge-monsters-count">16</span>
+      </button>
+
+      <button id="tab-folder-props" class="manila-tab-btn tab-props" data-folder="props" title="Props, NPCs e Evidências">
+        <span class="tab-folder-label">Props &amp; NPCs</span>
+        <span class="tab-folder-badge badge-cyan" id="badge-props-count">18</span>
+      </button>
+
+      <button id="tab-folder-sheet" class="manila-tab-btn tab-sheet" data-folder="cris-sheet" title="Ficha Individual Completa C.R.I.S." onclick="const v=document.getElementById('folder-view-cris-sheet'); if(v){document.querySelectorAll('.manila-folder-view').forEach(s=>s.style.display='none'); v.style.display='block'; document.querySelectorAll('.manila-tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active');}">
+        <span class="tab-folder-label">Ficha Individual C.R.I.S</span>
+      </button>
+    </nav>
+
+    <div class="desk-right-actions">
+      <div id="cris-sync-status" class="sync-pill online" title="Status da sincronização em tempo real via BroadcastChannel com a Mesa Tática">
+        <span class="sync-dot"></span>
+        <span class="sync-text">SINCRONIZADO COM A MESA</span>
+      </div>
+
+      <a href="lobby.html" class="cris-btn-header" title="Voltar para a Recepção / Lobby" style="text-decoration: none;">
+        <span class="material-symbols-outlined">apartment</span>
+        <span class="btn-text">Lobby</span>
+      </a>
+
+      <button id="btn-toggle-cris-log" class="cris-btn-header" title="Abrir Histórico do Log de Batalha">
+        <span class="material-symbols-outlined">swords</span>
+        <span class="btn-text">Log de Batalha</span>
+      </button>
+
+      <button id="btn-open-portrait-modal" class="cris-btn-header" title="Configurar Retratos Reativos">
+        <span class="material-symbols-outlined">photo_library</span>
+        <span class="btn-text">Retratos Reativos</span>
+      </button>
+
+      <button id="btn-reincorporate" class="cris-btn-reinc" title="Reincorporar à Mesa / Fechar Janela">
+        <span class="material-symbols-outlined">call_received</span>
+        <span class="btn-text">Reincorporar / Fechar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR OPERACIONAL ESQUERDA (STITCH C.R.I.S. EXTERNALIZADO) -->
+  <aside class="stitch-cris-sidebar" aria-label="Navegação Rápida C.R.I.S.">
+    <div class="cris-sb-block">
+      <div class="cris-sb-title">TELEMETRIA OPERACIONAL</div>
+      <div class="cris-sb-metric">
+        <span>MEMÓRIA HUD</span>
+        <strong class="m-cyan">64 MB/s</strong>
+      </div>
+      <div class="cris-sb-metric">
+        <span>LATÊNCIA WEBRTC</span>
+        <strong class="m-gold">14 ms</strong>
+      </div>
+    </div>
+
+    <div class="cris-sb-block">
+      <div class="cris-sb-title">CONTROLE RÁPIDO DE CAMPO</div>
+      <button type="button" class="cris-sb-nav-btn active" data-sb-target="tab-folder-players" onclick="document.getElementById('tab-folder-players')?.click()">
+        <span class="material-symbols-outlined ico-gold">badge</span>
+        <span>AGENTES EM CAMPO</span>
+      </button>
+      <button type="button" class="cris-sb-nav-btn" data-sb-target="tab-folder-monsters" onclick="document.getElementById('tab-folder-monsters')?.click()">
+        <span class="material-symbols-outlined ico-purple">skull</span>
+        <span>AMEAÇAS &amp; CRIATURAS</span>
+      </button>
+      <button type="button" class="cris-sb-nav-btn" data-sb-target="tab-folder-props" onclick="document.getElementById('tab-folder-props')?.click()">
+        <span class="material-symbols-outlined ico-cyan">inventory_2</span>
+        <span>PROPS &amp; ITENS PARANORMAIS</span>
+      </button>
+      <button type="button" class="cris-sb-nav-btn" data-sb-target="tab-folder-sheet" onclick="document.getElementById('tab-folder-sheet')?.click()">
+        <span class="material-symbols-outlined ico-gold">assignment_ind</span>
+        <span>FICHA INDIVIDUAL C.R.I.S</span>
+      </button>
+    </div>
+
+    <div class="cris-sb-footer-card">
+      <div class="cris-sb-footer-head">
+        <span>SIGILO ORDO</span>
+        <span class="m-gold">NÍVEL 4</span>
+      </div>
+      <p>Terminal homologado para visualização em segundo display tático.</p>
+    </div>
+  </aside>
+
+  <!-- MANILA FOLDER MAIN WORKSPACE -->
+  <main class="manila-desk-main">
+
+    <!-- ======================================================== -->
+    <!-- PASTA 1: FICHA DE PLAYERS DA CAMPANHA ATIVA -->
+    <!-- ======================================================== -->
+    <section id="folder-view-players" class="manila-folder-view active">
+      <div class="manila-folder-head green-accent">
+        <div class="folder-stamp-row">
+          <span class="folder-stamp green-stamp">ARQUIVO CONFIDENCIAL // ORDO REALITAS</span>
+          <span class="folder-tab-title-tag">📁 PASTA 01 // AGENTES DA CAMPANHA</span>
+        </div>
+        <div class="folder-title-row">
+          <div>
+            <h1 class="folder-heading">DOSSIÊS DOS JOGADORES DA CAMPANHA</h1>
+            <p class="folder-desc">Mesa com as fichas dos agentes ativos nesta campanha. Ajuste vitais (PV/SAN/PE), role dados de atributos e ataques em tempo real.</p>
+          </div>
+          <div class="folder-action-group">
+            <div class="camp-select-box">
+              <label for="cris-campaign-selector" class="camp-lbl">CAMPANHA ATIVA:</label>
+              <select id="cris-campaign-selector" class="folder-campaign-select">
+                <option value="osnf">O Segredo na Floresta</option>
+                <option value="quarentena">Quarentena / Panacea</option>
+                <option value="desconjuracao">Desconjuração</option>
+                <option value="calamidade">Calamidade</option>
+              </select>
+            </div>
+            <div class="layout-toggle-group">
+              <span class="layout-lbl">COLUNAS:</span>
+              <button class="btn-layout-col active" data-cols="auto">Mesa Completa</button>
+              <button class="btn-layout-col" data-cols="2">2 Colunas</button>
+              <button class="btn-layout-col" data-cols="3">3 Colunas</button>
+              <button class="btn-layout-col" data-cols="4">4 Colunas</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID COM AS FICHAS COMPACTAS/DOSSIÊS DE TODOS OS PLAYERS DA CAMPANHA -->
+      <div id="players-dossiers-grid" class="players-dossiers-grid layout-auto">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- PASTA 2: MONSTROS (TODOS DO SISTEMA + ARRASTAR/INVOCAR) -->
+    <!-- ======================================================== -->
+    <section id="folder-view-monsters" class="manila-folder-view" style="display: none;">
+      <div class="manila-folder-head magenta-accent">
+        <div class="folder-stamp-row">
+          <span class="folder-stamp magenta-stamp">ARQUIVO DE AMEAÇAS // NÍVEL ÔMEGA</span>
+          <span class="folder-tab-title-tag">📁 PASTA 02 // BESTIÁRIO DO OUTRO LADO</span>
+        </div>
+        <div class="folder-title-row">
+          <div>
+            <h1 class="folder-heading">BESTIÁRIO DO SISTEMA ORDEM PARANORMAL</h1>
+            <p class="folder-desc">Todas as criaturas e chefes catalogados do sistema. Arraste para a mesa tática ou clique em "➕ Invocar na Mesa".</p>
+          </div>
+          <div class="folder-search-wrap">
+            <input type="text" id="monsters-search-input" class="folder-search-input" placeholder="🔍 Buscar monstro por nome, VD, elemento...">
+          </div>
+        </div>
+
+        <!-- SUBPASTAS DE MONSTROS (Monstros Comuns, Bosses, Elementos) -->
+        <div class="folder-subtabs-strip">
+          <button class="folder-subtab-btn active" data-subfilter="all">📁 Todas as Ameaças (<span id="count-monsters-all">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="comum">📁 Monstros Comuns (<span id="count-monsters-comum">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="boss">📁 Bosses & Relíquias (<span id="count-monsters-boss">0</span>)</button>
+          <span class="subtab-divider">|</span>
+          <button class="folder-subtab-btn elem-tag elem-sangue" data-subfilter="elem:Sangue">🩸 Sangue</button>
+          <button class="folder-subtab-btn elem-tag elem-morte" data-subfilter="elem:Morte">💀 Morte</button>
+          <button class="folder-subtab-btn elem-tag elem-energia" data-subfilter="elem:Energia">⚡ Energia</button>
+          <button class="folder-subtab-btn elem-tag elem-conhecimento" data-subfilter="elem:Conhecimento">👁️ Conhecimento</button>
+          <button class="folder-subtab-btn elem-tag elem-medo" data-subfilter="elem:Medo">🌀 Medo</button>
+        </div>
+      </div>
+
+      <!-- GRID DE CARDS DE MONSTROS -->
+      <div id="monsters-cards-grid" class="cards-catalogue-grid">
+        <!-- Renderizado dinamicamente -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- PASTA 3: PROPS (NPCS, EVIDÊNCIAS, ASSETS DE CENÁRIO) -->
+    <!-- ======================================================== -->
+    <section id="folder-view-props" class="manila-folder-view" style="display: none;">
+      <div class="manila-folder-head teal-accent">
+        <div class="folder-stamp-row">
+          <span class="folder-stamp teal-stamp">CATÁLOGO OPERACIONAL // ORDO REALITAS</span>
+          <span class="folder-tab-title-tag">📁 PASTA 03 // PROPS, NPCS & EVIDÊNCIAS</span>
+        </div>
+        <div class="folder-title-row">
+          <div>
+            <h1 class="folder-heading">RECURSOS DE INVESTIGAÇÃO & AMBIENTAÇÃO</h1>
+            <p class="folder-desc">NPCs de apoio, evidências com pistas de investigação e assets de cena. Arraste para o mapa ou clique em "➕ Invocar na Mesa".</p>
+          </div>
+          <div class="folder-search-wrap">
+            <input type="text" id="props-search-input" class="folder-search-input" placeholder="🔍 Buscar por nome, categoria ou pista...">
+          </div>
+        </div>
+
+        <!-- SUBPASTAS DE PROPS (NPCs, Evidências, Assets de Cenário) -->
+        <div class="folder-subtabs-strip">
+          <button class="folder-subtab-btn active" data-subfilter="all">📁 Todos os Itens (<span id="count-props-all">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="npc">👤 NPCs (<span id="count-props-npc">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="evidencia">📜 Evidências (<span id="count-props-evidencia">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="cenario">📦 Asset de Cenário (<span id="count-props-cenario">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- GRID DE CARDS DE PROPS -->
+      <div id="props-cards-grid" class="cards-catalogue-grid">
+        <!-- Renderizado dinamicamente -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- PASTA 4: FICHA C.R.I.S COMPLETA INDIVIDUAL (3 COLUNAS) -->
+    <!-- ======================================================== -->
+    <section id="folder-view-cris-sheet" class="manila-folder-view cris-sheet-detail-view" style="display: none;">
+      <div class="sheet-detail-back-banner" id="cris-folder-back-banner">
+        <button id="btn-back-to-folders" class="btn-folder-back">
+          ◀ Retornar à Mesa de Pastas (Ficha de Players / Monstros / Props)
+        </button>
+        <span class="back-hint" id="back-hint-entity-name">Ficha Individual C.R.I.S Detalhada</span>
+      </div>
+
+      <!-- TOP HEADER OPERACIONAL C.R.I.S -->
+      <div class="cris-sheet-frame-wrap">
+        <header class="cris-header-bar">
+    <div class="header-left">
+      <div class="cris-brand">
+        <span class="cris-logo-badge">C.R.I.S.</span>
+        <div class="cris-brand-text">
+          <span class="brand-title">ORDO REALITAS</span>
+          <span class="brand-sub">TERMINAL TÁTICO // MÓDULO EXTERNO</span>
+        </div>
+      </div>
+
+      <div class="char-picker-group">
+        <label for="cris-char-selector" class="header-lbl">AGENTE / ENTIDADE:</label>
+        <select id="cris-char-selector" class="cris-select-char" title="Selecione o agente ou criatura">
+          <!-- Populado dinamicamente via JS -->
+          <option value="arthur_cervero">Arthur Cervero (Especialista)</option>
+        </select>
+      </div>
+
+      <div id="cris-sync-status" class="sync-pill online" title="Status da sincronização em tempo real via BroadcastChannel com a Mesa Tática">
+        <span class="sync-dot"></span>
+        <span class="sync-text">🟢 Sincronizado com a Mesa</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="cris-agent-core-info">
+        <div class="info-field-row">
+          <div class="field-item name-field">
+            <span class="field-lbl">NOME DO AGENTE</span>
+            <input type="text" id="cris-header-name" class="cris-in-name" value="Arthur Cervero" placeholder="Nome do Personagem" title="Clique para editar o nome">
+          </div>
+          <div class="field-item class-field">
+            <span class="field-lbl">CLASSE & TRILHA</span>
+            <input type="text" id="cris-header-class" class="cris-in-class" value="Especialista (Negociador)" placeholder="Classe / Trilha">
+          </div>
+          <div class="field-item origin-field">
+            <span class="field-lbl">ORIGEM</span>
+            <input type="text" id="cris-header-origin" class="cris-in-origin" value="Músico" placeholder="Origem">
+          </div>
+        </div>
+
+        <div class="info-meta-row">
+          <div class="meta-item">
+            <span class="field-lbl">NEX</span>
+            <select id="cris-header-nex" class="cris-header-select">
+              <option value="5%">5% (NEX 1)</option>
+              <option value="10%">10% (NEX 2)</option>
+              <option value="15%">15% (NEX 3)</option>
+              <option value="20%">20% (NEX 4)</option>
+              <option value="25%">25% (NEX 5)</option>
+              <option value="30%">30% (NEX 6)</option>
+              <option value="35%">35% (NEX 7)</option>
+              <option value="40%">40% (NEX 8)</option>
+              <option value="45%">45% (NEX 9)</option>
+              <option value="50%" selected>50% (NEX 10)</option>
+              <option value="55%">55% (NEX 11)</option>
+              <option value="60%">60% (NEX 12)</option>
+              <option value="65%">65% (NEX 13)</option>
+              <option value="70%">70% (NEX 14)</option>
+              <option value="75%">75% (NEX 15)</option>
+              <option value="80%">80% (NEX 16)</option>
+              <option value="85%">85% (NEX 17)</option>
+              <option value="90%">90% (NEX 18)</option>
+              <option value="95%">95% (NEX 19)</option>
+              <option value="99%">99% (NEX 20)</option>
+            </select>
+          </div>
+
+          <div class="meta-item">
+            <span class="field-lbl">PATENTE</span>
+            <select id="cris-header-patent" class="cris-header-select">
+              <option value="Mundano">Mundano</option>
+              <option value="Recruta">Recruta</option>
+              <option value="Operador">Operador</option>
+              <option value="Agente especial" selected>Agente Especial</option>
+              <option value="Oficial de operações">Oficial de Operações</option>
+              <option value="Agente de elite">Agente de Elite</option>
+            </select>
+          </div>
+
+          <div class="meta-item">
+            <span class="field-lbl">PRESTÍGIO</span>
+            <input type="number" id="cris-header-prestige" class="cris-header-num" value="50" min="0" step="5">
+          </div>
+
+          <div class="meta-item speed-item">
+            <span class="field-lbl">DESLOCAMENTO</span>
+            <div class="speed-inputs-wrap">
+              <input type="number" id="cris-speed-m" class="cris-header-num-small" value="9" min="0" step="1.5">
+              <span class="speed-unit">m /</span>
+              <input type="number" id="cris-speed-q" class="cris-header-num-small" value="6" min="0" step="1">
+              <span class="speed-unit">q</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <a href="lobby.html" class="cris-btn-header" title="Voltar para a Recepção / Lobby" style="text-decoration: none;">
+        <span class="btn-icon">🏢</span>
+        <span class="btn-text">Lobby</span>
+      </a>
+
+      <button id="btn-toggle-cris-log" class="cris-btn-header" title="Abrir Histórico do Log de Batalha">
+        <span class="btn-icon">⚔️</span>
+        <span class="btn-text">Log</span>
+      </button>
+
+      <button id="btn-open-portrait-modal" class="cris-btn-header" title="Configurar as 5 Fotos Reativas do Personagem">
+        <span class="btn-icon">🖼️</span>
+        <span class="btn-text">Retratos Reativos</span>
+      </button>
+
+      <button id="btn-reincorporate" class="cris-btn-reinc" title="Reincorporar à Mesa / Fechar Janela">
+        <span class="btn-icon">⇲</span>
+        <span class="btn-text">Reincorporar / Fechar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL DE 3 COLUNAS C.R.I.S -->
+  <main class="cris-main-layout">
+
+    <!-- ============================================================= -->
+    <!-- COLUNA 1: ESTATÍSTICAS & VITAIS (Left Column) -->
+    <!-- ============================================================= -->
+    <aside class="cris-col cris-col-stats">
+
+      <!-- FOTO REATIVA COM 5 ESTADOS -->
+      <section class="cris-card card-portrait">
+        <div class="portrait-wrapper">
+          <div id="cris-portrait-frame" class="portrait-frame state-normal">
+            <img id="cris-portrait-img" src="assets/thumbnails/arthur_cervero.webp" alt="Foto do Agente" class="portrait-img">
+            <div id="cris-reactive-badge" class="reactive-badge badge-normal">NORMAL</div>
+          </div>
+        </div>
+        <div class="portrait-footer">
+          <span class="slogan-badge">SOBREVIVENDO AO HORROR</span>
+        </div>
+      </section>
+
+      <!-- SIGILO PENTAGRAMA SVG DOS 5 ATRIBUTOS -->
+      <section class="cris-card card-sigil">
+        <div class="card-head-compact">
+          <h3 class="card-title">ATRIBUTOS</h3>
+          <span class="card-subtitle">Clique no nó para rolar d20</span>
+        </div>
+
+        <div class="sigil-container" title="Clique em um atributo para rolar o teste com CrisEngine">
+          <svg viewBox="0 0 320 280" class="cris-attr-svg" id="cris-attr-sigil">
+            <!-- Circunferências rituais externas -->
+            <circle cx="160" cy="140" r="124" fill="none" stroke="rgba(163, 71, 255, 0.2)" stroke-width="1.5" stroke-dasharray="6,4" />
+            <circle cx="160" cy="140" r="100" fill="none" stroke="rgba(255, 255, 255, 0.18)" stroke-width="1.2" />
+            
+            <!-- Linhas de conexão do pentagrama -->
+            <polygon points="160,46 218,216 74,110 246,110 102,216" fill="none" stroke="rgba(163, 71, 255, 0.4)" stroke-width="1.8" />
+
+            <!-- Nó Central: C.R.I.S / ORDO -->
+            <g class="sigil-center-node">
+              <circle cx="160" cy="140" r="38" fill="#121212" stroke="#A347FF" stroke-width="2" />
+              <circle cx="160" cy="140" r="34" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="3,2" />
+              <text x="160" y="144" text-anchor="middle" class="sigil-center-text">SIGILO</text>
+            </g>
+
+            <!-- Nó 1: AGI (Agilidade - Top: 160, 46) -->
+            <g class="sigil-attr-node" data-attr="AGI" id="node-attr-agi" cursor="pointer">
+              <circle cx="160" cy="46" r="32" class="node-bg" />
+              <circle cx="160" cy="46" r="35" class="node-ring" />
+              <text x="160" y="42" text-anchor="middle" class="node-val" id="sigil-agi-val">3</text>
+              <text x="160" y="55" text-anchor="middle" class="node-name">AGILIDADE</text>
+              <text x="160" y="66" text-anchor="middle" class="node-abbr">AGI</text>
+            </g>
+
+            <!-- Nó 2: FOR (Força - Top-Left: 74, 110) -->
+            <g class="sigil-attr-node" data-attr="FOR" id="node-attr-for" cursor="pointer">
+              <circle cx="74" cy="110" r="32" class="node-bg" />
+              <circle cx="74" cy="110" r="35" class="node-ring" />
+              <text x="74" y="106" text-anchor="middle" class="node-val" id="sigil-for-val">1</text>
+              <text x="74" y="119" text-anchor="middle" class="node-name">FORÇA</text>
+              <text x="74" y="130" text-anchor="middle" class="node-abbr">FOR</text>
+            </g>
+
+            <!-- Nó 3: INT (Intelecto - Top-Right: 246, 110) -->
+            <g class="sigil-attr-node" data-attr="INT" id="node-attr-int" cursor="pointer">
+              <circle cx="246" cy="110" r="32" class="node-bg" />
+              <circle cx="246" cy="110" r="35" class="node-ring" />
+              <text x="246" y="106" text-anchor="middle" class="node-val" id="sigil-int-val">3</text>
+              <text x="246" y="119" text-anchor="middle" class="node-name">INTELECTO</text>
+              <text x="246" y="130" text-anchor="middle" class="node-abbr">INT</text>
+            </g>
+
+            <!-- Nó 4: PRE (Presença - Bottom-Left: 102, 216) -->
+            <g class="sigil-attr-node" data-attr="PRE" id="node-attr-pre" cursor="pointer">
+              <circle cx="102" cy="216" r="32" class="node-bg" />
+              <circle cx="102" cy="216" r="35" class="node-ring" />
+              <text x="102" y="212" text-anchor="middle" class="node-val" id="sigil-pre-val">4</text>
+              <text x="102" y="225" text-anchor="middle" class="node-name">PRESENÇA</text>
+              <text x="102" y="236" text-anchor="middle" class="node-abbr">PRE</text>
+            </g>
+
+            <!-- Nó 5: VIG (Vigor - Bottom-Right: 218, 216) -->
+            <g class="sigil-attr-node" data-attr="VIG" id="node-attr-vig" cursor="pointer">
+              <circle cx="218" cy="216" r="32" class="node-bg" />
+              <circle cx="218" cy="216" r="35" class="node-ring" />
+              <text x="218" y="212" text-anchor="middle" class="node-val" id="sigil-vig-val">2</text>
+              <text x="218" y="225" text-anchor="middle" class="node-name">VIGOR</text>
+              <text x="218" y="236" text-anchor="middle" class="node-abbr">VIG</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Controles rápidos de edição de atributos -->
+        <div class="attr-quick-adjusters">
+          <div class="attr-adjust-box" data-attr-key="dex">
+            <span class="adj-label">AGI</span>
+            <div class="adj-controls">
+              <button class="btn-adj-mini" data-action="dec" data-attr-key="dex">-</button>
+              <input type="number" id="in-attr-dex" class="in-adj-val" value="3" min="0" max="10">
+              <button class="btn-adj-mini" data-action="inc" data-attr-key="dex">+</button>
+            </div>
+          </div>
+          <div class="attr-adjust-box" data-attr-key="str">
+            <span class="adj-label">FOR</span>
+            <div class="adj-controls">
+              <button class="btn-adj-mini" data-action="dec" data-attr-key="str">-</button>
+              <input type="number" id="in-attr-str" class="in-adj-val" value="1" min="0" max="10">
+              <button class="btn-adj-mini" data-action="inc" data-attr-key="str">+</button>
+            </div>
+          </div>
+          <div class="attr-adjust-box" data-attr-key="int">
+            <span class="adj-label">INT</span>
+            <div class="adj-controls">
+              <button class="btn-adj-mini" data-action="dec" data-attr-key="int">-</button>
+              <input type="number" id="in-attr-int" class="in-adj-val" value="3" min="0" max="10">
+              <button class="btn-adj-mini" data-action="inc" data-attr-key="int">+</button>
+            </div>
+          </div>
+          <div class="attr-adjust-box" data-attr-key="pre">
+            <span class="adj-label">PRE</span>
+            <div class="adj-controls">
+              <button class="btn-adj-mini" data-action="dec" data-attr-key="pre">-</button>
+              <input type="number" id="in-attr-pre" class="in-adj-val" value="4" min="0" max="10">
+              <button class="btn-adj-mini" data-action="inc" data-attr-key="pre">+</button>
+            </div>
+          </div>
+          <div class="attr-adjust-box" data-attr-key="con">
+            <span class="adj-label">VIG</span>
+            <div class="adj-controls">
+              <button class="btn-adj-mini" data-action="dec" data-attr-key="con">-</button>
+              <input type="number" id="in-attr-con" class="in-adj-val" value="2" min="0" max="10">
+              <button class="btn-adj-mini" data-action="inc" data-attr-key="con">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BARRAS DE VITAIS (PV, SAN, PE) -->
+      <section class="cris-card card-vitals">
+        <div class="card-head-compact">
+          <h3 class="card-title">VITAIS DO AGENTE</h3>
+          <span class="card-subtitle">Sincronização em tempo real</span>
+        </div>
+
+        <!-- VIDA (PV) -->
+        <div class="vital-block pv-block">
+          <div class="vital-header">
+            <div class="vital-label-group">
+              <span class="vital-icon">🩸</span>
+              <span class="vital-name">PONTOS DE VIDA</span>
+            </div>
+            <div class="vital-inputs-wrap">
+              <input type="number" id="cris-pv-current" class="vital-num-in" value="48" min="0">
+              <span class="vital-slash">/</span>
+              <input type="number" id="cris-pv-max" class="vital-num-in max-in" value="52" min="1">
+            </div>
+          </div>
+
+          <div class="vital-bar-track">
+            <div id="cris-pv-bar" class="vital-bar-fill pv-fill" style="width: 92%;"></div>
+            <span id="cris-pv-percent" class="vital-bar-percent">92%</span>
+          </div>
+
+          <div class="vital-quick-btns">
+            <button class="btn-quick-delta" data-vital="pv" data-delta="-5">-5</button>
+            <button class="btn-quick-delta" data-vital="pv" data-delta="-1">-1</button>
+            <button class="btn-quick-delta" data-vital="pv" data-delta="1">+1</button>
+            <button class="btn-quick-delta" data-vital="pv" data-delta="5">+5</button>
+          </div>
+        </div>
+
+        <!-- SANIDADE (SAN) -->
+        <div class="vital-block san-block">
+          <div class="vital-header">
+            <div class="vital-label-group">
+              <span class="vital-icon">🧠</span>
+              <span class="vital-name">SANIDADE</span>
+            </div>
+            <div class="vital-inputs-wrap">
+              <input type="number" id="cris-san-current" class="vital-num-in" value="55" min="0">
+              <span class="vital-slash">/</span>
+              <input type="number" id="cris-san-max" class="vital-num-in max-in" value="60" min="1">
+            </div>
+          </div>
+
+          <div class="vital-bar-track">
+            <div id="cris-san-bar" class="vital-bar-fill san-fill" style="width: 91%;"></div>
+            <span id="cris-san-percent" class="vital-bar-percent">91%</span>
+          </div>
+
+          <div class="vital-quick-btns">
+            <button class="btn-quick-delta" data-vital="san" data-delta="-5">-5</button>
+            <button class="btn-quick-delta" data-vital="san" data-delta="-1">-1</button>
+            <button class="btn-quick-delta" data-vital="san" data-delta="1">+1</button>
+            <button class="btn-quick-delta" data-vital="san" data-delta="5">+5</button>
+          </div>
+        </div>
+
+        <!-- PONTOS DE ESFORÇO (PE) -->
+        <div class="vital-block pe-block">
+          <div class="vital-header">
+            <div class="vital-label-group">
+              <span class="vital-icon">⚡</span>
+              <span class="vital-name">ESFORÇO (PE)</span>
+            </div>
+            <div class="vital-inputs-wrap">
+              <input type="number" id="cris-pe-current" class="vital-num-in" value="38" min="0">
+              <span class="vital-slash">/</span>
+              <input type="number" id="cris-pe-max" class="vital-num-in max-in" value="45" min="1">
+            </div>
+          </div>
+
+          <div class="vital-bar-track">
+            <div id="cris-pe-bar" class="vital-bar-fill pe-fill" style="width: 84%;"></div>
+            <span id="cris-pe-percent" class="vital-bar-percent">84%</span>
+          </div>
+
+          <div class="vital-quick-btns">
+            <button class="btn-quick-delta" data-vital="pe" data-delta="-5">-5</button>
+            <button class="btn-quick-delta" data-vital="pe" data-delta="-1">-1</button>
+            <button class="btn-quick-delta" data-vital="pe" data-delta="1">+1</button>
+            <button class="btn-quick-delta" data-vital="pe" data-delta="5">+5</button>
+            <div class="pe-turn-badge" title="PE máximo que pode gastar por rodada/turno">
+              <span class="pe-turn-lbl">PE/Turno:</span>
+              <input type="number" id="cris-pe-turn" class="in-pe-turn" value="5" min="1" max="20">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARCAS DE MORTE E LOUCURA -->
+      <section class="cris-card card-conditions">
+        <div class="conditions-grid">
+          <!-- Marcas de Morte -->
+          <div class="condition-box death-box">
+            <div class="cond-head">
+              <span class="cond-title">💀 MARCAS DE MORTE</span>
+              <label class="cris-switch" title="Ativar Modo Morte">
+                <input type="checkbox" id="cris-death-mode-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="marks-row">
+              <label class="mark-label" title="Marca de Morte 1">
+                <input type="checkbox" id="cris-death-mark-0" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+              <label class="mark-label" title="Marca de Morte 2">
+                <input type="checkbox" id="cris-death-mark-1" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+              <label class="mark-label" title="Marca de Morte 3">
+                <input type="checkbox" id="cris-death-mark-2" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Marcas de Loucura -->
+          <div class="condition-box madness-box">
+            <div class="cond-head">
+              <span class="cond-title">🌀 MARCAS DE LOUCURA</span>
+              <label class="cris-switch" title="Ativar Modo Loucura">
+                <input type="checkbox" id="cris-madness-mode-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="marks-row">
+              <label class="mark-label" title="Marca de Loucura 1">
+                <input type="checkbox" id="cris-madness-mark-0" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+              <label class="mark-label" title="Marca de Loucura 2">
+                <input type="checkbox" id="cris-madness-mark-1" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+              <label class="mark-label" title="Marca de Loucura 3">
+                <input type="checkbox" id="cris-madness-mark-2" class="cond-checkbox">
+                <span class="mark-box"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEFESAS (Defesa, Bloqueio, Esquiva) -->
+      <section class="cris-card card-defenses">
+        <div class="card-head-compact">
+          <h3 class="card-title">DEFESAS OPERACIONAIS</h3>
+          <span class="card-subtitle">Calculado via CrisEngine</span>
+        </div>
+
+        <div class="defenses-row">
+          <div class="defense-shield-card">
+            <div class="shield-icon-badge">🛡️</div>
+            <div class="defense-data">
+              <div class="defense-num" id="cris-def-val">17</div>
+              <div class="defense-label">DEFESA</div>
+              <div class="defense-formula" id="cris-def-calc">= 10 + AGI 3 + Equip 4</div>
+            </div>
+          </div>
+
+          <div class="defense-sub-card">
+            <span class="def-sub-lbl">BLOQUEIO</span>
+            <div class="def-sub-val" id="cris-block-val">10</div>
+            <span class="def-sub-desc">Fortitude</span>
+          </div>
+
+          <div class="defense-sub-card">
+            <span class="def-sub-lbl">ESQUIVA</span>
+            <div class="def-sub-val" id="cris-dodge-val">22</div>
+            <span class="def-sub-desc">Defesa + Reflexos</span>
+          </div>
+        </div>
+
+        <div class="defense-extras-row">
+          <label class="defense-extra-lbl" for="cris-def-other-bonus">Bônus Outros de Defesa:</label>
+          <input type="number" id="cris-def-other-bonus" class="cris-in-defextra" value="0" min="-10" max="20">
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ============================================================= -->
+    <!-- COLUNA 2: TABELA COMPLETA DAS 28 PERÍCIAS (Middle Column) -->
+    <!-- ============================================================= -->
+    <section class="cris-col cris-col-skills">
+      <div class="cris-card card-skills-full">
+        <div class="skills-header-bar">
+          <div class="skills-title-group">
+            <h3 class="card-title">PERÍCIAS OPERACIONAIS</h3>
+            <span class="skills-counter" id="cris-skills-count">28 Perícias</span>
+          </div>
+
+          <div class="skills-search-wrap">
+            <input type="text" id="cris-skills-search" class="skills-search-input" placeholder="🔍 Filtrar perícia...">
+          </div>
+        </div>
+
+        <!-- Legenda de Treinamento -->
+        <div class="skills-legend-bar">
+          <span class="legend-chip chip-0">Destreinado (+0)</span>
+          <span class="legend-chip chip-5">Treinado (+5)</span>
+          <span class="legend-chip chip-10">Veterano (+10)</span>
+          <span class="legend-chip chip-15">Expert (+15)</span>
+        </div>
+
+        <!-- Tabela das 28 Perícias Canônicas -->
+        <div class="skills-table-container">
+          <table class="cris-skills-table">
+            <thead>
+              <tr>
+                <th class="th-roll" title="Clique no ícone de dado para rolar o teste">DADO</th>
+                <th class="th-name">PERÍCIA</th>
+                <th class="th-attr" title="Atributo base governante">ATTR</th>
+                <th class="th-training" title="Grau de Treinamento">TREINO</th>
+                <th class="th-other" title="Outros bônus ou modificadores">OUTROS</th>
+                <th class="th-total" title="Bônus total somado">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="cris-skills-tbody">
+              <!-- Populado dinamicamente com as 28 perícias canônicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- COLUNA 3: ABAS DE AÇÃO OFICIAIS C.R.I.S (Right Column) -->
+    <!-- ============================================================= -->
+    <section class="cris-col cris-col-actions">
+      <div class="cris-card card-action-tabs">
+
+        <!-- NAVEGAÇÃO DAS ABAS C.R.I.S -->
+        <nav class="cris-tabs-nav">
+          <button class="cris-tab-btn active" data-tab="attacks">
+            <span class="tab-icon">⚔️</span>
+            <span class="tab-label">Ataques</span>
+          </button>
+          <button class="cris-tab-btn" data-tab="abilities">
+            <span class="tab-icon">✦</span>
+            <span class="tab-label">Habilidades</span>
+          </button>
+          <button class="cris-tab-btn" data-tab="rituals">
+            <span class="tab-icon">👁️</span>
+            <span class="tab-label">Rituais</span>
+          </button>
+          <button class="cris-tab-btn" data-tab="inventory">
+            <span class="tab-icon">🎒</span>
+            <span class="tab-label">Inventário</span>
+          </button>
+          <button class="cris-tab-btn" data-tab="biography">
+            <span class="tab-icon">📜</span>
+            <span class="tab-label">Biografia</span>
+          </button>
+        </nav>
+
+        <!-- CONTEÚDO DAS ABAS -->
+        <div class="cris-tab-content-area">
+
+          <!-- --------------------------------------------------------- -->
+          <!-- ABA 1: ATAQUES -->
+          <!-- --------------------------------------------------------- -->
+          <div class="cris-tab-pane active" id="pane-attacks">
+            <div class="pane-action-bar">
+              <div class="pane-info">
+                <h4 class="pane-title">ARMAS & ATAQUES PREPARADOS</h4>
+                <span class="pane-sub">Clique em "Rolar" para calcular teste e dano com CrisEngine</span>
+              </div>
+              <button id="btn-add-attack" class="btn-cris-primary">
+                <span>+ Novo Ataque</span>
+              </button>
+            </div>
+
+            <div id="cris-attacks-list" class="cris-items-grid">
+              <!-- Populado dinamicamente -->
+            </div>
+          </div>
+
+          <!-- --------------------------------------------------------- -->
+          <!-- ABA 2: HABILIDADES -->
+          <!-- --------------------------------------------------------- -->
+          <div class="cris-tab-pane" id="pane-abilities">
+            <div class="pane-action-bar">
+              <div class="pane-info">
+                <h4 class="pane-title">HABILIDADES DE CLASSE & PODERES PARANORMAIS</h4>
+                <span class="pane-sub">Poderes ativos gastam Pontos de Esforço (PE)</span>
+              </div>
+              <button id="btn-add-ability" class="btn-cris-primary">
+                <span>+ Novo Poder</span>
+              </button>
+            </div>
+
+            <div id="cris-abilities-list" class="cris-items-grid">
+              <!-- Populado dinamicamente -->
+            </div>
+          </div>
+
+          <!-- --------------------------------------------------------- -->
+          <!-- ABA 3: RITUAIS -->
+          <!-- --------------------------------------------------------- -->
+          <div class="cris-tab-pane" id="pane-rituals">
+            <div class="pane-action-bar">
+              <div class="pane-info">
+                <div class="rituals-dt-banner">
+                  <span class="dt-badge-lbl">DT DOS RITUAIS:</span>
+                  <span id="cris-rituals-dt-val" class="dt-badge-val">17</span>
+                  <span class="dt-badge-calc" id="cris-rituals-dt-calc">(10 + PE/Turno 5 + PRE 2)</span>
+                </div>
+              </div>
+              <button id="btn-add-ritual" class="btn-cris-primary">
+                <span>+ Novo Ritual</span>
+              </button>
+            </div>
+
+            <div id="cris-rituals-list" class="cris-items-grid">
+              <!-- Populado dinamicamente -->
+            </div>
+          </div>
+
+          <!-- --------------------------------------------------------- -->
+          <!-- ABA 4: INVENTÁRIO -->
+          <!-- --------------------------------------------------------- -->
+          <div class="cris-tab-pane" id="pane-inventory">
+            <div class="inventory-status-bar">
+              <!-- Carga do Personagem -->
+              <div class="load-capacity-widget">
+                <div class="load-head">
+                  <span class="load-lbl">CARGA OPERACIONAL:</span>
+                  <span id="cris-load-val" class="load-val">4 / 10 Espaços</span>
+                </div>
+                <div class="load-progress-track">
+                  <div id="cris-load-fill" class="load-progress-fill" style="width: 40%;"></div>
+                </div>
+                <div id="cris-load-alert" class="load-overload-alert" style="display: none;">
+                  ⚠️ Sobrecarregado! -5 em perícias com penalidade de carga.
+                </div>
+              </div>
+
+              <!-- Limites da Patente -->
+              <div class="patent-limits-widget">
+                <span class="patent-limits-title">LIMITES DE ITENS POR CATEGORIA:</span>
+                <div class="patent-chips-row" id="cris-patent-chips">
+                  <span class="patent-chip">Cat I: 3</span>
+                  <span class="patent-chip">Cat II: 2</span>
+                  <span class="patent-chip">Cat III: 1</span>
+                  <span class="patent-chip">Cat IV: 0</span>
+                </div>
+              </div>
+
+              <button id="btn-add-item" class="btn-cris-primary btn-add-item">
+                <span>+ Novo Item</span>
+              </button>
+            </div>
+
+            <div id="cris-inventory-list" class="cris-items-grid">
+              <!-- Populado dinamicamente -->
+            </div>
+          </div>
+
+          <!-- --------------------------------------------------------- -->
+          <!-- ABA 5: BIOGRAFIA -->
+          <!-- --------------------------------------------------------- -->
+          <div class="cris-tab-pane" id="pane-biography">
+            <div class="bio-container">
+              <!-- Metadados Pessoais -->
+              <div class="bio-stats-grid">
+                <div class="bio-input-group">
+                  <label class="bio-lbl" for="bio-age">Idade</label>
+                  <input type="text" id="bio-age" class="bio-input" placeholder="ex: 28 anos">
+                </div>
+                <div class="bio-input-group">
+                  <label class="bio-lbl" for="bio-gender">Gênero</label>
+                  <input type="text" id="bio-gender" class="bio-input" placeholder="ex: Masculino">
+                </div>
+                <div class="bio-input-group">
+                  <label class="bio-lbl" for="bio-height">Altura</label>
+                  <input type="text" id="bio-height" class="bio-input" placeholder="ex: 1.82 m">
+                </div>
+                <div class="bio-input-group">
+                  <label class="bio-lbl" for="bio-weight">Peso</label>
+                  <input type="text" id="bio-weight" class="bio-input" placeholder="ex: 78 kg">
+                </div>
+                <div class="bio-input-group">
+                  <label class="bio-lbl" for="bio-blood">Tipo Sanguíneo</label>
+                  <input type="text" id="bio-blood" class="bio-input" placeholder="ex: O+">
+                </div>
+              </div>
+
+              <!-- Blocos Narrativos -->
+              <div class="bio-textareas-grid">
+                <div class="bio-text-group">
+                  <label class="bio-lbl" for="bio-history">HISTÓRICO DO AGENTE</label>
+                  <textarea id="bio-history" class="bio-textarea" rows="4" placeholder="Origem, como entrou na Ordem, incidentes anteriores..."></textarea>
+                </div>
+
+                <div class="bio-text-group">
+                  <label class="bio-lbl" for="bio-goal">MOTIVAÇÃO & OBJETIVOS</label>
+                  <textarea id="bio-goal" class="bio-textarea" rows="3" placeholder="O que move este agente a continuar investigando o Outro Lado?"></textarea>
+                </div>
+
+                <div class="bio-text-group">
+                  <label class="bio-lbl" for="bio-nightmare">PESADELO / PIOR MEDO</label>
+                  <textarea id="bio-nightmare" class="bio-textarea" rows="3" placeholder="Traumas, fobias, perdas irreparáveis..."></textarea>
+                </div>
+
+                <div class="bio-text-group">
+                  <label class="bio-lbl" for="bio-connections">CONEXÕES IMPORTANTES</label>
+                  <textarea id="bio-connections" class="bio-textarea" rows="3" placeholder="Familiares, colegas de equipe, aliados ou rivais..."></textarea>
+                </div>
+
+                <div class="bio-text-group full-width">
+                  <label class="bio-lbl" for="bio-anotation">ANOTAÇÕES OPERACIONAIS PESSOAIS</label>
+                  <textarea id="bio-anotation" class="bio-textarea" rows="4" placeholder="Pistas, senhas, teorias, observações da missão..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+      </div> <!-- /.cris-sheet-frame-wrap -->
+    </section> <!-- /#folder-view-cris-sheet -->
+  </main> <!-- /.manila-desk-main -->
+
+  <!-- =============================================================== -->
+  <!-- FLOATING ROLL TOAST (#cris-roll-toast) -->
+  <!-- =============================================================== -->
+  <div id="cris-roll-toast" class="cris-floating-toast" style="display: none;">
+    <div class="toast-header">
+      <div class="toast-title-group">
+        <span class="toast-action-tag" id="toast-action-tag">TESTE DE ATRIBUTO</span>
+        <h4 class="toast-title" id="toast-title">Arthur Cervero • Pontaria</h4>
+      </div>
+      <button id="toast-btn-close" class="toast-close">&times;</button>
+    </div>
+
+    <!-- Destaque Crítico / Desastre -->
+    <div id="toast-banner-alert" class="toast-crit-banner" style="display: none;">
+      <span class="crit-icon">✦</span>
+      <span class="crit-text" id="toast-crit-text">SUCESSO CRÍTICO!</span>
+    </div>
+
+    <div class="toast-body">
+      <!-- Dados rolados estilizados -->
+      <div class="toast-dices-wrapper" id="toast-dices-container">
+        <!-- Populado dinamicamente -->
+      </div>
+
+      <!-- Detalhamento numérico da fórmula -->
+      <div class="toast-math-line" id="toast-math-line">
+        [14d, 19, 7d] + 10 = 29
+      </div>
+
+      <!-- Total Principal -->
+      <div class="toast-total-card">
+        <span class="total-lbl">TOTAL:</span>
+        <span class="total-num" id="toast-total-num">29</span>
+      </div>
+
+      <!-- Bloco de Dano (Quando for Ataque) -->
+      <div id="toast-damage-block" class="toast-damage-block" style="display: none;">
+        <div class="damage-head">
+          <span class="dmg-icon">💥</span>
+          <span class="dmg-title">ROLAGEM DE DANO</span>
+        </div>
+        <div class="damage-formula-text" id="toast-damage-formula">
+          Dano: 2d6+3 = 11 Balístico
+        </div>
+        <div class="damage-crit-mult" id="toast-damage-mult" style="display: none;">
+          Multiplicador Crítico Aplicado! (x2)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: CONFIGURAR RETRATOS REATIVOS -->
+  <!-- =============================================================== -->
+  <div id="modal-portraits" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title">CONFIGURAR RETRATOS REATIVOS</h3>
+        <button class="modal-close-btn" data-close-modal="modal-portraits">&times;</button>
+      </div>
+
+      <div class="modal-body-scroll">
+        <p class="modal-intro">
+          O C.R.I.S altera a foto do agente automaticamente de acordo com seus pontos de Vida e Sanidade.
+          Insira caminhos locais (ex: <code>assets/thumbnails/arthur_cervero.webp</code>) ou URLs diretas.
+        </p>
+
+        <div class="portrait-config-list">
+          <!-- 1. Normal -->
+          <div class="portrait-config-item">
+            <div class="pic-preview-box">
+              <img id="preview-pic-normal" src="assets/thumbnails/arthur_cervero.webp" alt="Normal">
+              <span class="pic-state-tag normal">NORMAL (>50% PV/SAN)</span>
+            </div>
+            <div class="pic-input-group">
+              <label for="input-pic-normal">URL da Foto Normal</label>
+              <input type="text" id="input-pic-normal" class="modal-input" placeholder="URL da foto em estado são e saudável">
+            </div>
+          </div>
+
+          <!-- 2. Ferido -->
+          <div class="portrait-config-item">
+            <div class="pic-preview-box">
+              <img id="preview-pic-hurt" src="assets/thumbnails/arthur_cervero.webp" alt="Ferido">
+              <span class="pic-state-tag hurt">FERIDO (&le;50% PV)</span>
+            </div>
+            <div class="pic-input-group">
+              <label for="input-pic-hurt">URL da Foto Ferido</label>
+              <input type="text" id="input-pic-hurt" class="modal-input" placeholder="URL da foto ferido / machucado">
+            </div>
+          </div>
+
+          <!-- 3. Morrendo -->
+          <div class="portrait-config-item">
+            <div class="pic-preview-box">
+              <img id="preview-pic-dying" src="assets/thumbnails/arthur_cervero.webp" alt="Morrendo">
+              <span class="pic-state-tag dying">MORRENDO (0 PV)</span>
+            </div>
+            <div class="pic-input-group">
+              <label for="input-pic-dying">URL da Foto Morrendo</label>
+              <input type="text" id="input-pic-dying" class="modal-input" placeholder="URL da foto em estado de morte iminente">
+            </div>
+          </div>
+
+          <!-- 4. Perturbado -->
+          <div class="portrait-config-item">
+            <div class="pic-preview-box">
+              <img id="preview-pic-disturbed" src="assets/thumbnails/arthur_cervero.webp" alt="Perturbado">
+              <span class="pic-state-tag disturbed">PERTURBADO (&le;50% SAN)</span>
+            </div>
+            <div class="pic-input-group">
+              <label for="input-pic-disturbed">URL da Foto Perturbado</label>
+              <input type="text" id="input-pic-disturbed" class="modal-input" placeholder="URL da foto abalado psicologicamente">
+            </div>
+          </div>
+
+          <!-- 5. Enlouquecendo -->
+          <div class="portrait-config-item">
+            <div class="pic-preview-box">
+              <img id="preview-pic-crazy" src="assets/thumbnails/arthur_cervero.webp" alt="Enlouquecendo">
+              <span class="pic-state-tag crazy">ENLOUQUECENDO (0 SAN)</span>
+            </div>
+            <div class="pic-input-group">
+              <label for="input-pic-crazy">URL da Foto Enlouquecendo</label>
+              <input type="text" id="input-pic-crazy" class="modal-input" placeholder="URL da foto em insanidade irreversível">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-cris-secondary" data-close-modal="modal-portraits">Cancelar</button>
+        <button id="btn-save-portraits" class="btn-cris-primary">Salvar Retratos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: NOVO / EDITAR ATAQUE -->
+  <!-- =============================================================== -->
+  <div id="modal-attack" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-attack-title">NOVO ATAQUE</h3>
+        <button class="modal-close-btn" data-close-modal="modal-attack">&times;</button>
+      </div>
+
+      <form id="form-modal-attack" class="modal-body-scroll">
+        <input type="hidden" id="attack-edit-id" value="">
+
+        <div class="form-row">
+          <label for="attack-name">Nome da Arma / Ataque *</label>
+          <input type="text" id="attack-name" class="modal-input" placeholder="ex: Revólver .38, Katana, Faca Tática" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="attack-skill">Perícia Utilizada</label>
+            <select id="attack-skill" class="modal-select">
+              <option value="Pontaria">Pontaria (Armas de Fogo / Arremesso)</option>
+              <option value="Luta">Luta (Corpo a Corpo)</option>
+              <option value="Ocultismo">Ocultismo (Ataques Místicos)</option>
+              <option value="Acrobacia">Acrobacia</option>
+              <option value="Atletismo">Atletismo</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="attack-type">Tipo de Empunhadura</label>
+            <select id="attack-type" class="modal-select">
+              <option value="Ataque à Distância">Ataque à Distância</option>
+              <option value="Corpo a Corpo">Corpo a Corpo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="attack-damage">Fórmula do Dano *</label>
+            <input type="text" id="attack-damage" class="modal-input" placeholder="ex: 2d6+3, 1d8, 1d10+2" required>
+          </div>
+
+          <div class="form-row">
+            <label for="attack-damage-type">Tipo de Dano</label>
+            <input type="text" id="attack-damage-type" class="modal-input" placeholder="ex: Balístico, Corte, Impacto, Fogo">
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label for="attack-crit-range">Margem de Ameaça</label>
+            <input type="number" id="attack-crit-range" class="modal-input" value="20" min="15" max="20" title="Número no dado para ser crítico (ex: 19 ou 20)">
+          </div>
+
+          <div class="form-row">
+            <label for="attack-crit-mult">Multiplicador Crítico</label>
+            <input type="number" id="attack-crit-mult" class="modal-input" value="2" min="2" max="4">
+          </div>
+
+          <div class="form-row">
+            <label for="attack-range">Alcance</label>
+            <input type="text" id="attack-range" class="modal-input" placeholder="ex: Curto (9m), Corpo a corpo">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="attack-desc">Descrição / Efeitos Especiais</label>
+          <textarea id="attack-desc" class="modal-textarea" rows="2" placeholder="ex: Rajada (+1d de dano com penalidade -1d20)..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-cris-secondary" data-close-modal="modal-attack">Cancelar</button>
+          <button type="submit" class="btn-cris-primary">Salvar Ataque</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: NOVO / EDITAR HABILIDADE -->
+  <!-- =============================================================== -->
+  <div id="modal-ability" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-ability-title">NOVO PODER / HABILIDADE</h3>
+        <button class="modal-close-btn" data-close-modal="modal-ability">&times;</button>
+      </div>
+
+      <form id="form-modal-ability" class="modal-body-scroll">
+        <input type="hidden" id="ability-edit-id" value="">
+
+        <div class="form-row">
+          <label for="ability-name">Nome da Habilidade *</label>
+          <input type="text" id="ability-name" class="modal-input" placeholder="ex: Ataque Especial, Perito, Cicatrização Rápida" required>
+        </div>
+
+        <div class="form-row">
+          <label for="ability-cost">Custo em PE</label>
+          <input type="text" id="ability-cost" class="modal-input" placeholder="ex: 2 PE, 1 PE por dado, Passiva">
+        </div>
+
+        <div class="form-row">
+          <label for="ability-desc">Descrição das Regras *</label>
+          <textarea id="ability-desc" class="modal-textarea" rows="4" placeholder="Descreva os efeitos mecânicos e narrativos da habilidade..." required></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-cris-secondary" data-close-modal="modal-ability">Cancelar</button>
+          <button type="submit" class="btn-cris-primary">Salvar Poder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: NOVO / EDITAR RITUAL -->
+  <!-- =============================================================== -->
+  <div id="modal-ritual" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-ritual-title">NOVO RITUAL PARANORMAL</h3>
+        <button class="modal-close-btn" data-close-modal="modal-ritual">&times;</button>
+      </div>
+
+      <form id="form-modal-ritual" class="modal-body-scroll">
+        <input type="hidden" id="ritual-edit-id" value="">
+
+        <div class="form-row">
+          <label for="ritual-name">Nome do Ritual *</label>
+          <input type="text" id="ritual-name" class="modal-input" placeholder="ex: Cicatrização, Decadência, Eletrocussão" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="ritual-element">Elemento</label>
+            <select id="ritual-element" class="modal-select">
+              <option value="Conhecimento">Conhecimento (Amarelo / Dourado)</option>
+              <option value="Energia">Energia (Azul / Púrpura)</option>
+              <option value="Morte">Morte (Preto / Espiral)</option>
+              <option value="Sangue">Sangue (Vermelho)</option>
+              <option value="Medo">Medo (Branco / Sinistro)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="ritual-circle">Círculo</label>
+            <select id="ritual-circle" class="modal-select">
+              <option value="1º">1º Círculo</option>
+              <option value="2º">2º Círculo</option>
+              <option value="3º">3º Círculo</option>
+              <option value="4º">4º Círculo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label for="ritual-cost">Custo de PE</label>
+            <input type="text" id="ritual-cost" class="modal-input" value="1 PE" required>
+          </div>
+
+          <div class="form-row">
+            <label for="ritual-exec">Execução</label>
+            <input type="text" id="ritual-exec" class="modal-input" value="Padrão">
+          </div>
+
+          <div class="form-row">
+            <label for="ritual-range">Alcance</label>
+            <input type="text" id="ritual-range" class="modal-input" value="Toque">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="ritual-duration">Duração</label>
+            <input type="text" id="ritual-duration" class="modal-input" value="Instantânea">
+          </div>
+
+          <div class="form-row">
+            <label for="ritual-resistance">Resistência</label>
+            <input type="text" id="ritual-resistance" class="modal-input" value="Nenhuma">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="ritual-desc">Efeito do Ritual *</label>
+          <textarea id="ritual-desc" class="modal-textarea" rows="4" placeholder="Descreva os efeitos normais, discente e verdadeiro..." required></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-cris-secondary" data-close-modal="modal-ritual">Cancelar</button>
+          <button type="submit" class="btn-cris-primary">Salvar Ritual</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: NOVO / EDITAR ITEM DO INVENTÁRIO -->
+  <!-- =============================================================== -->
+  <div id="modal-item" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-item-title">NOVO ITEM</h3>
+        <button class="modal-close-btn" data-close-modal="modal-item">&times;</button>
+      </div>
+
+      <form id="form-modal-item" class="modal-body-scroll">
+        <input type="hidden" id="item-edit-id" value="">
+
+        <div class="form-row">
+          <label for="item-name">Nome do Item *</label>
+          <input type="text" id="item-name" class="modal-input" placeholder="ex: Colete Leve, Mochila Militar, Kit Perícia" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="item-type">Tipo de Equipamento</label>
+            <select id="item-type" class="modal-select">
+              <option value="Proteção">Proteção / Armadura</option>
+              <option value="Arma">Arma</option>
+              <option value="Equipamento Geral">Equipamento Geral</option>
+              <option value="Acessório">Acessório</option>
+              <option value="Mochila">Mochila / Capacidade</option>
+              <option value="Item Amaldiçoado">Item Amaldiçoado</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="item-category">Categoria da Patente</label>
+            <select id="item-category" class="modal-select">
+              <option value="0">Categoria 0 (Ilimitado)</option>
+              <option value="I" selected>Categoria I</option>
+              <option value="II">Categoria II</option>
+              <option value="III">Categoria III</option>
+              <option value="IV">Categoria IV</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="item-slots">Espaços Ocupados (Slots)</label>
+            <input type="number" id="item-slots" class="modal-input" value="1" min="0" max="10">
+          </div>
+
+          <div class="form-row">
+            <label for="item-defbonus">Bônus de Defesa (se Armadura)</label>
+            <input type="number" id="item-defbonus" class="modal-input" value="0" min="0" max="15">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="checkbox-inline-label">
+            <input type="checkbox" id="item-equipped">
+            <span>Equipado no momento (aplica bônus na Defesa do Agente)</span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label for="item-desc">Detalhes / Descrição</label>
+          <textarea id="item-desc" class="modal-textarea" rows="3" placeholder="Propriedades especiais, modificações..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-cris-secondary" data-close-modal="modal-item">Cancelar</button>
+          <button type="submit" class="btn-cris-primary">Salvar Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <!-- MODAL: REGRAS CANÔNICAS DA PERÍCIA -->
+  <!-- =============================================================== -->
+  <div id="modal-skill-rules" class="cris-modal-backdrop">
+    <div class="cris-modal-window">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-skill-title">Acrobacia (AGI)</h3>
+        <button class="modal-close-btn" data-close-modal="modal-skill-rules">&times;</button>
+      </div>
+
+      <div class="modal-body-scroll skill-rules-content" id="modal-skill-body">
+        <!-- Inserido dinamicamente com o HTML canônico da perícia -->
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-cris-primary" data-close-modal="modal-skill-rules">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG DE BATALHA C.R.I.S EXTERNO (SINCRONIZADO) -->
+  <aside id="cris-battle-log-drawer" class="cris-log-drawer" style="display: none;">
+    <div class="cris-log-header">
+      <span class="cris-log-title">⚔️ LOG DE BATALHA // C.R.I.S</span>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <button id="btn-clear-cris-log" class="btn-cris-log-tool" title="Limpar Histórico">🗑️</button>
+        <button id="btn-close-cris-log" class="btn-cris-log-tool" title="Fechar Painel">✕</button>
+      </div>
+    </div>
+    <div id="cris-log-entries" class="cris-log-entries"></div>
+  </aside>
+
+  <!-- MOTOR C.R.I.S E SCRIPTS -->
+  <script src="cris-engine.js?v=20261105_09"></script>
+  <script src="tabletop-cris.js?v=20261105_09"></script>
+  <script src="modules/official-rituals-catalog.js?v=20261109_01"></script>
+  <script src="modules/rituals-engine.js?v=20261109_01"></script>
+</body>
+</html>

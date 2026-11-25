@@ -1,0 +1,196 @@
+/* ==========================================================================
+   ORDO TÁTICO VTT // MÓDULOS COMPARTILHADOS (STITCH EDITION)
+   Unifica Handouts/Evidências, Combat Tracker, Rituais, Condições e Ambiência
+   ========================================================================== */
+
+/* 1. HANDOUTS & EVIDÊNCIAS (#modal-handouts-drawer, #modal-handout-viewer) */
+#modal-handouts-drawer .handouts-drawer-dialog,
+#modal-handout-viewer .handout-viewer-dialog {
+  background: #10141a !important;
+  border: 1px solid rgba(77, 70, 53, 0.55) !important;
+  border-top: 2px solid #ecc246 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.88) !important;
+  color: #dfe2eb !important;
+}
+
+.handouts-header,
+.handout-viewer-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.38) !important;
+}
+
+.handouts-header h2,
+.handout-viewer-title {
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #ecc246 !important;
+}
+
+.handouts-toolbar,
+.handout-create-panel {
+  background: #181c22 !important;
+  border-color: rgba(77, 70, 53, 0.35) !important;
+}
+
+.handout-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 8px !important;
+  transition: all 150ms ease !important;
+}
+
+.handout-card:hover {
+  border-color: #ecc246 !important;
+  background: #1c2026 !important;
+}
+
+.handout-card-title {
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: #dfe2eb !important;
+}
+
+.btn-handout-reveal,
+.btn-handout-save,
+.btn-handout-primary {
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border: none !important;
+  border-radius: 5px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.handout-viewer-text,
+.handout-transcription-box {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.38) !important;
+  font-family: 'Courier Prime', monospace !important;
+  color: #dfe2eb !important;
+  line-height: 1.65 !important;
+}
+
+.handout-arrival-toast {
+  background: rgba(16, 20, 26, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(0, 218, 243, 0.45) !important;
+  border-left: 3px solid #ecc246 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8) !important;
+}
+
+.btn-handout-toast-open {
+  background: #00daf3 !important;
+  color: #001f24 !important;
+  border: none !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+/* 2. COMBAT TRACKER (Iniciativa Ordem Paranormal — Stitch) */
+.combat-tracker-panel,
+.combat-tracker-drawer,
+#combat-tracker-panel {
+  background: rgba(16, 20, 26, 0.95) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  border-top: 2px solid #ecc246 !important;
+  border-radius: 8px !important;
+  color: #dfe2eb !important;
+}
+
+.ct-header,
+.combat-tracker-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.1em !important;
+}
+
+.ct-row,
+.combatant-row {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 6px !important;
+}
+
+.ct-row.active-turn,
+.combatant-row.active {
+  border-color: #ecc246 !important;
+  background: rgba(236, 194, 70, 0.1) !important;
+}
+
+/* 3. GRIMÓRIO & RITUAIS (#cris-grimoire-backdrop) */
+#cris-grimoire-backdrop .cris-grimoire-modal,
+.ritual-cast-dialog,
+.ritual-card-item {
+  background: #10141a !important;
+  border-color: rgba(77, 70, 53, 0.45) !important;
+  color: #dfe2eb !important;
+  border-radius: 8px !important;
+}
+
+.ritual-card-item {
+  background: #181c22 !important;
+}
+
+.btn-cast-ritual-auto,
+.btn-learn-ritual {
+  background: rgba(168, 85, 247, 0.18) !important;
+  border: 1px solid #a855f7 !important;
+  color: #ddb7ff !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border-radius: 5px !important;
+}
+
+.btn-cast-ritual-auto:hover,
+.btn-learn-ritual:hover {
+  background: #6f00be !important;
+  color: #ffffff !important;
+}
+
+/* 4. CONDIÇÕES TÁTICAS & ÁUDIO AMBIENTE */
+.conditions-modal-dialog,
+.ambient-modal-dialog {
+  background: #10141a !important;
+  border: 1px solid rgba(77, 70, 53, 0.55) !important;
+  border-top: 2px solid #ecc246 !important;
+  border-radius: 10px !important;
+  color: #dfe2eb !important;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.88) !important;
+}
+
+.ambient-modal-dialog::before {
+  display: none !important;
+}
+
+.conditions-modal-header,
+.ambient-modal-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.1em !important;
+}
+
+.condition-card-item,
+.ambient-track-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 6px !important;
+}
+
+.condition-card-item.active,
+.ambient-track-card.is-playing {
+  border-color: #ecc246 !important;
+  background: rgba(236, 194, 70, 0.08) !important;
+}

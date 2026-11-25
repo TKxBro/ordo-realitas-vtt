@@ -1,0 +1,1283 @@
+/* ==========================================================================
+   RITUALS ENGINE - AUTOMAÇÃO DE RITUAIS & CUSTO DO PARANORMAL (C.R.I.S)
+   Ordem Paranormal VTT - Estilo Tático, Sombrio e Atmosférico
+   ========================================================================== */
+
+:root {
+  --ritual-sangue: #ef4444;
+  --ritual-sangue-glow: rgba(239, 68, 68, 0.45);
+  --ritual-sangue-bg: rgba(239, 68, 68, 0.12);
+
+  --ritual-morte: #a1a1aa;
+  --ritual-morte-glow: rgba(161, 161, 170, 0.4);
+  --ritual-morte-bg: rgba(161, 161, 170, 0.12);
+
+  --ritual-energia: #c084fc;
+  --ritual-energia-glow: rgba(192, 132, 252, 0.5);
+  --ritual-energia-bg: rgba(192, 132, 252, 0.14);
+
+  --ritual-conhecimento: #eab308;
+  --ritual-conhecimento-glow: rgba(234, 179, 8, 0.45);
+  --ritual-conhecimento-bg: rgba(234, 179, 8, 0.12);
+
+  --ritual-medo: #f8fafc;
+  --ritual-medo-glow: rgba(248, 250, 252, 0.65);
+  --ritual-medo-bg: rgba(255, 255, 255, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   BANNER DA DT DE RITUAIS NA ABA 3
+   -------------------------------------------------------------------------- */
+.rituals-header-row .dt-rituals-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 17, 26, 0.85);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  padding: 4px 12px;
+  border-radius: 4px;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.15);
+}
+
+.dt-rituals-box .dt-lbl {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #c084fc;
+  text-transform: uppercase;
+}
+
+.dt-rituals-box .dt-val {
+  background: #090b10;
+  border: 1.5px solid #a855f7;
+  color: #ffffff;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+}
+
+.dt-rituals-box .dt-calc-tooltip {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   CONTAINER E CARDS DE RITUAIS
+   -------------------------------------------------------------------------- */
+.cris-rituals-engine-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.cris-ritual-card {
+  background: #0f121b;
+  border: 1px solid #232738;
+  border-left: 4px solid #a855f7;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.22s ease-in-out;
+  position: relative;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+}
+
+.cris-ritual-card:hover {
+  border-color: #3b425b;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* Variações por Elemento */
+.cris-ritual-card.elem-sangue {
+  border-left-color: var(--ritual-sangue);
+}
+.cris-ritual-card.elem-sangue:hover {
+  box-shadow: 0 0 16px var(--ritual-sangue-glow);
+}
+
+.cris-ritual-card.elem-morte {
+  border-left-color: var(--ritual-morte);
+}
+.cris-ritual-card.elem-morte:hover {
+  box-shadow: 0 0 16px var(--ritual-morte-glow);
+}
+
+.cris-ritual-card.elem-energia {
+  border-left-color: var(--ritual-energia);
+}
+.cris-ritual-card.elem-energia:hover {
+  box-shadow: 0 0 18px var(--ritual-energia-glow);
+}
+
+.cris-ritual-card.elem-conhecimento {
+  border-left-color: var(--ritual-conhecimento);
+}
+.cris-ritual-card.elem-conhecimento:hover {
+  box-shadow: 0 0 16px var(--ritual-conhecimento-glow);
+}
+
+.cris-ritual-card.elem-medo {
+  border-left-color: var(--ritual-medo);
+}
+.cris-ritual-card.elem-medo:hover {
+  box-shadow: 0 0 20px var(--ritual-medo-glow);
+}
+
+/* --------------------------------------------------------------------------
+   CABEÇALHO DO CARD DE RITUAL
+   -------------------------------------------------------------------------- */
+.cris-ritual-head {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  background: rgba(18, 22, 33, 0.9);
+  user-select: none;
+  gap: 10px;
+}
+
+.cris-ritual-head:hover {
+  background: rgba(26, 32, 48, 0.95);
+}
+
+.cris-ritual-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cris-ritual-chevron {
+  font-size: 11px;
+  color: #64748b;
+  transition: transform 0.2s ease;
+  width: 14px;
+  text-align: center;
+}
+
+.cris-ritual-card.open .cris-ritual-chevron {
+  transform: rotate(90deg);
+  color: #c084fc;
+}
+
+.cris-ritual-name {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selos Elementais */
+.elem-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono, monospace);
+}
+
+.elem-seal-badge.elem-sangue {
+  background: var(--ritual-sangue-bg);
+  color: var(--ritual-sangue);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.elem-seal-badge.elem-morte {
+  background: var(--ritual-morte-bg);
+  color: var(--ritual-morte);
+  border: 1px solid rgba(161, 161, 170, 0.4);
+}
+
+.elem-seal-badge.elem-energia {
+  background: var(--ritual-energia-bg);
+  color: var(--ritual-energia);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+}
+
+.elem-seal-badge.elem-conhecimento {
+  background: var(--ritual-conhecimento-bg);
+  color: var(--ritual-conhecimento);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.elem-seal-badge.elem-medo {
+  background: var(--ritual-medo-bg);
+  color: var(--ritual-medo);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+
+.cris-ritual-badges-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.circle-badge {
+  background: #181d29;
+  color: #94a3b8;
+  border: 1px solid #2d3748;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono, monospace);
+}
+
+.cost-pill {
+  background: #231b34;
+  color: #d8b4fe;
+  border: 1px solid #7e22ce;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+}
+
+/* --------------------------------------------------------------------------
+   CORPO EXPANSÍVEL DO CARD
+   -------------------------------------------------------------------------- */
+.cris-ritual-body {
+  padding: 12px 14px 14px;
+  background: #0b0d14;
+  border-top: 1px solid #1a1e2d;
+  display: none;
+}
+
+.cris-ritual-card.open .cris-ritual-body {
+  display: block;
+  animation: ritualFadeIn 0.2s ease-out;
+}
+
+@keyframes ritualFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Grid de Metadados do Ritual */
+.cris-ritual-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  background: rgba(18, 22, 33, 0.6);
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #1e2433;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-family: var(--font-mono, monospace);
+  color: #94a3b8;
+}
+
+.cris-ritual-meta-grid strong {
+  color: #f1f5f9;
+}
+
+.meta-highlight-dt {
+  color: #c084fc !important;
+  font-weight: 700;
+}
+
+.meta-highlight-cost {
+  color: #fbbf24 !important;
+  font-weight: 700;
+}
+
+/* Descrição do Ritual */
+.cris-ritual-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.cris-ritual-desc .formula-dice {
+  background: rgba(168, 85, 247, 0.15);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+}
+
+/* --------------------------------------------------------------------------
+   SELETOR DE VERSÃO DO RITUAL (Padrão, Discente, Verdadeiro)
+   -------------------------------------------------------------------------- */
+.ritual-version-selector-container {
+  margin: 12px 0 14px;
+  background: rgba(15, 18, 27, 0.9);
+  border: 1px solid #23293c;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.ritual-version-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ritual-version-label {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.paranormal-dt-hint {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: #c084fc;
+}
+
+.ritual-versions-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-ritual-version {
+  flex: 1;
+  min-width: 95px;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #141824;
+  border: 1px solid #283046;
+  border-radius: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+  text-align: center;
+}
+
+.btn-ritual-version:hover {
+  background: #1c2233;
+  border-color: #4a5578;
+}
+
+.btn-ritual-version .ver-title {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  letter-spacing: 0.5px;
+}
+
+.btn-ritual-version .ver-cost {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+/* Versão Selecionada */
+.btn-ritual-version.active {
+  background: rgba(147, 51, 234, 0.2);
+  border-color: #a855f7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+}
+
+.btn-ritual-version.active .ver-title {
+  color: #f3e8ff;
+}
+
+.btn-ritual-version.active .ver-cost {
+  color: #c084fc;
+  font-weight: 700;
+}
+
+/* Versão Discente / Verdadeiro específica */
+.btn-ritual-version[data-version="discente"].active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+.btn-ritual-version[data-version="discente"].active .ver-cost {
+  color: #7dd3fc;
+}
+
+.btn-ritual-version[data-version="verdadeiro"].active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.2);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+}
+.btn-ritual-version[data-version="verdadeiro"].active .ver-cost {
+  color: #fcd34d;
+}
+
+/* Detalhes da versão selecionada */
+.version-selected-desc {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.4;
+  font-style: italic;
+  border-left: 2px solid #a855f7;
+  padding-left: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   BARRA DE AÇÃO & BOTÃO DE CONJURAÇÃO
+   -------------------------------------------------------------------------- */
+.cris-ritual-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #1a1e2d;
+  flex-wrap: wrap;
+}
+
+.ritual-pe-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.ritual-pe-indicator strong {
+  color: #c084fc;
+}
+
+.ritual-pe-warning {
+  color: #ef4444 !important;
+  font-weight: 700;
+}
+
+.btn-cast-ritual-auto {
+  flex: 1;
+  min-width: 170px;
+  min-height: 44px;
+  background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+  color: #ffffff;
+  border: 1px solid #a855f7;
+  border-radius: 5px;
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  box-shadow: 0 4px 14px rgba(126, 34, 206, 0.4);
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.btn-cast-ritual-auto:hover {
+  background: linear-gradient(135deg, #9333ea 0%, #a855f7 100%);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn-cast-ritual-auto:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-cast-ritual-auto.insufficient-pe {
+  background: #271424;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+  box-shadow: none;
+}
+.btn-cast-ritual-auto.insufficient-pe:hover {
+  background: #3f192b;
+  border-color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   TOASTS ATMOSFÉRICOS DO RITUALS ENGINE
+   -------------------------------------------------------------------------- */
+#rituals-engine-toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 80px;
+  transform: translateX(-50%);
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+  max-width: 92vw;
+  width: 480px;
+}
+
+.rituals-toast {
+  pointer-events: auto;
+  width: 100%;
+  background: rgba(10, 13, 20, 0.98);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: ritualToastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes ritualToastSlide {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rituals-toast.toast-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
+}
+
+.rituals-toast.toast-corruption {
+  border-color: #a855f7;
+  background: linear-gradient(135deg, rgba(20, 10, 30, 0.98), rgba(10, 13, 20, 0.98));
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.55);
+}
+
+.rituals-toast.toast-success {
+  border-color: #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+}
+
+.rituals-toast-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.rituals-toast-content {
+  flex: 1;
+}
+
+.rituals-toast-title {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #f8fafc;
+  margin-bottom: 2px;
+}
+
+.rituals-toast-msg {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.rituals-toast-meta {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   ITENS DO LOG DE BATALHA E ROLAGENS (DICE RESULT LOG)
+   -------------------------------------------------------------------------- */
+.dice-log-item .ritual-cast-log-card {
+  background: #111422;
+  border: 1px solid #2a3148;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+
+.ritual-cast-log-card.corruption {
+  border-color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+}
+
+.ritual-cast-log-card.success {
+  border-color: #a855f7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+}
+
+.ritual-log-title {
+  font-family: var(--font-display, 'Oswald', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.ritual-log-status-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+}
+
+.ritual-log-status-badge.pass {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.ritual-log-status-badge.fail {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.ritual-log-ocultismo-box {
+  background: #090b10;
+  border: 1px dashed #374151;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  margin: 6px 0;
+  color: #cbd5e1;
+}
+
+.ritual-log-ocultismo-box .dt-highlight {
+  color: #c084fc;
+  font-weight: 700;
+}
+
+.ritual-log-san-loss {
+  color: #ef4444;
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.ritual-log-damage {
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: #e9d5ff;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  margin-top: 6px;
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVIDADE: MOBILE E TELAS REDUZIDAS
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .cris-ritual-head {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .cris-ritual-title-group {
+    max-width: 100%;
+  }
+
+  .cris-ritual-name {
+    font-size: 14px;
+  }
+
+  .cris-ritual-badges-right {
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 4px;
+    padding-left: 24px;
+  }
+
+  .cris-ritual-meta-grid {
+    grid-template-columns: 1fr 1fr;
+    font-size: 10px;
+  }
+
+  .ritual-versions-bar {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn-ritual-version {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .btn-ritual-version .ver-cost {
+    margin-top: 0;
+  }
+
+  .cris-ritual-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .btn-cast-ritual-auto {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  .ritual-pe-indicator {
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  #rituals-engine-toast-stack {
+    width: 94vw;
+    bottom: 70px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   GRIMÓRIO OFICIAL DE RITUAIS (MODAL C.R.I.S)
+   -------------------------------------------------------------------------- */
+.cris-grimoire-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 12, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: grimoireFadeIn 0.2s ease-out;
+}
+
+@keyframes grimoireFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cris-grimoire-dialog {
+  background: #0b0f17;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 25px rgba(168, 85, 247, 0.2);
+  border-radius: 8px;
+  width: 96vw;
+  max-width: 1050px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+}
+
+.cris-grimoire-header {
+  padding: 16px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cris-grimoire-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #a855f7;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.cris-grimoire-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+.cris-grimoire-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.cris-grimoire-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.cris-grimoire-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.cris-grimoire-controls {
+  padding: 12px 20px;
+  background: rgba(10, 14, 22, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cris-grimoire-search-row {
+  position: relative;
+  width: 100%;
+}
+
+.cris-grimoire-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 14px;
+}
+
+.cris-grimoire-search {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 9px 12px 9px 36px;
+  color: #f1f5f9;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.cris-grimoire-search:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25);
+}
+
+.cris-grimoire-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.cris-grimoire-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grimoire-filter-lbl {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.grimoire-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.grimoire-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.grimoire-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.grimoire-pill.active {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: #a855f7;
+  color: #e9d5ff;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+}
+
+.grimoire-pill.pill-sangue.active { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+.grimoire-pill.pill-morte.active { background: rgba(161, 161, 170, 0.2); border-color: #a1a1aa; color: #f4f4f5; }
+.grimoire-pill.pill-energia.active { background: rgba(192, 132, 252, 0.2); border-color: #c084fc; color: #f3e8ff; }
+.grimoire-pill.pill-conhecimento.active { background: rgba(234, 179, 8, 0.2); border-color: #eab308; color: #fef08a; }
+.grimoire-pill.pill-medo.active { background: rgba(255, 255, 255, 0.2); border-color: #ffffff; color: #ffffff; }
+
+.cris-grimoire-count-bar {
+  padding: 8px 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.grimoire-target-badge {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.cris-grimoire-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.cris-grimoire-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 14px;
+}
+
+.cris-grimoire-card {
+  background: rgba(15, 20, 30, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cris-grimoire-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.cris-grimoire-card.elem-sangue { border-left-color: #ef4444; }
+.cris-grimoire-card.elem-morte { border-left-color: #a1a1aa; }
+.cris-grimoire-card.elem-energia { border-left-color: #c084fc; }
+.cris-grimoire-card.elem-conhecimento { border-left-color: #eab308; }
+.cris-grimoire-card.elem-medo { border-left-color: #f8fafc; }
+
+.cris-grimoire-card.is-learned {
+  background: rgba(16, 28, 22, 0.7);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.grimoire-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grimoire-elem-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-family: var(--font-mono, monospace);
+}
+
+.grimoire-elem-badge.elem-sangue { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+.grimoire-elem-badge.elem-morte { background: rgba(161, 161, 170, 0.15); color: #e4e4e7; border: 1px solid rgba(161, 161, 170, 0.4); }
+.grimoire-elem-badge.elem-energia { background: rgba(192, 132, 252, 0.15); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.4); }
+.grimoire-elem-badge.elem-conhecimento { background: rgba(234, 179, 8, 0.15); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
+.grimoire-elem-badge.elem-medo { background: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.5); }
+
+.grimoire-card-tags {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.grimoire-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.grimoire-tag.circle-tag { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+.grimoire-tag.cost-tag { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+.grimoire-tag.damage-tag { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+.grimoire-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.grimoire-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.grimoire-meta-item strong {
+  color: #e2e8f0;
+}
+
+.grimoire-meta-item.full-row {
+  grid-column: span 2;
+}
+
+.grimoire-card-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.grimoire-upgrades-box {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.grimoire-upgrade-row {
+  line-height: 1.45;
+}
+
+.upgrade-lbl {
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  display: inline-block;
+  margin-right: 4px;
+}
+
+.upgrade-lbl.discente-lbl { color: #38bdf8; }
+.upgrade-lbl.verdadeiro-lbl { color: #c084fc; }
+
+.upgrade-txt {
+  color: #94a3b8;
+}
+
+.grimoire-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.btn-grimoire-learn {
+  background: #7e22ce;
+  background: linear-gradient(135deg, #7e22ce, #9333ea);
+  border: 1px solid #c084fc;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.btn-grimoire-learn:hover {
+  background: linear-gradient(135deg, #9333ea, #a855f7);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+  transform: translateY(-1px);
+}
+
+.grimoire-learned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+}
+
+.btn-grimoire-remove {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-grimoire-remove:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+}
+
+.cris-grimoire-footer {
+  padding: 12px 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.grimoire-footer-tip {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Responsividade Mobile */
+@media (max-width: 768px) {
+  .cris-grimoire-backdrop {
+    padding: 0;
+  }
+
+  .cris-grimoire-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+
+  .cris-grimoire-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .cris-grimoire-header {
+    padding: 12px 14px;
+  }
+
+  .cris-grimoire-title {
+    font-size: 16px;
+  }
+
+  .cris-grimoire-controls {
+    padding: 10px 14px;
+  }
+
+  .cris-grimoire-filters-bar {
+    gap: 8px;
+  }
+
+  .grimoire-filter-group {
+    width: 100%;
+  }
+
+  .grimoire-filter-pills {
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .grimoire-pill {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+
+  .cris-grimoire-body {
+    padding: 10px 14px;
+  }
+
+  .cris-grimoire-footer {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .grimoire-footer-tip {
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .btn-grimoire-learn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

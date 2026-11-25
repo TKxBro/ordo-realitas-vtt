@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1350" width="1000" height="1350" style="background:#0c0a08;">
+  <defs>
+    <filter id="leather-decay" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" result="noise" />
+      <feDiffuseLighting in="noise" lighting-color="#4a3b2c" surfaceScale="2.5" result="light">
+        <feDistantLight azimuth="45" elevation="45" />
+      </feDiffuseLighting>
+      <feBlend mode="multiply" in="SourceGraphic" in2="light" />
+    </filter>
+  </defs>
+
+  <rect x="50" y="40" width="900" height="1270" rx="20" fill="#36291a" filter="url(#leather-decay)" stroke="#854d0e" stroke-width="4"/>
+  <rect x="50" y="40" width="60" height="1270" fill="#1f160e" stroke="#0f0b07" stroke-width="2"/>
+  <circle cx="80" cy="150" r="12" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+  <circle cx="80" cy="650" r="12" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+  <circle cx="80" cy="1150" r="12" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+
+  <rect x="150" y="90" width="750" height="1170" fill="#ded4be" stroke="#715e45" stroke-width="2"/>
+  
+  <g font-family="'Brush Script MT', 'Great Vibes', cursive, serif" fill="#291e13">
+    <text x="200" y="180" font-size="34" font-weight="bold">O Livro do Santo Berço</text>
+    <text x="200" y="230" font-size="24" fill="#78350f">Século XIX — Escrituras do Coração da Floresta</text>
+
+    <g transform="translate(560, 260)">
+      <circle cx="120" cy="120" r="100" fill="none" stroke="#451a03" stroke-width="2" stroke-dasharray="6,4"/>
+      <path d="M 120 40 Q 90 100 120 160 Q 150 220 120 280 M 120 120 Q 50 140 20 220 M 120 140 Q 190 160 220 230" stroke="#27180d" stroke-width="4" fill="none"/>
+      <circle cx="120" cy="120" r="28" fill="#1c120a"/>
+      <circle cx="120" cy="120" r="16" fill="#7f1d1d"/>
+      <text x="120" y="250" font-size="16" font-family="sans-serif" text-anchor="middle" fill="#78350f">O Parasita Divino</text>
+    </g>
+
+    <text x="200" y="320" font-size="25">"Não há morte onde o tempo não caminha.</text>
+    <text x="200" y="365" font-size="25">Os nossos antepassados encontraram a coisa</text>
+    <text x="200" y="410" font-size="25">adormecida sob as raízes da cordilheira.</text>
+    <text x="200" y="455" font-size="25">Ela pediu apenas que a névoa fosse guardada,</text>
+    <text x="200" y="500" font-size="25">e em troca nos ofereceu o Santo Berço.</text>
+
+    <text x="200" y="580" font-size="25" fill="#7f1d1d" font-weight="bold">O PACTO DA COMUNIDADE:</text>
+    <text x="200" y="625" font-size="24">• Nenhum habitante envelhecerá além dos trinta anos.</text>
+    <text x="200" y="670" font-size="24">• Nenhuma dor da Realidade penetrará o vale sagrado.</text>
+    <text x="200" y="715" font-size="24">• Aos viajantes que se perderem nas brumas,</text>
+    <text x="200" y="760" font-size="24">será dada a honra de alimentar as raízes celestes.</text>
+
+    <text x="200" y="840" font-size="25">Se um dia os sinos pararem e a desconjuração for sussurrada,</text>
+    <text x="200" y="885" font-size="25">a terra devolverá todos os corpos de uma só vez,</text>
+    <text x="200" y="930" font-size="25" fill="#7f1d1d">e o lodo tomará toda a serra até o mar."</text>
+
+    <g transform="translate(200, 1020)">
+      <circle cx="40" cy="40" r="22" fill="#7f1d1d" opacity="0.6"/>
+      <text x="80" y="48" font-size="26" font-weight="bold">Irmandade da Névoa // 1894</text>
+    </g>
+  </g>
+</svg>

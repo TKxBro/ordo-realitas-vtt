@@ -1,0 +1,2842 @@
+/* ==========================================================================
+   ORDO TÁTICO VTT // RECEPÇÃO, LOBBY, INGRESSO & WIZARD C.R.I.S. (STITCH FULL)
+   Implementação fiel da estrutura e identidade visual do Stitch
+   ========================================================================== */
+
+:root {
+  --bg-deep: #0a0e14;
+  --bg-dark: #0a0e14;
+  --bg-card: #181c22;
+  --bg-card-hover: #1c2026;
+  --bg-surface: #10141a;
+  --bg-input: #0a0e14;
+
+  --gold-primary: #c9a227;
+  --gold-bright: #ecc246;
+  --gold-dim: #4d4635;
+  --gold-glow: rgba(236, 194, 70, 0.28);
+
+  --cyan-accent: #00daf3;
+  --cyan-bright: #9cf0ff;
+  --cyan-glow: rgba(0, 218, 243, 0.25);
+
+  --red-blood: #ffb4ab;
+  --red-glow: rgba(239, 68, 68, 0.3);
+
+  --purple-occult: #ddb7ff;
+  --purple-glow: rgba(168, 85, 247, 0.3);
+
+  --text-main: #dfe2eb;
+  --text-muted: #d1c5af;
+  --text-dim: #99907b;
+
+  --border-subtle: rgba(77, 70, 53, 0.45);
+  --border-bright: rgba(236, 194, 70, 0.5);
+  --border-cyan: rgba(0, 218, 243, 0.35);
+
+  --font-display: 'Oswald', sans-serif;
+  --font-label: 'Barlow Condensed', sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'Courier Prime', monospace;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+}
+
+body.lobby-body {
+  background: #0a0e14 !important;
+  color: #dfe2eb;
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+.lobby-ambient-grid,
+.lobby-watermark {
+  display: none !important;
+}
+
+/* Full-bleed Stitch Shell */
+.lobby-container.stitch-lobby-shell {
+  max-width: none !important;
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   1. HEADER FIXO + TICKER EMBUTIDO (STITCH)
+   ========================================================================== */
+.lobby-header.stitch-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background: rgba(10, 14, 20, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: none;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 0;
+  padding: 10px 32px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+  margin: 0 !important;
+}
+
+.stitch-header-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ordo-logo-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #181c22;
+  border: 1px solid rgba(236, 194, 70, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ecc246;
+  box-shadow: 0 0 14px rgba(201, 162, 39, 0.22);
+  flex-shrink: 0;
+}
+
+.ordo-logo-emblem .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-main-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #ecc246;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand-main-title .gold-accent {
+  color: #ecc246;
+}
+
+.brand-sub-title {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  color: #d1c5af;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Nav Pill Stitch */
+.lobby-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(24, 28, 34, 0.85);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  flex-shrink: 0;
+}
+
+.nav-item-btn {
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: none;
+  color: #d1c5af;
+  background: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 150ms ease;
+}
+
+.nav-item-btn:hover {
+  background: #262a31;
+  color: #dfe2eb;
+}
+
+.nav-item-btn.active {
+  background: #c9a227;
+  color: #241a00;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.3);
+}
+
+/* Direita: Túnel + Perfil */
+.header-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.tunnel-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #181c22;
+  border: 1px solid rgba(0, 218, 243, 0.22);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #00daf3;
+  max-width: 260px;
+  cursor: pointer;
+}
+
+.tunnel-status-badge .tunnel-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tunnel-copy-hint.material-symbols-outlined {
+  font-size: 15px;
+  color: #99907b;
+}
+
+.user-profile-widget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.user-info-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.user-codename {
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dfe2eb;
+}
+
+.user-rank {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ecc246;
+}
+
+.user-avatar-frame {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid #ecc246;
+  box-shadow: 0 0 10px rgba(236, 194, 70, 0.35);
+  position: relative;
+  overflow: visible;
+}
+
+.user-avatar-frame img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.user-online-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #00daf3;
+  border: 2px solid #0a0e14;
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+}
+
+.btn-edit-profile {
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  color: #d1c5af;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-edit-profile .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.btn-edit-profile:hover {
+  border-color: #ecc246;
+  color: #ecc246;
+}
+
+/* Ticker Embutido no Header */
+.terminal-ticker-bar.stitch-header-ticker {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: rgba(24, 28, 34, 0.72);
+  border: none;
+  border-radius: 4px;
+  margin: 0;
+}
+
+.ticker-left-group,
+.ticker-right-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ticker-membrane,
+.ticker-left-group .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ticker-lbl {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #d1c5af;
+  text-transform: uppercase;
+}
+
+.membrane-indicator {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #00daf3;
+}
+
+.ticker-left-group .stat-item strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #dfe2eb;
+}
+
+.ticker-left-group .stat-item strong.gold-val {
+  color: #ecc246;
+}
+
+.ticker-clock-ico {
+  font-size: 16px;
+  color: #d1c5af;
+}
+
+.ticker-clock {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #d1c5af;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.sec-level-badge {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: #31353c;
+  color: #ecc246;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   2. FAIXA TELEMÉTRICA SECUNDÁRIA (CANAL TELEMÉTRICO 09)
+   ========================================================================== */
+.stitch-telemetry-flash {
+  width: 100%;
+  background: #181c22;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25);
+  padding: 7px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.telemetry-left,
+.telemetry-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-ping-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ecc246;
+  box-shadow: 0 0 8px #ecc246;
+}
+
+.telemetry-channel {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ecc246;
+  text-transform: uppercase;
+}
+
+.telemetry-protocol {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #d1c5af;
+}
+
+.telemetry-pill-cyan {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: #31353c;
+  color: #00daf3;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.telemetry-pill-alert {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: #93000a;
+  color: #ffdad6;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   3. CORPO PRINCIPAL + HERO DE INGRESSO (NO TOPO)
+   ========================================================================== */
+.stitch-lobby-main {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.ingress-quick-bar.stitch-ingress-hero {
+  position: relative;
+  width: 100%;
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 12px;
+  padding: 24px 28px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  margin: 0;
+}
+
+.stitch-ingress-glow-tr {
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 300px;
+  height: 300px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(0, 218, 243, 0.12) 0%, rgba(236, 194, 70, 0.06) 45%, transparent 70%);
+  pointer-events: none;
+}
+
+.stitch-ingress-glow-bl {
+  position: absolute;
+  left: -60px;
+  bottom: -60px;
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(111, 0, 190, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.stitch-ingress-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.stitch-ingress-hero .ingress-label-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 680px;
+}
+
+.stitch-ingress-hero .ingress-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #262a31;
+  color: #00daf3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 218, 243, 0.2);
+}
+
+.stitch-ingress-hero .ingress-icon .material-symbols-outlined {
+  font-size: 28px;
+}
+
+.ingress-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.eyebrow-cyan {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #00daf3;
+}
+
+.eyebrow-sep {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4d4635;
+}
+
+.eyebrow-gold {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #ecc246;
+}
+
+.stitch-ingress-hero .ingress-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #dfe2eb;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.stitch-ingress-hero .ingress-sub {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: #d1c5af;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.stitch-ingress-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0a0e14;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(77, 70, 53, 0.45);
+}
+
+.stitch-code-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.stitch-code-prefix {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #ecc246;
+  font-weight: 700;
+}
+
+.stitch-ingress-box .ingress-code-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #00daf3;
+  text-transform: uppercase;
+  width: 118px;
+  padding: 6px 0;
+  outline: none;
+}
+
+.stitch-ingress-box .ingress-code-input::placeholder {
+  color: #353940;
+}
+
+.stitch-btn-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border: none !important;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 11px 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 150ms ease;
+}
+
+.stitch-btn-join:hover {
+  background: #ffe08e !important;
+  box-shadow: 0 0 20px rgba(236, 194, 70, 0.35);
+}
+
+/* ==========================================================================
+   4. CABEÇALHOS DE SEÇÃO (STITCH)
+   ========================================================================== */
+.section-cluster {
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-head-bar.stitch-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.stitch-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.stitch-section-head .section-title-group {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+}
+
+.stitch-section-head .section-actions {
+  flex-shrink: 0;
+}
+
+.stitch-accent-bar {
+  width: 8px;
+  height: 36px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.stitch-accent-bar.accent-gold { background: #ecc246; }
+.stitch-accent-bar.accent-cyan { background: #00daf3; }
+
+.stitch-title-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stitch-section-head .section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: #dfe2eb;
+  text-transform: uppercase;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stitch-section-head .section-badge-counter {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: #262a31;
+  color: #ecc246;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: none;
+}
+
+.stitch-section-head .section-badge-counter.badge-cyan {
+  color: #00daf3;
+}
+
+.stitch-section-head .section-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #d1c5af;
+  margin-top: 4px;
+  padding: 0;
+  display: block;
+}
+
+.stitch-btn-recruit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #262a31 !important;
+  color: #ecc246 !important;
+  border: 1px solid rgba(236, 194, 70, 0.25) !important;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+
+.stitch-btn-recruit:hover {
+  background: #31353c !important;
+  border-color: #ecc246 !important;
+}
+
+.stitch-btn-new-op {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border: none !important;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+
+.stitch-btn-new-op:hover {
+  background: #ffe08e !important;
+}
+
+/* ==========================================================================
+   5. GRID DE AGENTES (4 COLUNAS STITCH)
+   ========================================================================== */
+.agents-grid.stitch-agents-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+@media (max-width: 1280px) {
+  .agents-grid.stitch-agents-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .agents-grid.stitch-agents-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.agent-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.agent-card::before { display: none !important; }
+
+.agent-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(236, 194, 70, 0.45) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+
+.stitch-card-corner-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 110px;
+  height: 110px;
+  background: radial-gradient(circle at top right, rgba(236, 194, 70, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.agent-card.class-combatente .stitch-card-corner-glow {
+  background: radial-gradient(circle at top right, rgba(255, 180, 171, 0.14), transparent 70%);
+}
+
+.agent-card.class-especialista .stitch-card-corner-glow {
+  background: radial-gradient(circle at top right, rgba(0, 218, 243, 0.14), transparent 70%);
+}
+
+.agent-card.class-ocultista .stitch-card-corner-glow {
+  background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.2), transparent 70%);
+}
+
+.stitch-agent-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stitch-agent-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stitch-nex-badge {
+  background: #31353c;
+  color: #dfe2eb;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.stitch-status-pill {
+  background: #0a0e14;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stitch-status-pill.status-active { color: #ecc246; }
+.stitch-status-pill.status-occult { color: #ddb7ff; }
+.stitch-status-pill.status-reserve { color: #99907b; }
+
+.stitch-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.stitch-agent-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stitch-agent-avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: #262a31;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+}
+
+.stitch-agent-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-avatar-code {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(10, 14, 20, 0.85);
+  color: #00daf3;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: center;
+  padding: 1px 0;
+}
+
+.stitch-agent-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.stitch-agent-identity .agent-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #dfe2eb;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.stitch-agent-class {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ecc246;
+}
+
+.stitch-agent-class.ocultista { color: #ddb7ff; }
+.stitch-agent-class.combatente { color: #ffb4ab; }
+.stitch-agent-class.especialista { color: #ecc246; }
+
+.stitch-agent-origin {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #d1c5af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Box de Alocação Full-Width */
+.stitch-deploy-box {
+  background: rgba(10, 14, 20, 0.9);
+  border-radius: 4px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stitch-deploy-box.deploy-active {
+  border: 1px solid rgba(236, 194, 70, 0.4);
+  color: #ecc246;
+}
+
+.stitch-deploy-box.deploy-occult {
+  border: 1px solid rgba(221, 183, 255, 0.4);
+  color: #ddb7ff;
+}
+
+.stitch-deploy-box.deploy-reserve {
+  border: 1px dashed rgba(153, 144, 123, 0.4);
+  color: #99907b;
+}
+
+.stitch-deploy-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stitch-deploy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.stitch-deploy-ico {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.stitch-deploy-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stitch-deploy-pill {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(236, 194, 70, 0.18);
+  flex-shrink: 0;
+}
+
+.stitch-deploy-box.deploy-occult .stitch-deploy-pill {
+  background: rgba(111, 0, 190, 0.45);
+}
+
+.stitch-deploy-box.deploy-reserve .stitch-deploy-pill {
+  background: #31353c;
+}
+
+/* Barras Vitais Full-Width */
+.stitch-vitals-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.stitch-vitals-stack .vital-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3px;
+}
+
+.stitch-vitals-stack .vital-lbl-name {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.v-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.dot-pv { background: #ffb4ab; }
+.dot-san { background: #ddb7ff; }
+.dot-pe { background: #ecc246; }
+
+.vital-lbl-name.lbl-pv { color: #ffb4ab; }
+.vital-lbl-name.lbl-san { color: #ddb7ff; }
+.vital-lbl-name.lbl-pe { color: #ecc246; }
+
+.stitch-vitals-stack .vital-lbl-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #dfe2eb;
+}
+
+.stitch-vitals-stack .vital-track {
+  width: 100%;
+  height: 6px;
+  background: #31353c;
+  border-radius: 999px;
+  overflow: hidden;
+  border: none;
+}
+
+.vital-fill.fill-pv { background: #ffb4ab; border-radius: 999px; }
+.vital-fill.fill-san { background: #ddb7ff; border-radius: 999px; }
+.vital-fill.fill-pe { background: #ecc246; border-radius: 999px; }
+
+/* Faixa Horizontal de 5 Atributos */
+.stitch-attrs-strip {
+  background: #0a0e14;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+}
+
+.stitch-attr-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.stitch-attr-cell .attr-k {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #99907b;
+}
+
+.stitch-attr-cell .attr-v {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: #dfe2eb;
+  line-height: 1.2;
+}
+
+.stitch-attr-cell .attr-v.attr-cyan { color: #00daf3; }
+.stitch-attr-cell .attr-v.attr-gold { color: #ecc246; }
+.stitch-attr-cell .attr-v.attr-purple { color: #ddb7ff; }
+
+/* Footer de Ações do Card de Agente */
+.card-actions-row.stitch-agent-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  margin-top: 12px;
+  border-top: 1px solid rgba(77, 70, 53, 0.4);
+}
+
+.stitch-agent-footer .btn-card-dossier {
+  flex: 1;
+  background: #262a31;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  color: #dfe2eb;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.stitch-agent-footer .btn-card-dossier:hover {
+  background: #31353c;
+  border-color: rgba(236, 194, 70, 0.55);
+  color: #ecc246;
+}
+
+.stitch-agent-footer .btn-card-dossier .material-symbols-outlined,
+.stitch-agent-footer .btn-card-alloc .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.btn-card-alloc {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.btn-card-alloc.is-allocated {
+  background: rgba(236, 194, 70, 0.16);
+  border: 1px solid rgba(236, 194, 70, 0.45);
+  color: #ecc246;
+}
+
+.btn-card-alloc.is-allocated:hover {
+  background: #ecc246;
+  color: #241a00;
+}
+
+.btn-card-alloc.is-free {
+  background: #ecc246;
+  border: 1px solid #ecc246;
+  color: #241a00;
+}
+
+.btn-card-alloc.is-free:hover {
+  background: #ffe08e;
+}
+
+.stitch-agent-footer .btn-card-icon.delete-btn {
+  background: #262a31;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  color: #d1c5af;
+  padding: 6px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.stitch-agent-footer .btn-card-icon.delete-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.stitch-agent-footer .btn-card-icon.delete-btn:hover {
+  background: #93000a;
+  border-color: #ffb4ab;
+  color: #ffdad6;
+}
+
+/* ==========================================================================
+   6. CARDS DE OPERAÇÕES / CAMPANHAS (2 COLUNAS STITCH)
+   ========================================================================== */
+.campaigns-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.campaigns-sub-title.stitch-sub-gm,
+.campaigns-sub-title.stitch-sub-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.campaigns-sub-title.stitch-sub-gm { color: #ecc246; }
+.campaigns-sub-title.stitch-sub-player { color: #00daf3; }
+
+.campaigns-grid.stitch-campaigns-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+}
+
+@media (max-width: 960px) {
+  .campaigns-grid.stitch-campaigns-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.campaign-card.stitch-op-card {
+  position: relative;
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 12px !important;
+  padding: 22px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.stitch-op-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.15;
+  pointer-events: none;
+  transition: transform 600ms ease;
+}
+
+.stitch-op-card:hover .stitch-op-bg {
+  transform: scale(1.05);
+}
+
+.stitch-op-content,
+.stitch-op-actions {
+  position: relative;
+  z-index: 2;
+}
+
+.stitch-op-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.stitch-op-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campaign-code-pill.stitch-code-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(236, 194, 70, 0.18);
+  color: #ecc246;
+  border: 1px solid rgba(236, 194, 70, 0.35);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.campaign-code-pill.stitch-code-purple {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(221, 183, 255, 0.18);
+  color: #ddb7ff;
+  border: 1px solid rgba(221, 183, 255, 0.35);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+}
+
+.campaign-code-pill .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.stitch-op-card .campaign-mode-badge {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #31353c;
+  color: #dfe2eb;
+  border: none;
+}
+
+.stitch-op-card .campaign-mode-badge.mode-horror {
+  background: #93000a;
+  color: #ffdad6;
+}
+
+.stitch-op-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 14, 20, 0.85);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #dfe2eb;
+}
+
+.stitch-op-online-pill .online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #00daf3;
+}
+
+.stitch-op-online-pill.is-alert .online-dot {
+  background: #ffb4ab;
+}
+
+.stitch-op-card .campaign-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #dfe2eb;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.stitch-op-scenario {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #00daf3;
+  margin-bottom: 14px;
+}
+
+.stitch-op-scenario.is-purple {
+  color: #ddb7ff;
+}
+
+.stitch-op-scenario .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.stitch-op-squad-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10, 14, 20, 0.88);
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.squad-lbl {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #99907b;
+}
+
+.squad-count {
+  color: #dfe2eb;
+}
+
+.squad-membrane {
+  margin-left: auto;
+  color: #ecc246;
+  font-weight: 700;
+}
+
+.squad-membrane.is-critical {
+  color: #ffb4ab;
+}
+
+.stitch-assigned-agent-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 14, 20, 0.9);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.stitch-assigned-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stitch-assigned-nex {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #ecc246;
+  font-weight: 700;
+}
+
+.stitch-op-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(77, 70, 53, 0.4);
+}
+
+.stitch-btn-gm {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 14px rgba(201, 162, 39, 0.25);
+}
+
+.stitch-btn-gm:hover {
+  background: #ffe08e !important;
+}
+
+.stitch-btn-player {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #00daf3 !important;
+  color: #001f24 !important;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.stitch-btn-op-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #262a31;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  color: #dfe2eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.stitch-btn-op-ghost:hover {
+  background: #31353c;
+  border-color: rgba(236, 194, 70, 0.5);
+  color: #ecc246;
+}
+
+.stitch-btn-op-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #262a31;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  color: #d1c5af;
+  border-radius: 6px;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.stitch-btn-op-icon:hover {
+  background: #93000a;
+  border-color: #ffb4ab;
+  color: #ffdad6;
+}
+
+.stitch-op-actions .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* ==========================================================================
+   7. MODAIS STITCH (INGRESSO CORRIGIDO & WIZARD C.R.I.S. 5 PASSOS)
+   ========================================================================== */
+.lobby-modal-backdrop {
+  background: rgba(4, 6, 10, 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.lobby-modal-window {
+  background: #10141a;
+  border: 1px solid rgba(77, 70, 53, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.88);
+  position: relative;
+  overflow: hidden;
+}
+
+.lobby-modal-window::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ecc246, transparent);
+  z-index: 5;
+}
+
+.modal-header-bar {
+  background: #0a0e14;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dfe2eb;
+}
+
+.modal-sub {
+  font-family: var(--font-mono);
+  color: #ecc246;
+}
+
+.modal-scroll-body {
+  background: #10141a;
+}
+
+.modal-footer-bar {
+  background: #0a0e14;
+  border-top: 1px solid rgba(77, 70, 53, 0.35);
+}
+
+.btn-ordo-primary {
+  background: #ecc246;
+  color: #241a00;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.btn-ordo-primary:hover {
+  background: #ffe08e;
+}
+
+.btn-ordo-secondary {
+  background: #262a31;
+  color: #dfe2eb;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.btn-ordo-secondary:hover {
+  border-color: #ecc246;
+  color: #ecc246;
+}
+
+.invite-operation-card {
+  background: #0a0e14;
+  background-image: radial-gradient(rgba(223, 226, 235, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid rgba(77, 70, 53, 0.5);
+  border-left: 3px solid #ecc246;
+  border-radius: 8px;
+}
+
+.invite-op-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: #ecc246;
+  text-transform: uppercase;
+}
+
+.wizard-stepper-header {
+  background: #0a0e14;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35);
+}
+
+.wizard-step-node.active {
+  background: rgba(236, 194, 70, 0.14);
+  border-color: #ecc246;
+  color: #ecc246;
+}
+
+.wizard-step-node.active .step-num-circle {
+  background: #ecc246;
+  color: #241a00;
+}
+
+/* Responsividade do Header */
+@media (max-width: 1200px) {
+  .stitch-header-top {
+    flex-wrap: wrap;
+  }
+  .lobby-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .telemetry-protocol {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   8. UPGRADES STITCH: WIZARD 5 PASSOS, ISOLAMENTO DE SISTEMA & INGRESSO CORRIGIDO
+   ========================================================================== */
+
+.stitch-wizard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px !important;
+  background: #141820 !important;
+}
+
+.stitch-wizard-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stitch-wizard-badge-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: rgba(236, 194, 70, 0.14);
+  border: 1px solid rgba(236, 194, 70, 0.35);
+  color: #ecc246;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px rgba(236, 194, 70, 0.2);
+}
+
+.stitch-tag-confidential {
+  background: #93000a;
+  color: #ffdad6;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.stitch-tag-protocol {
+  background: #262a31;
+  color: #00daf3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.wizard-stepper-header.stitch-stepper-5col {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 12px 24px !important;
+  background: #0a0e14 !important;
+}
+
+.stitch-stepper-5col .wizard-step-node {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+  background: #181c22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  cursor: pointer;
+}
+
+.stitch-stepper-5col .wizard-step-node.completed {
+  border-color: rgba(0, 218, 243, 0.3) !important;
+}
+
+.stitch-stepper-5col .wizard-step-node.completed .step-num-circle {
+  background: rgba(0, 218, 243, 0.18) !important;
+  color: #00daf3 !important;
+}
+
+.stitch-stepper-5col .wizard-step-node.active {
+  background: #262a31 !important;
+  border-left: 3px solid #ecc246 !important;
+  border-color: rgba(236, 194, 70, 0.5) !important;
+  box-shadow: 0 0 16px rgba(236, 194, 70, 0.15);
+}
+
+.stitch-step-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stitch-step-texts small {
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #99907b;
+  text-transform: uppercase;
+}
+
+.stitch-step-texts span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #dfe2eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wizard-step-node.active .stitch-step-texts small,
+.wizard-step-node.active .stitch-step-texts span {
+  color: #ecc246;
+}
+
+/* Seletor Estrito de Sistema */
+.stitch-system-isolation-box {
+  background: #181c22;
+  border: 1px solid rgba(236, 194, 70, 0.28);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.stitch-sys-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ecc246;
+  margin-bottom: 10px;
+}
+
+.stitch-sys-cards-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stitch-sys-option {
+  text-align: left;
+  background: #0a0e14;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 12px 14px;
+  color: #cfd5e2;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.stitch-sys-option:hover {
+  border-color: rgba(236, 194, 70, 0.45);
+  background: #121720;
+}
+
+.stitch-sys-option.active {
+  background: rgba(236, 194, 70, 0.1);
+  border: 1.5px solid #ecc246;
+  box-shadow: 0 0 18px rgba(236, 194, 70, 0.14);
+}
+
+.stitch-sys-option[data-rulesys="sobrevivendo_ao_horror"].active {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ffb4ab;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.16);
+}
+
+.sys-opt-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.sys-opt-top strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #f3f5fa;
+}
+
+.sys-pill-gold {
+  margin-left: auto;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(236, 194, 70, 0.2);
+  color: #ecc246;
+}
+
+.sys-pill-crimson {
+  margin-left: auto;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(239, 68, 68, 0.22);
+  color: #ffb4ab;
+}
+
+.stitch-sys-option p {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #9ba3b5;
+  margin: 0;
+}
+
+.stitch-sah-pd-bar {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: rgba(0, 218, 243, 0.08);
+  border: 1px solid rgba(0, 218, 243, 0.28);
+  font-size: 12px;
+  color: #dfe2eb;
+}
+
+.stitch-origin-detail-card {
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.45);
+  border-left: 3px solid #ecc246;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.stitch-origin-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ecc246;
+}
+
+.stitch-origin-skills-pill {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: #0a0e14;
+  color: #00daf3;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.stitch-origin-detail-card p {
+  font-size: 12.5px;
+  color: #cfd5e2;
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+/* Passo 4: Perícias 4 Colunas Stitch */
+.stitch-skills-banner {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 14px;
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.4);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.stitch-skills-counter-card {
+  background: #0a0e14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.stitch-skills-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #262a31;
+  overflow: hidden;
+}
+
+.stitch-skills-progress-fill {
+  height: 100%;
+  background: #ecc246;
+  box-shadow: 0 0 8px rgba(236, 194, 70, 0.5);
+  transition: width 0.2s ease;
+}
+
+.stitch-skills-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(24, 28, 34, 0.7);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.stitch-skill-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+.stitch-skill-search-wrap .material-symbols-outlined {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #99907b;
+}
+
+.stitch-skill-search-wrap input {
+  width: 100%;
+  background: #0a0e14;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 6px 10px 6px 32px;
+  color: #dfe2eb;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.stitch-skill-search-wrap input:focus {
+  border-color: #ecc246;
+}
+
+.stitch-skills-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #d1c5af;
+}
+
+.stitch-skills-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stitch-skills-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.stitch-skills-legend .legend-chip {
+  background: #262a31;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.skills-checkbox-grid.stitch-skills-4col {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.skill-check-item.stitch-skill-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 9px 11px !important;
+  background: #181c22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.skill-check-item.stitch-skill-card:hover {
+  background: #222730 !important;
+  border-color: rgba(236, 194, 70, 0.35) !important;
+}
+
+.skill-check-item.stitch-skill-card.checked {
+  background: #262a31 !important;
+  border-color: rgba(236, 194, 70, 0.55) !important;
+}
+
+.stitch-skill-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.stitch-skill-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stitch-skill-card .skill-check-label {
+  font-family: var(--font-display) !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #dfe2eb !important;
+}
+
+.stitch-skill-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #848d9f;
+}
+
+.stitch-skill-card.checked .stitch-skill-status {
+  color: #ecc246;
+  font-weight: 700;
+}
+
+.stitch-skill-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.stitch-skill-flags {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #99907b;
+}
+
+.skill-attr-tag.attr-pill-agi { background: rgba(0, 218, 243, 0.18) !important; color: #00daf3 !important; }
+.skill-attr-tag.attr-pill-int { background: rgba(236, 194, 70, 0.18) !important; color: #ecc246 !important; }
+.skill-attr-tag.attr-pill-pre { background: rgba(221, 183, 255, 0.18) !important; color: #ddb7ff !important; }
+.skill-attr-tag.attr-pill-for,
+.skill-attr-tag.attr-pill-vig { background: #31353c !important; color: #dfe2eb !important; }
+
+/* Passo 5: Bento Review Dossier */
+.stitch-review-bento {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  border-radius: 10px !important;
+  padding: 20px !important;
+}
+
+.stitch-approved-stamp {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  transform: rotate(-6deg);
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  background: rgba(10, 14, 20, 0.92);
+  padding: 4px 12px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.stitch-approved-stamp span {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #34d399;
+}
+
+.stitch-approved-stamp small {
+  font-family: var(--font-label);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #6ee7b7;
+}
+
+.stitch-review-top-card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.stitch-review-photo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stitch-review-photo-frame {
+  position: relative;
+  width: 132px;
+  height: 164px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(236, 194, 70, 0.45);
+  background: #0a0e14;
+}
+
+.stitch-review-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-review-nex-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(10, 14, 20, 0.9);
+  color: #ecc246;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.stitch-review-bio-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stitch-review-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: #10141a;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.stitch-review-meta-grid small {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #99907b;
+}
+
+.stitch-review-meta-grid strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #dfe2eb;
+}
+
+.stitch-review-powers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stitch-review-power-box {
+  background: #10141a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.stitch-review-power-box p {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #cfd5e2;
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+
+/* Modal Ingresso Corrigido Stitch */
+.stitch-invite-key-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.18);
+  color: #ecc246;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stitch-invite-op-box {
+  padding: 16px 18px !important;
+  background: #080b11 !important;
+}
+
+.stitch-invite-op-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.stitch-invite-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0, 218, 243, 0.12);
+  color: #00daf3;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 4px;
+}
+
+.stitch-invite-valid-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #262a31;
+  color: #00daf3;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 9px;
+  border-radius: 4px;
+}
+
+.stitch-invite-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stitch-invite-cell {
+  background: rgba(16, 20, 26, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stitch-invite-cell small {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #99907b;
+}
+
+.stitch-invite-cell strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: #f3f5fa;
+}
+
+.stitch-invite-cell span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #848d9f;
+}
+
+.stitch-invite-ping-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0d121a;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #cfd5e2;
+}
+
+.stitch-cyan-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #00daf3;
+  box-shadow: 0 0 8px #00daf3;
+}
+
+.stitch-invite-agent-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 8px !important;
+  background: #181c22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+.stitch-invite-agent-row.selected {
+  background: #131926 !important;
+  border-color: rgba(236, 194, 70, 0.55) !important;
+  box-shadow: 0 0 16px rgba(201, 162, 39, 0.2) !important;
+}
+
+.stitch-invite-agent-row.disabled-mismatch {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.stitch-class-mini-pill {
+  background: rgba(236, 194, 70, 0.18);
+  color: #ecc246;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.stitch-invite-vitals-mini {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.stitch-agent-status-pill {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+
+.stitch-agent-status-pill.is-avail {
+  background: #0a0e14;
+  color: #00daf3;
+}
+
+.stitch-agent-status-pill.is-mismatch {
+  background: #93000a;
+  color: #ffdad6;
+}
+
+.stitch-radio-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #31353c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stitch-invite-agent-row.selected .stitch-radio-dot {
+  background: rgba(236, 194, 70, 0.22);
+}
+
+.stitch-invite-agent-row.selected .stitch-radio-dot::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #ecc246;
+  box-shadow: 0 0 6px #ecc246;
+}
+
+.stitch-invite-new-agent-btn {
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px dashed rgba(236, 194, 70, 0.35);
+  color: #d1c5af;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.stitch-invite-new-agent-btn:hover {
+  background: #262a31;
+  color: #ecc246;
+  border-style: solid;
+}
+
+.stitch-invite-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: wrap;
+}
+
+/* Mobile Responsive Lobby & Modals (< 900px e < 680px) */
+@media (max-width: 900px) {
+  .wizard-stepper-header.stitch-stepper-5col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .stitch-sys-cards-row,
+  .stitch-skills-banner,
+  .stitch-review-powers-grid,
+  .stitch-invite-3col {
+    grid-template-columns: 1fr !important;
+  }
+  .skills-checkbox-grid.stitch-skills-4col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .stitch-review-top-card {
+    flex-direction: column;
+  }
+  .stitch-review-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .lobby-header.stitch-header {
+    padding: 10px 14px !important;
+  }
+  .stitch-telemetry-flash {
+    padding: 6px 14px !important;
+    flex-wrap: wrap;
+  }
+  .stitch-lobby-main {
+    padding: 16px 14px 48px !important;
+    gap: 24px !important;
+  }
+  .ingress-quick-bar.stitch-ingress-hero {
+    padding: 16px !important;
+  }
+  .skills-checkbox-grid.stitch-skills-4col {
+    grid-template-columns: 1fr !important;
+  }
+  .stitch-approved-stamp {
+    position: static;
+    transform: none;
+    margin-bottom: 10px;
+  }
+}
+
+
+/* ==========================================================================
+   9. COFRE DE PERFIS PERSISTENTES & GESTÃO MULTI-CONTA (STITCH PROFILE VAULT)
+   ========================================================================== */
+
+.stitch-vault-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(0, 218, 243, 0.14);
+  border: 1px solid rgba(0, 218, 243, 0.35);
+  color: #00daf3;
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.stitch-vault-sync-pill.syncing {
+  background: rgba(236, 194, 70, 0.18);
+  border-color: rgba(236, 194, 70, 0.45);
+  color: #ecc246;
+}
+
+.stitch-vault-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 20px;
+  background: #0a0e14;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35);
+}
+
+.stitch-vault-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #181c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9ba3b5;
+  font-family: var(--font-label);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stitch-vault-tab .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.stitch-vault-tab:hover {
+  color: #dfe2eb;
+  border-color: rgba(236, 194, 70, 0.35);
+}
+
+.stitch-vault-tab.active {
+  background: rgba(236, 194, 70, 0.14);
+  border-color: #ecc246;
+  color: #ecc246;
+  box-shadow: 0 0 14px rgba(236, 194, 70, 0.15);
+}
+
+.stitch-vault-pane {
+  display: none;
+}
+
+.stitch-vault-pane.active {
+  display: block;
+}
+
+.stitch-vault-lead {
+  font-size: 12.5px;
+  color: #cfd5e2;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.stitch-saved-profiles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.stitch-saved-profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #181c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stitch-saved-profile-card:hover {
+  background: #1e242e;
+  border-color: rgba(236, 194, 70, 0.5);
+  transform: translateX(2px);
+}
+
+.stitch-saved-profile-card.active-current {
+  border-color: rgba(0, 218, 243, 0.55);
+  background: rgba(0, 218, 243, 0.06);
+}
+
+.stitch-sp-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stitch-sp-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid #ecc246;
+  flex-shrink: 0;
+  background: #0a0e14;
+}
+
+.stitch-sp-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stitch-sp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stitch-sp-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stitch-sp-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: #f3f5fa;
+  text-transform: uppercase;
+}
+
+.stitch-sp-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #9ba3b5;
+}
+
+.stitch-sp-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #ecc246;
+}
+
+.stitch-pin-challenge-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #0a0e14;
+  border: 1px solid rgba(236, 194, 70, 0.5);
+  border-left: 3px solid #ecc246;
+  border-radius: 6px;
+}
+
+.stitch-import-dropcard {
+  background: #181c22;
+  border: 1px dashed rgba(0, 218, 243, 0.45);
+  border-radius: 8px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.stitch-vault-security-card {
+  background: #181c22;
+  border: 1px solid rgba(236, 194, 70, 0.32);
+  border-left: 3px solid #ecc246;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.stitch-vault-sec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stitch-vault-kicker {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #99907b;
+  display: block;
+}
+
+.stitch-recovery-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ecc246;
+  background: #0a0e14;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(236, 194, 70, 0.25);
+  letter-spacing: 0.08em;
+}
+
+.stitch-vault-backup-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stitch-vault-sec-note {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: #9ba3b5;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 680px) {
+  .stitch-vault-tabs {
+    grid-template-columns: 1fr;
+  }
+}

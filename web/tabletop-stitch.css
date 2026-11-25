@@ -1,0 +1,1932 @@
+/* ==========================================================================
+   ORDO TÁTICO VTT // MESA TÁTICA DESKTOP VTT (STITCH FULL ARCHITECTURE)
+   Layout fiel ao Stitch:
+   - Topbar fixa full-width (52px, 1 linha)
+   - Dock inferior fixo full-width (56px, 1 linha)
+   - Gaveta C.R.I.S. esquerda com abas verticais (AGENTES/AMEAÇAS/CHEFES/NOTAS)
+   - Canvas central 100% livre
+   - Sala Tática direita limpa
+   ========================================================================== */
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
+html,
+body {
+  background: #0a0e14 !important;
+  color: #dfe2eb !important;
+  font-family: 'Inter', -apple-system, sans-serif !important;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   0. SHELL GLOBAL (RESERVA 52px NO TOPO E 56px NA BASE PARA BARRAS FULL-WIDTH)
+   ========================================================================== */
+.tabletop-root {
+  background: #0a0e14 !important;
+  padding-top: 52px !important;
+  padding-bottom: 56px !important;
+  height: 100vh !important;
+  box-sizing: border-box !important;
+}
+
+.tabletop-stage,
+.meet-workspace,
+.map-container.meet-screen-share {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* ==========================================================================
+   1. TOPBAR FIXA FULL-WIDTH (52px, 1 ÚNICA LINHA — STITCH)
+   ========================================================================== */
+.map-floating-hud.stitch-vtt-topbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  height: 52px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 95 !important;
+
+  background: rgba(16, 20, 26, 0.94) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65) !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+.map-floating-hud.stitch-vtt-topbar::-webkit-scrollbar {
+  display: none;
+}
+
+.map-floating-hud.stitch-vtt-topbar .hud-sep,
+.map-floating-hud.stitch-vtt-topbar .campaign-info-label,
+.map-floating-hud.stitch-vtt-topbar .folder-sub,
+#hud-role-readonly-badge,
+#btn-toggle-wakelock {
+  display: none !important;
+}
+
+/* Brand Ordo Realitas */
+.stitch-vtt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+
+.stitch-vtt-brand .material-symbols-outlined {
+  font-size: 22px;
+  color: #ecc246;
+}
+
+.stitch-vtt-brand span:last-child {
+  font-family: 'Oswald', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #dfe2eb;
+  white-space: nowrap;
+}
+
+/* Nav Recepção | Mural | Mesa */
+.stitch-vtt-topbar .nav-switch-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+.stitch-vtt-topbar .nav-link-btn {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+  color: #d1c5af !important;
+  background: transparent !important;
+  border: none !important;
+  white-space: nowrap !important;
+}
+
+.stitch-vtt-topbar .nav-link-btn:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.stitch-vtt-topbar .nav-link-btn.active {
+  background: #c9a227 !important;
+  color: #241a00 !important;
+}
+
+/* Operação Badge */
+.stitch-vtt-topbar .campaign-info-badge-box {
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 4px !important;
+  padding: 4px 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex-shrink: 0 !important;
+}
+
+.op-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ecc246;
+  flex-shrink: 0;
+}
+
+.stitch-vtt-topbar .campaign-info-name {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #dfe2eb !important;
+  max-width: 105px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stitch-vtt-topbar .campaign-info-code {
+  background: rgba(0, 218, 243, 0.12) !important;
+  color: #00daf3 !important;
+  border: none !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 1px 5px !important;
+  border-radius: 3px !important;
+}
+
+/* Centro: Camadas + Cenários */
+.stitch-vtt-topbar .gm-layer-pills {
+  background: #1c2026 !important;
+  border: 1px solid rgba(77, 70, 53, 0.3) !important;
+  border-radius: 6px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+.stitch-vtt-topbar .btn-layer {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 4px 6px !important;
+  border-radius: 4px !important;
+  white-space: nowrap !important;
+}
+
+.stitch-vtt-topbar .btn-layer:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.stitch-vtt-topbar .btn-layer.active {
+  background: #262a31 !important;
+  color: #ecc246 !important;
+  box-shadow: inset 0 0 0 1px rgba(236, 194, 70, 0.4) !important;
+}
+
+.stitch-vtt-topbar .scenario-folder-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+.stitch-vtt-topbar .btn-scenario-folder,
+.stitch-vtt-topbar .btn-handouts-pill,
+.stitch-vtt-topbar #btn-share-campaign-link,
+.stitch-vtt-topbar .btn-hud-icon,
+.stitch-vtt-topbar .btn-combat-hud-pill,
+.stitch-vtt-topbar .ambient-hud-btn,
+.stitch-vtt-topbar .sfx-hud-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 4px 7px !important;
+  border-radius: 4px !important;
+  height: 28px !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.stitch-vtt-topbar .btn-scenario-folder #active-scenario-name {
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.stitch-vtt-topbar .btn-scenario-folder:hover,
+.stitch-vtt-topbar .btn-handouts-pill:hover,
+.stitch-vtt-topbar #btn-share-campaign-link:hover,
+.stitch-vtt-topbar .btn-hud-icon:hover {
+  background: #353940 !important;
+  border-color: rgba(236, 194, 70, 0.5) !important;
+  color: #ecc246 !important;
+}
+
+.stitch-vtt-topbar .btn-dice-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #c9a227 !important;
+  border: none !important;
+  color: #241a00 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  padding: 5px 12px !important;
+  border-radius: 4px !important;
+  height: 30px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.stitch-vtt-topbar .btn-dice-pill:hover {
+  background: #ecc246 !important;
+}
+
+.stitch-vtt-topbar .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+/* ==========================================================================
+   2. GAVETA ESQUERDA C.R.I.S. COM ABAS VERTICAIS NA BORDA DIREITA (STITCH)
+   ========================================================================== */
+#sidebar-docs.sidebar-docs {
+  width: 380px !important;
+  min-width: 380px !important;
+  height: 100% !important;
+  background: #181c22 !important;
+  border-right: 1px solid rgba(77, 70, 53, 0.3) !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+}
+
+.docs-header {
+  background: #1c2026 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25) !important;
+  padding: 10px 14px !important;
+  flex-shrink: 0 !important;
+}
+
+.docs-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.docs-brand-ico {
+  font-size: 18px;
+  color: #ecc246;
+}
+
+.docs-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  color: #dfe2eb !important;
+  margin: 0 !important;
+}
+
+.docs-tag {
+  display: none !important;
+}
+
+.btn-sidebar-tool {
+  background: transparent !important;
+  border: none !important;
+  color: #d1c5af !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.btn-sidebar-tool:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+/* Container com Abas Verticais à Direita (como no Stitch!) */
+.folder-stack-container {
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  background: #181c22 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.folder-tabs-header {
+  width: 34px !important;
+  min-width: 34px !important;
+  background: #0a0e14 !important;
+  border-left: 1px solid rgba(77, 70, 53, 0.25) !important;
+  border-bottom: none !important;
+  padding: 10px 3px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.folder-tab {
+  width: 26px !important;
+  min-width: 26px !important;
+  height: auto !important;
+  padding: 12px 2px !important;
+  background: #1c2026 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  writing-mode: vertical-rl !important;
+  transform: rotate(180deg) !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+}
+
+.folder-tab .tab-indicator {
+  display: none !important;
+}
+
+.folder-tab:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.folder-tab.active {
+  background: #c9a227 !important;
+  color: #241a00 !important;
+}
+
+/* Corpo do Dossiê (Sem cara de papel/manila — vidro fumê Stitch) */
+.manila-folder-body {
+  flex: 1 !important;
+  min-width: 0 !important;
+  background: #181c22 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.roster-pills {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25) !important;
+  padding: 6px 8px !important;
+  gap: 5px !important;
+  flex-shrink: 0 !important;
+}
+
+.roster-pill {
+  background: #1c2026 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 4px !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em !important;
+  padding: 3px 8px !important;
+}
+
+.roster-pill.active {
+  background: rgba(236, 194, 70, 0.14) !important;
+  border-color: #ecc246 !important;
+  color: #ecc246 !important;
+}
+
+.dossier-content.cris-theme {
+  background: #181c22 !important;
+  color: #dfe2eb !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Header do Agente Limpo (Stitch) */
+.dossier-header-bar {
+  background: #1c2026 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25) !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.dossier-header-badges {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.folder-stamp {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #ecc246 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+}
+
+.dossier-char-name {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: #dfe2eb !important;
+  text-transform: uppercase !important;
+  line-height: 1.15 !important;
+}
+
+.dossier-char-class {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  color: #d1c5af !important;
+  text-transform: uppercase !important;
+}
+
+/* Abas 1..5 */
+.dossier-page-nav.cris-page-nav {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25) !important;
+  padding: 6px 8px !important;
+  gap: 4px !important;
+}
+
+.dossier-page-nav .page-tab {
+  background: #1c2026 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  padding: 5px 3px !important;
+  white-space: nowrap !important;
+}
+
+.dossier-page-nav .page-tab.active {
+  background: #c9a227 !important;
+  color: #241a00 !important;
+}
+
+/* Cards internos da ficha (sem bordas brancas pesadas!) */
+.cris-page-inner {
+  padding: 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cris-agent-head,
+.cris-sigil-container,
+.cris-vitals-section,
+.cris-condition-marks,
+.cris-defenses-row,
+.cris-quick-metrics {
+  background: #1c2026 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 12px !important;
+  box-shadow: none !important;
+}
+
+.cris-slogan-banner {
+  display: none !important;
+}
+
+.cris-metric-card .m-box {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 4px !important;
+  font-family: 'Oswald', sans-serif !important;
+  color: #ecc246 !important;
+}
+
+/* Sigilo SVG refinado (sem círculos brancos grossos) */
+.cris-attr-svg circle[stroke="#ffffff"] {
+  fill: #31353c !important;
+  stroke: rgba(236, 194, 70, 0.45) !important;
+  stroke-width: 1.5 !important;
+}
+
+.cris-attr-svg circle[stroke-dasharray="4,2"] {
+  display: none !important;
+}
+
+.cris-attr-svg polygon {
+  stroke: rgba(236, 194, 70, 0.3) !important;
+}
+
+.sigil-center-node circle[fill="#ffffff"] {
+  fill: #181c22 !important;
+  stroke: rgba(236, 194, 70, 0.4) !important;
+  stroke-width: 1.5 !important;
+}
+
+.sigil-center-node text {
+  fill: #d1c5af !important;
+  font-size: 10px !important;
+}
+
+/* Barras Vitais Elegantes (Stitch) */
+.cris-bar-title {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.cris-vital-bar {
+  background: #0a0e14 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  height: 24px !important;
+  overflow: hidden !important;
+}
+
+.cris-vital-bar.bar-vida .vital-fill {
+  background: #ffb4ab !important;
+}
+
+.cris-vital-bar.bar-san .vital-fill {
+  background: #ddb7ff !important;
+}
+
+.cris-vital-bar.bar-pe .vital-fill {
+  background: #ecc246 !important;
+}
+
+.cris-vital-bar .vital-text {
+  font-family: 'Courier Prime', monospace !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  color: #0a0e14 !important;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.65) !important;
+}
+
+.cris-vital-bar .vital-btn {
+  background: rgba(10, 14, 20, 0.55) !important;
+  color: #dfe2eb !important;
+  border: none !important;
+  opacity: 0.45;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+.cris-vital-bar:hover .vital-btn {
+  opacity: 1;
+}
+
+.cris-vital-bar .vital-btn:hover {
+  background: rgba(10, 14, 20, 0.9) !important;
+  color: #ecc246 !important;
+}
+
+/* ==========================================================================
+   3. CANVAS CENTRAL + BARRA DE FERRAMENTAS INFERIOR DO MAPA
+   ========================================================================== */
+.map-action-bar {
+  bottom: 14px !important;
+  background: rgba(16, 20, 26, 0.9) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 8px !important;
+  padding: 5px 8px !important;
+  gap: 6px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7) !important;
+}
+
+.map-action-bar .map-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #262a31 !important;
+  border: none !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 7px 12px !important;
+  border-radius: 5px !important;
+}
+
+.map-action-bar .map-btn .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+.map-action-bar .map-btn:hover {
+  background: #353940 !important;
+  color: #ecc246 !important;
+}
+
+.map-action-bar .map-btn.btn-map-gold {
+  background: #c9a227 !important;
+  color: #241a00 !important;
+}
+
+.map-action-bar .map-btn.btn-map-gold:hover {
+  background: #ecc246 !important;
+}
+
+/* Token Floating HUD */
+#token-floating-hud.token-floating-hud {
+  background: rgba(16, 20, 26, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(236, 194, 70, 0.45) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8) !important;
+}
+
+.tf-name-tag {
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.1em !important;
+  color: #ecc246 !important;
+}
+
+.tf-btn.tf-dmg { background: #dc2626 !important; border: none !important; color: #fff !important; }
+.tf-btn.tf-heal { background: #00daf3 !important; border: none !important; color: #001f24 !important; }
+.tf-btn.tf-size.active { background: #ecc246 !important; border: none !important; color: #241a00 !important; }
+
+/* ==========================================================================
+   4. SALA TÁTICA (DIREITA — LIMPA COMO NO STITCH)
+   ========================================================================== */
+#meet-participants-container.meet-participants-container {
+  width: 248px !important;
+  min-width: 248px !important;
+  background: #10141a !important;
+  border-left: 1px solid rgba(77, 70, 53, 0.3) !important;
+}
+
+.meet-strip-header {
+  background: #10141a !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.25) !important;
+  padding: 10px 12px !important;
+}
+
+.strip-title {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: #d1c5af !important;
+}
+
+.strip-count-badge {
+  background: transparent !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+}
+
+.strip-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #00daf3;
+  box-shadow: 0 0 8px rgba(0, 218, 243, 0.7);
+}
+
+.btn-strip-tool {
+  background: transparent !important;
+  border: none !important;
+  color: #d1c5af !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.btn-strip-tool:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.meet-tile {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.meet-tile.is-speaking,
+.meet-tile.speaking {
+  border-color: #00daf3 !important;
+  box-shadow: 0 0 14px rgba(0, 218, 243, 0.28) !important;
+}
+
+/* ==========================================================================
+   5. DOCK INFERIOR FIXO FULL-WIDTH (56px, 1 LINHA — STITCH)
+   ========================================================================== */
+#meet-bottom-controls.meet-bottom-controls {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  height: 56px !important;
+  z-index: 95 !important;
+  background: #10141a !important;
+  border-top: 1px solid rgba(77, 70, 53, 0.35) !important;
+  padding: 0 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.65) !important;
+}
+
+.meet-bottom-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+
+.dock-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #00daf3;
+  box-shadow: 0 0 8px #00daf3;
+}
+
+.dock-room-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #dfe2eb;
+  text-transform: uppercase;
+}
+
+.meet-bottom-left .room-title {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  color: #99907b !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11.5px !important;
+}
+
+.meet-bottom-center {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.meet-ctrl-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  background: #262a31 !important;
+  border: none !important;
+  color: #dfe2eb !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 140ms ease;
+}
+
+.meet-ctrl-btn:hover {
+  background: #353940 !important;
+  color: #ecc246 !important;
+}
+
+.meet-ctrl-btn.active {
+  background: rgba(0, 218, 243, 0.16) !important;
+  color: #00daf3 !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 218, 243, 0.45) !important;
+}
+
+.meet-ctrl-btn.btn-dock-dice-purple {
+  background: linear-gradient(135deg, #9333ea 0%, #6f00be 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45) !important;
+}
+
+.meet-ctrl-btn.btn-dock-dice-purple:hover {
+  filter: brightness(1.15);
+}
+
+.meet-bottom-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.meet-tool-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #262a31 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 6px 11px !important;
+  height: 34px !important;
+}
+
+.meet-tool-pill .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+.meet-tool-pill:hover {
+  background: #353940 !important;
+  color: #ecc246 !important;
+}
+
+/* ==========================================================================
+   6. REFINAMENTOS STITCH: CABEÇALHO ÚNICO C.R.I.S., PILL DO MAPA, SALA TÁTICA,
+      HUD DE TOKEN 2 LINHAS, MENU DE CONTEXTO, CENÁRIOS, TELETRANSPORTE & MOBILE
+   ========================================================================== */
+
+/* Remove repetição do nome do agente dentro da Aba 1 (mantém apenas foto + origem limpa) */
+.cris-agent-head .cris-line-row:first-child {
+  display: none !important;
+}
+
+.cris-agent-head {
+  padding: 8px 10px !important;
+  align-items: center !important;
+}
+
+/* Esconde card verde legado "Sessão Ativa // Transmissão" da Sala Tática */
+.meet-solo-session-card {
+  display: none !important;
+}
+
+/* Cards reais da Sala Tática (.meet-player-card) no padrão Stitch */
+.meet-player-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.meet-player-card.speaking,
+.meet-player-card.is-speaking {
+  border-color: #00daf3 !important;
+  box-shadow: 0 0 16px rgba(0, 218, 243, 0.28) !important;
+}
+
+/* Pill Flutuante de Cenário no Canto Superior Esquerdo do Mapa (Stitch) */
+.stitch-map-scenario-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(16, 20, 26, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(77, 70, 53, 0.4);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #dfe2eb;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.scen-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ecc246;
+  box-shadow: 0 0 8px #ecc246;
+}
+
+/* HUD Flutuante de Token em 2 Linhas (Stitch) */
+#token-floating-hud.stitch-tf-card {
+  display: flex;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  background: rgba(16, 20, 26, 0.96) !important;
+  border: 1px solid rgba(236, 194, 70, 0.45) !important;
+  border-radius: 8px !important;
+  min-width: 240px;
+}
+
+.stitch-tf-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stitch-tf-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tf-btn.tf-ico-btn {
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  background: #262a31 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: #d1c5af !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-btn.tf-ico-btn .material-symbols-outlined,
+.tf-btn.tf-shape .material-symbols-outlined {
+  font-size: 15px !important;
+}
+
+.tf-btn.tf-ico-btn:hover {
+  background: #353940 !important;
+  color: #ecc246 !important;
+}
+
+.tf-btn.tf-ico-btn.tf-del:hover {
+  background: #93000a !important;
+  color: #ffdad6 !important;
+}
+
+.stitch-tf-bottom-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.tf-btn.tf-shape {
+  width: 26px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  color: #d1c5af !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-btn.tf-shape.active {
+  background: #ecc246 !important;
+  border-color: #ecc246 !important;
+  color: #241a00 !important;
+}
+
+/* Menu de Contexto do Token (Stitch) */
+#token-context-menu.stitch-tcm {
+  background: rgba(16, 20, 26, 0.98) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(77, 70, 53, 0.55) !important;
+  border-top: 2px solid #ecc246 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85) !important;
+  padding: 8px !important;
+  min-width: 220px;
+}
+
+.stitch-tcm .tcm-header {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 15px !important;
+  letter-spacing: 0.08em !important;
+  color: #ecc246 !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+}
+
+.stitch-tcm .tcm-label {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  color: #99907b !important;
+}
+
+.stitch-tcm .tcm-chip {
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  border-radius: 4px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stitch-tcm .tcm-chip .material-symbols-outlined,
+.stitch-tcm .tcm-item .material-symbols-outlined {
+  font-size: 15px !important;
+}
+
+.stitch-tcm .tcm-shape-chip.active {
+  background: #ecc246 !important;
+  border-color: #ecc246 !important;
+  color: #241a00 !important;
+}
+
+.stitch-tcm .tcm-item {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  color: #dfe2eb !important;
+  border-radius: 4px !important;
+}
+
+.stitch-tcm .tcm-item:hover {
+  background: #262a31 !important;
+  color: #ecc246 !important;
+}
+
+.stitch-tcm .tcm-item.tcm-danger:hover {
+  background: #93000a !important;
+  color: #ffdad6 !important;
+}
+
+/* Modais Gerais da Mesa (#modal-spawn-token, #dice-modal, #modal-cris-creator, #modal-create-scenario) */
+.modal-dialog .modal-content {
+  background: #10141a !important;
+  border: 1px solid rgba(77, 70, 53, 0.55) !important;
+  border-top: 2px solid #ecc246 !important;
+  border-radius: 10px !important;
+  color: #dfe2eb !important;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.88) !important;
+}
+
+.modal-dialog .modal-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  font-family: 'Oswald', sans-serif !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.spawn-token-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 8px !important;
+}
+
+.spawn-token-card:hover {
+  border-color: #ecc246 !important;
+}
+
+/* Central de Cenários & Teletransporte (Stitch Mestre) */
+#modal-scenarios-drawer .scenarios-modal-content {
+  max-width: 980px !important;
+  width: 92vw !important;
+  background: #10141a !important;
+  border: 1px solid rgba(236, 194, 70, 0.4) !important;
+}
+
+.stitch-scen-header {
+  padding: 18px 24px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+
+.stitch-scen-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.stitch-scen-tag-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(236, 194, 70, 0.14);
+  border: 1px solid rgba(236, 194, 70, 0.35);
+  color: #ecc246;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.stitch-scen-tag-gold .material-symbols-outlined { font-size: 14px; }
+
+.stitch-scen-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #00daf3;
+}
+
+.scen-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.stitch-scen-main-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: #dfe2eb !important;
+  margin: 0 !important;
+}
+
+.stitch-scen-camp-line {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  color: #99907b;
+  text-transform: none;
+}
+
+.stitch-scen-camp-line strong {
+  color: #ecc246;
+}
+
+.stitch-scen-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stitch-btn-import-map {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.5) !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  padding: 8px 14px !important;
+  border-radius: 5px !important;
+}
+
+.stitch-btn-import-map:hover {
+  border-color: #ecc246 !important;
+  color: #ecc246 !important;
+}
+
+.stitch-scen-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  padding: 18px 24px !important;
+}
+
+@media (max-width: 760px) {
+  .stitch-scen-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.scenario-card.stitch-scenario-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.scenario-card.stitch-scenario-card.active-scenario {
+  border-color: #ecc246 !important;
+  box-shadow: 0 0 24px rgba(236, 194, 70, 0.16) !important;
+}
+
+.stitch-scen-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge-active-scenario {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  padding: 3px 8px !important;
+  border-radius: 3px !important;
+  position: static !important;
+}
+
+.badge-active-scenario .material-symbols-outlined { font-size: 13px; }
+
+.stitch-scen-avail-badge {
+  background: rgba(0, 218, 243, 0.16);
+  border: 1px solid rgba(0, 218, 243, 0.35);
+  color: #00daf3;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.stitch-scen-count-badge {
+  background: rgba(10, 14, 20, 0.88);
+  color: #dfe2eb;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.stitch-scen-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stitch-scenario-card .scenario-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #dfe2eb !important;
+}
+
+.stitch-scenario-card.active-scenario .scenario-title {
+  color: #ecc246 !important;
+}
+
+.stitch-scen-map-code {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #00daf3;
+}
+
+.stitch-scen-specs {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11.5px;
+  color: #d1c5af;
+  margin: 6px 0 10px;
+}
+
+.stitch-scen-present-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #0a0e14;
+  padding: 5px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+}
+
+.stitch-scen-present-row .p-lbl {
+  color: #99907b;
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.stitch-scen-present-row .p-agent {
+  color: #ecc246;
+}
+
+.btn-teleport-players {
+  width: 100%;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border: none !important;
+  border-radius: 5px !important;
+  padding: 9px 14px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  cursor: pointer;
+}
+
+.btn-teleport-players.is-current {
+  background: #262a31 !important;
+  color: #99907b !important;
+  cursor: default;
+}
+
+/* Modal de Confirmação / Transição de Teletransporte — Visão do Jogador (Stitch) */
+.stitch-teleport-window {
+  max-width: 760px !important;
+  width: 92vw !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.stitch-teleport-topbar {
+  background: #0a0e14;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stitch-tp-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stitch-tp-warn-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: #93000a;
+  color: #ffdad6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stitch-tp-kicker {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #ffb4ab;
+}
+
+.stitch-tp-proto {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10.5px;
+  color: #99907b;
+}
+
+.stitch-tp-badges {
+  display: flex;
+  gap: 6px;
+}
+
+.tp-badge-cyan {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 218, 243, 0.12);
+  border: 1px solid rgba(0, 218, 243, 0.35);
+  color: #00daf3;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.tp-badge-gold {
+  background: rgba(236, 194, 70, 0.14);
+  color: #ecc246;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.stitch-teleport-body {
+  padding: 22px 24px;
+}
+
+.stitch-tp-headline {
+  font-family: 'Oswald', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ecc246;
+  line-height: 1.1;
+  margin: 0 0 8px 0;
+}
+
+.stitch-tp-lead {
+  font-size: 13.5px;
+  color: #d1c5af;
+  margin: 0 0 18px 0;
+}
+
+.stitch-tp-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1.15fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 680px) {
+  .stitch-tp-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stitch-tp-card {
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.4);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.stitch-tp-card.is-new {
+  border-color: #ecc246;
+  box-shadow: 0 0 24px rgba(236, 194, 70, 0.14);
+}
+
+.tp-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #99907b;
+  margin-bottom: 8px;
+}
+
+.tp-gold-txt { color: #ecc246; display: inline-flex; align-items: center; gap: 3px; }
+.tp-pill-muted { background: #262a31; color: #99907b; padding: 2px 6px; border-radius: 3px; }
+.tp-pill-gold { background: #ecc246; color: #241a00; padding: 2px 6px; border-radius: 3px; }
+
+.tp-card-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 19px;
+  color: #dfe2eb;
+}
+
+.tp-card-title.is-gold { color: #ecc246; }
+.tp-card-sub { font-family: 'Courier Prime', monospace; font-size: 11px; color: #99907b; margin-top: 4px; }
+
+.stitch-tp-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #00daf3;
+}
+
+.tp-bridge-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #262a31;
+  border: 1px solid rgba(236, 194, 70, 0.45);
+  color: #ecc246;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stitch-tp-progress-box {
+  background: #0a0e14;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.tp-prog-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #00daf3;
+  margin-bottom: 6px;
+}
+
+.tp-prog-labels strong { color: #ecc246; }
+
+.tp-prog-track {
+  height: 5px;
+  background: #262a31;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.tp-prog-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #c9a227, #ecc246);
+}
+
+.stitch-teleport-footer {
+  background: #0a0e14;
+  border-top: 1px solid rgba(77, 70, 53, 0.35);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tp-footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11.5px;
+  color: #00daf3;
+}
+
+.tp-cyan-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #00daf3;
+  box-shadow: 0 0 8px #00daf3;
+}
+
+.stitch-btn-tp-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #00daf3;
+  color: #001f24;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.stitch-btn-tp-confirm:hover {
+  background: #9cf0ff;
+}
+
+/* Gavetas Pessoas & Battle Log (Stitch) */
+.meet-side-drawer {
+  background: #10141a !important;
+  border-left: 1px solid rgba(77, 70, 53, 0.45) !important;
+  color: #dfe2eb !important;
+}
+
+.side-drawer-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+}
+
+.people-drawer-header-note {
+  background: rgba(0, 218, 243, 0.08) !important;
+  border-bottom: 1px solid rgba(0, 218, 243, 0.2) !important;
+  color: #00daf3 !important;
+}
+
+.side-drawer-footer {
+  background: #0a0e14 !important;
+  border-top: 1px solid rgba(77, 70, 53, 0.35) !important;
+}
+
+.side-drawer-footer input {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  color: #dfe2eb !important;
+}
+
+.side-drawer-footer button {
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+}
+
+/* ==========================================================================
+   7. OTIMIZAÇÃO & RESPONSIVIDADE MOBILE (< 900px — STITCH COMPANION)
+   Corrige colisão de especificidade e estiliza barras mobile no padrão Stitch
+   ========================================================================== */
+@media (max-width: 900px) {
+  .tabletop-root {
+    padding-top: 0 !important;
+    padding-bottom: 58px !important;
+  }
+
+  .map-floating-hud.stitch-vtt-topbar,
+  #meet-bottom-controls.meet-bottom-controls,
+  .map-action-bar,
+  .stitch-map-scenario-pill {
+    display: none !important;
+  }
+
+  #sidebar-docs.sidebar-docs {
+    width: 100vw !important;
+    min-width: 100vw !important;
+  }
+
+  .folder-stack-container {
+    flex-direction: column !important;
+  }
+
+  .folder-tabs-header {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    border-left: none !important;
+    border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+    padding: 6px 8px !important;
+  }
+
+  .folder-tab {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    writing-mode: horizontal-tb !important;
+    transform: none !important;
+    padding: 7px 6px !important;
+  }
+
+  .mobile-quick-header {
+    background: rgba(10, 14, 20, 0.92) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(77, 70, 53, 0.45) !important;
+    border-radius: 8px !important;
+  }
+
+  .mobile-tabletop-nav {
+    background: #0a0e14 !important;
+    border-top: 1px solid rgba(77, 70, 53, 0.45) !important;
+  }
+
+  .mobile-tabletop-nav .m-nav-btn.active {
+    color: #ecc246 !important;
+    background: rgba(236, 194, 70, 0.12) !important;
+  }
+}
+
+
+/* Mobile 2-Row Quick Header & Stitch FABs Fix (Zero Overlap on 390px) */
+@media (max-width: 900px) {
+  #mobile-quick-header.stitch-mobile-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    height: auto !important;
+    background: rgba(16, 20, 26, 0.95) !important;
+    border: 1px solid rgba(236, 194, 70, 0.32) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .stitch-m-row-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  #mobile-quick-header .m-quick-back {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: #181c22 !important;
+    border: 1px solid rgba(77, 70, 53, 0.5) !important;
+    color: #ecc246 !important;
+    font-family: 'Barlow Condensed', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    padding: 4px 8px !important;
+    border-radius: 4px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #mobile-quick-header .m-quick-agent-info {
+    position: static !important;
+    transform: none !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  #mobile-quick-header .m-quick-agent-name {
+    font-family: 'Oswald', sans-serif !important;
+    font-size: 13px !important;
+    letter-spacing: 0.04em !important;
+    color: #f3f5fa !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 115px !important;
+  }
+
+  #mobile-quick-header .m-quick-vitals-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  #mobile-quick-header .m-vital-chip {
+    font-family: 'Courier Prime', monospace !important;
+    font-size: 10px !important;
+    padding: 2px 5px !important;
+    border-radius: 3px !important;
+    background: #0a0e14 !important;
+  }
+
+  .stitch-m-row-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    width: 100% !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    padding-top: 6px !important;
+  }
+
+  .stitch-m-row-actions .m-quick-header-action-btn {
+    flex: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    background: #181c22 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 4px !important;
+    color: #dfe2eb !important;
+    font-family: 'Barlow Condensed', sans-serif !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    padding: 5px 4px !important;
+  }
+
+  .stitch-m-row-actions .m-quick-header-action-btn.active {
+    border-color: rgba(236, 194, 70, 0.55) !important;
+    color: #ecc246 !important;
+    background: rgba(236, 194, 70, 0.12) !important;
+  }
+
+  .stitch-m-row-actions .m-quick-btn {
+    width: 30px !important;
+    height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #181c22 !important;
+    border: 1px solid rgba(0, 218, 243, 0.35) !important;
+    border-radius: 4px !important;
+    color: #00daf3 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .m-floating-fabs-cluster .m-quick-fab {
+    background: rgba(16, 20, 26, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #dfe2eb !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .m-floating-fabs-cluster .m-quick-roll-fab {
+    background: linear-gradient(135deg, #ecc246 0%, #c9a227 100%) !important;
+    border-color: #ffe08e !important;
+    color: #241a00 !important;
+  }
+
+  .mobile-tabletop-nav .m-nav-icon.material-symbols-outlined {
+    font-size: 20px !important;
+  }
+
+  .mobile-tabletop-nav .m-nav-label {
+    font-family: 'Barlow Condensed', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+  }
+}

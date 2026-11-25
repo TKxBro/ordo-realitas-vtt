@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1350" width="1000" height="1350" style="background:#040608;">
+  <defs>
+    <filter id="uv-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="40" y="40" width="920" height="1270" rx="12" fill="#070913" stroke="#eab308" stroke-width="2" stroke-opacity="0.3"/>
+  <rect x="60" y="60" width="880" height="1230" fill="#0a0d1a" stroke="#c084fc" stroke-width="1" stroke-opacity="0.4"/>
+
+  <g filter="url(#uv-glow)" stroke="#eab308" fill="none">
+    <circle cx="500" cy="300" r="160" stroke-width="3" stroke-dasharray="10,5"/>
+    <circle cx="500" cy="300" r="120" stroke-width="2"/>
+    <polygon points="500,160 620,370 380,370" stroke-width="2.5"/>
+    <polygon points="500,440 380,230 620,230" stroke-width="2.5"/>
+    <circle cx="500" cy="300" r="25" fill="#fef08a" stroke="#eab308"/>
+  </g>
+
+  <g fill="#fef08a" font-family="'Courier New', monospace" filter="url(#uv-glow)">
+    <text x="500" y="110" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="4">
+      [REVELAÇÃO ULTRAVIOLETA // COMPRIMENTO DE ONDA 365nm]
+    </text>
+    <text x="500" y="520" font-size="24" font-weight="bold" text-anchor="middle" letter-spacing="3" fill="#ffd700">
+      "SABER É SOFRER. COMPREENDER É DESTRUIR-SE."
+    </text>
+  </g>
+
+  <g fill="#fde047" font-family="'Courier Prime', 'Special Elite', monospace" font-size="16" opacity="0.9">
+    <text x="100" y="590">A Membrana não é uma barreira de tijolos; é a própria pele do mundo real.</text>
+    <text x="100" y="625">Quando você sangra por uma ideia, o Sangue responde.</text>
+    <text x="100" y="660">Quando você calcula o tempo até o fim, a Morte aproxima os ponteiros.</text>
+    <text x="100" y="695">Quando você aceita a verdade proibida, o Conhecimento apaga quem você era.</text>
+    <text x="100" y="730">E quando o acaso desmorona as probabilidades, a Energia incendeia o vácuo.</text>
+
+    <text x="100" y="800" font-weight="bold" fill="#ffd700">CÁLCULO DA EQUAÇÃO DE CONTENÇÃO // GRAU III:</text>
+    <text x="100" y="835">Ψ(Realidade) = 10 + [Limite de Esforço por Turno] + [Presença do Conjurador]</text>
+    <text x="100" y="870">Qualquer mente com Intelecto inferior a 3 sucumbe ao Custo do Paranormal.</text>
+    <text x="100" y="905">Se o teste de Ocultismo falhar, a Sanidade drena em proporção direta à Espiral:</text>
+    <text x="140" y="940">• 1º Círculo: 1d6 de Sanidade dissolvida</text>
+    <text x="140" y="975">• 2º Círculo: 2d6 de Sanidade dissolvida</text>
+    <text x="140" y="1010">• 3º Círculo: 3d6 de Sanidade dissolvida</text>
+    <text x="140" y="1045">• 4º Círculo: 4d6 de Sanidade dissolvida</text>
+
+    <text x="100" y="1120" font-style="italic" fill="#94a3b8">
+      "Não tente fechar a fenda com as mãos; use a palavra que não pode ser pronunciada."
+    </text>
+  </g>
+</svg>

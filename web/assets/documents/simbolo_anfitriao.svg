@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" style="background:#07070c;">
+  <defs>
+    <filter id="neon-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="25" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fundo com grid dimensional estático e ruído de interferência -->
+  <circle cx="500" cy="500" r="460" fill="none" stroke="rgba(192, 132, 252, 0.15)" stroke-width="1.5" stroke-dasharray="8,6"/>
+  <circle cx="500" cy="500" r="410" fill="none" stroke="rgba(6, 182, 212, 0.2)" stroke-width="2"/>
+  <circle cx="500" cy="500" r="350" fill="none" stroke="rgba(234, 179, 8, 0.15)" stroke-width="1.5" stroke-dasharray="14,14"/>
+
+  <!-- Sigilo Central de Energia e Caos -->
+  <g filter="url(#neon-glow)">
+    <!-- Triângulos e Estrelas Entrelaçadas -->
+    <polygon points="500,80 860,710 140,710" fill="none" stroke="#c084fc" stroke-width="8"/>
+    <polygon points="500,920 140,290 860,290" fill="none" stroke="#06b6d4" stroke-width="8"/>
+    
+    <!-- Círculos de Ressonância -->
+    <circle cx="500" cy="500" r="180" fill="rgba(192, 132, 252, 0.08)" stroke="#f43f5e" stroke-width="6"/>
+    <circle cx="500" cy="500" r="110" fill="none" stroke="#eab308" stroke-width="5" stroke-dasharray="20,10"/>
+    <circle cx="500" cy="500" r="40" fill="#f8fafc" stroke="#c084fc" stroke-width="4"/>
+
+    <!-- Runas Angulares de Energia nas Pontas -->
+    <line x1="500" y1="80" x2="500" y2="220" stroke="#06b6d4" stroke-width="7"/>
+    <line x1="860" y1="710" x2="740" y2="640" stroke="#c084fc" stroke-width="7"/>
+    <line x1="140" y1="710" x2="260" y2="640" stroke="#f43f5e" stroke-width="7"/>
+  </g>
+
+  <!-- Caracteres do Alfabeto de Energia e Anfitrião -->
+  <g fill="#c084fc" font-family="'Courier New', monospace" font-size="16" font-weight="bold" opacity="0.85">
+    <text x="500" y="55" text-anchor="middle" letter-spacing="4">⚡ ENTIDADE DO CAOS // ANFITRIÃO ⚡</text>
+    <text x="500" y="960" text-anchor="middle" letter-spacing="4">"A LÓGICA É UMA GAIOLA DOURADA"</text>
+    <text x="70" y="500" transform="rotate(-90 70 500)" text-anchor="middle" letter-spacing="3">FREQUÊNCIA: 104.9 MHz</text>
+    <text x="930" y="500" transform="rotate(90 930 500)" text-anchor="middle" letter-spacing="3">MEMBRANA: RUÍDO TOTAL</text>
+  </g>
+</svg>

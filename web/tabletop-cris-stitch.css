@@ -1,0 +1,831 @@
+/* ==========================================================================
+   ORDO TÁTICO VTT // C.R.I.S. EXTERNALIZADO (STITCH FULL EDITION)
+   Aplica o layout e visual exato das telas Stitch:
+   - Mesa de Dossiês (Pasta 01)
+   - Bestiário do Outro Lado (Pasta 02)
+   - Props, NPCs & Evidências (Pasta 03)
+   ========================================================================== */
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  user-select: none;
+  vertical-align: middle;
+}
+
+body.cris-body {
+  background: #0a0e14 !important;
+  color: #dfe2eb !important;
+  font-family: 'Inter', -apple-system, sans-serif !important;
+  margin: 0;
+  padding-top: 62px !important;
+  padding-left: 224px !important;
+  min-height: 100vh;
+}
+
+@media (max-width: 1080px) {
+  body.cris-body {
+    padding-left: 0 !important;
+  }
+  .stitch-cris-sidebar {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   1. TOPBAR FIXA FULL-WIDTH (STITCH)
+   ========================================================================== */
+.cris-master-desk-header.stitch-cris-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 62px !important;
+  z-index: 90 !important;
+  background: rgba(16, 20, 26, 0.96) !important;
+  backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  padding: 0 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65) !important;
+}
+
+.desk-left-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 6px;
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+
+.stitch-cris-emblem {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #ecc246;
+  color: #241a00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stitch-cris-emblem .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.stitch-cris-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desk-logo-badge {
+  background: transparent !important;
+  color: #ecc246 !important;
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+.stitch-cris-ver {
+  background: #262a31;
+  color: #d1c5af;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.desk-brand-titles .brand-title {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 10px !important;
+  letter-spacing: 0.1em !important;
+  color: #d1c5af !important;
+}
+
+/* Abas Centrais (Substitui as orelhas manila pelo estilo Stitch) */
+.manila-tabs-container {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #0a0e14 !important;
+  padding: 4px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+}
+
+.manila-tab-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  height: auto !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  margin: 0 !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+}
+
+.manila-tab-btn:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.manila-tab-btn.active,
+.manila-tab-btn.tab-players.active,
+.manila-tab-btn.tab-monsters.active,
+.manila-tab-btn.tab-props.active {
+  background: #1c2026 !important;
+  border-color: rgba(236, 194, 70, 0.5) !important;
+  color: #ecc246 !important;
+  box-shadow: 0 0 14px rgba(236, 194, 70, 0.14) !important;
+  transform: none !important;
+}
+
+.manila-tab-btn.tab-monsters.active {
+  border-color: rgba(221, 183, 255, 0.5) !important;
+  color: #ddb7ff !important;
+}
+
+.manila-tab-btn.tab-props.active {
+  border-color: rgba(0, 218, 243, 0.5) !important;
+  color: #00daf3 !important;
+}
+
+.tab-folder-badge {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+}
+
+.tab-folder-badge.badge-gold { background: #ecc246 !important; color: #241a00 !important; }
+.tab-folder-badge.badge-purple { background: #6f00be !important; color: #f0dbff !important; }
+.tab-folder-badge.badge-cyan { background: #00daf3 !important; color: #001f24 !important; }
+
+/* Ações da Direita */
+.desk-right-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.sync-pill.online {
+  background: #181c22 !important;
+  border: 1px solid rgba(236, 194, 70, 0.25) !important;
+  color: #ecc246 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+}
+
+.cris-btn-header {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 6px 9px !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+}
+
+.cris-btn-header .material-symbols-outlined,
+.cris-btn-reinc .material-symbols-outlined {
+  font-size: 15px !important;
+}
+
+.cris-btn-header:hover {
+  background: #262a31 !important;
+  border-color: #ecc246 !important;
+  color: #ecc246 !important;
+}
+
+.cris-btn-reinc {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: #93000a !important;
+  border: 1px solid rgba(255, 180, 171, 0.35) !important;
+  color: #ffdad6 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+}
+
+.cris-btn-reinc:hover {
+  background: #b91c1c !important;
+}
+
+/* ==========================================================================
+   2. SIDEBAR OPERACIONAL ESQUERDA (224px — STITCH)
+   ========================================================================== */
+.stitch-cris-sidebar {
+  position: fixed;
+  top: 62px;
+  left: 0;
+  bottom: 0;
+  width: 224px;
+  background: #0a0e14;
+  border-right: 1px solid rgba(77, 70, 53, 0.3);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  z-index: 50;
+}
+
+.cris-sb-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cris-sb-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #99907b;
+  text-transform: uppercase;
+  padding: 0 4px;
+}
+
+.cris-sb-metric {
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.3);
+  border-radius: 4px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #d1c5af;
+}
+
+.cris-sb-metric strong {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+}
+
+.m-cyan { color: #00daf3; }
+.m-gold { color: #ecc246; }
+
+.cris-sb-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: #dfe2eb;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: left;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.cris-sb-nav-btn:hover {
+  background: #181c22;
+  border-color: rgba(77, 70, 53, 0.4);
+}
+
+.cris-sb-nav-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.ico-gold { color: #ecc246; }
+.ico-purple { color: #ddb7ff; }
+.ico-cyan { color: #00daf3; }
+
+.cris-sb-footer-card {
+  margin-top: auto;
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.cris-sb-footer-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #dfe2eb;
+  margin-bottom: 6px;
+}
+
+.cris-sb-footer-card p {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #99907b;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ==========================================================================
+   3. WORKSPACE PRINCIPAL & PASTAS 01, 02, 03 (STITCH)
+   ========================================================================== */
+.manila-desk-main {
+  background: #10141a !important;
+  padding: 24px 28px 64px !important;
+  min-height: calc(100vh - 62px);
+}
+
+.manila-folder-view {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.manila-folder-head {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.3) !important;
+  padding: 0 0 20px 0 !important;
+  margin-bottom: 24px !important;
+}
+
+.folder-stamp-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin-bottom: 12px !important;
+}
+
+.folder-stamp {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  padding: 3px 10px !important;
+  border-radius: 3px !important;
+  background: #93000a !important;
+  color: #ffdad6 !important;
+  border: none !important;
+}
+
+.folder-tab-title-tag {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  padding: 3px 10px !important;
+  border-radius: 3px !important;
+  background: rgba(236, 194, 70, 0.14) !important;
+  color: #ecc246 !important;
+  border: 1px solid rgba(236, 194, 70, 0.3) !important;
+}
+
+.folder-heading {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 36px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: #ecc246 !important;
+  line-height: 1.1 !important;
+  text-transform: uppercase !important;
+}
+
+.folder-desc {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 13px !important;
+  color: #d1c5af !important;
+  margin-top: 8px !important;
+  max-width: 700px;
+}
+
+.folder-search-input,
+.folder-campaign-select {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  border-radius: 6px !important;
+  color: #dfe2eb !important;
+  font-family: 'Courier Prime', monospace !important;
+  padding: 9px 14px !important;
+}
+
+.folder-search-input:focus,
+.folder-campaign-select:focus {
+  outline: none !important;
+  border-color: #00daf3 !important;
+}
+
+.btn-layout-col {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border-radius: 4px !important;
+}
+
+.btn-layout-col.active {
+  background: #ecc246 !important;
+  border-color: #ecc246 !important;
+  color: #241a00 !important;
+}
+
+/* Cards de Players, Monstros & Props (Unificados no padrão Stitch) */
+.player-dossier-card,
+.monster-card,
+.prop-card,
+.cris-dossier-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.38) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
+  color: #dfe2eb !important;
+}
+
+.player-dossier-card:hover,
+.monster-card:hover,
+.prop-card:hover {
+  border-color: rgba(236, 194, 70, 0.5) !important;
+}
+
+.btn-spawn-map,
+.btn-invoke-monster,
+.btn-invoke-prop,
+.btn-spawn-monster,
+.btn-spawn-prop {
+  background: #ecc246 !important;
+  color: #241a00 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+}
+
+.btn-spawn-map:hover,
+.btn-invoke-monster:hover,
+.btn-invoke-prop:hover,
+.btn-spawn-monster:hover,
+.btn-spawn-prop:hover {
+  background: #ffe08e !important;
+}
+
+.btn-view-monster-sheet {
+  background: #262a31 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  color: #dfe2eb !important;
+  border-radius: 6px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.btn-view-monster-sheet:hover {
+  border-color: #ecc246 !important;
+  color: #ecc246 !important;
+}
+
+/* ==========================================================================
+   4. CARDS DO BESTIÁRIO & PROPS NO PADRÃO STITCH + FICHA INDIVIDUAL 3 COLUNAS
+   ========================================================================== */
+#monsters-cards-grid,
+#props-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+@media (max-width: 1320px) {
+  #monsters-cards-grid,
+  #props-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  #monsters-cards-grid,
+  #props-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.monster-catalogue-card.stitch-monster-card,
+.prop-catalogue-card.stitch-prop-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52) !important;
+  transition: transform 150ms ease, border-color 150ms ease !important;
+}
+
+.monster-catalogue-card.stitch-monster-card:hover,
+.prop-catalogue-card.stitch-prop-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(236, 194, 70, 0.55) !important;
+}
+
+.stitch-m-banner,
+.stitch-prop-banner {
+  position: relative;
+  height: 156px;
+  background: #0a0e14;
+  overflow: hidden;
+}
+
+.stitch-prop-banner {
+  height: 132px;
+}
+
+.stitch-m-banner img,
+.stitch-prop-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.stitch-m-banner-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,14,20,0.2) 0%, rgba(24,28,34,0.96) 100%);
+}
+
+.stitch-m-top-pills {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+}
+
+.m-pill-elem,
+.m-pill-tier {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(10, 14, 20, 0.88);
+  color: #dfe2eb;
+}
+
+.m-pill-elem.elem-sangue { background: #93000a; color: #ffdad6; }
+.m-pill-elem.elem-morte { background: #1c2026; color: #dfe2eb; border: 1px solid #4d4635; }
+.m-pill-elem.elem-conhecimento { background: #c9a227; color: #241a00; }
+.m-pill-elem.elem-energia { background: #00b7cc; color: #001f24; }
+.m-pill-elem.elem-medo { background: #6f00be; color: #f0dbff; }
+.m-pill-tier.is-boss { background: #93000a; color: #ffb4ab; }
+
+.stitch-m-vd-badge,
+.stitch-prop-corner-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  background: rgba(10, 14, 20, 0.9);
+  border: 1px solid rgba(236, 194, 70, 0.45);
+  color: #ecc246;
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.stitch-m-body,
+.stitch-prop-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.stitch-m-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stitch-monster-card .monster-name,
+.stitch-prop-card .prop-name {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #dfe2eb !important;
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+
+.stitch-m-code {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10.5px;
+  color: #99907b;
+}
+
+.stitch-m-sub {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: #99907b;
+  margin-top: -6px;
+}
+
+.stitch-m-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.m-stat-box {
+  background: #0a0e14;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 5px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-lbl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #99907b;
+}
+
+.ms-val {
+  font-family: 'Oswald', sans-serif;
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.ms-val.is-pv { color: #ffb4ab; }
+.ms-val.is-def { color: #ecc246; }
+.ms-val.is-dt { color: #ddb7ff; }
+
+.stitch-m-atks-box {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(77, 70, 53, 0.3) !important;
+  border-radius: 5px !important;
+  padding: 8px !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  color: #d1c5af !important;
+  min-height: 48px;
+}
+
+.stitch-m-atk-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.m-atk-name { color: #dfe2eb; font-weight: 700; }
+.m-atk-dmg { color: #ffb4ab; font-weight: 700; }
+
+.stitch-m-desc-line,
+.stitch-prop-desc {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11.5px !important;
+  color: #d1c5af !important;
+  line-height: 1.45 !important;
+}
+
+.stitch-m-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stitch-btn-invoke-full {
+  width: 100% !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px !important;
+}
+
+.stitch-btn-invoke-full .material-symbols-outlined { font-size: 16px; }
+
+.stitch-m-sec-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.stitch-m-sec-btns button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #262a31;
+  border: 1px solid rgba(77, 70, 53, 0.45);
+  border-radius: 5px;
+  color: #dfe2eb;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.stitch-m-sec-btns button .material-symbols-outlined { font-size: 14px; }
+
+.stitch-m-sec-btns .btn-roll-monster-atk {
+  color: #ecc246;
+}
+
+.stitch-m-sec-btns button:hover {
+  border-color: #ecc246;
+  color: #ecc246;
+}
+
+/* Pasta 04: Ficha Individual 3 Colunas (Remove Header Duplicado & Aplica Stitch) */
+#folder-view-cris-sheet .cris-header-bar {
+  display: none !important;
+}
+
+.cris-main-layout,
+.cris-sheet-container {
+  background: transparent !important;
+}
+
+.cris-card,
+.cris-panel-box {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.38) !important;
+  border-radius: 8px !important;
+  color: #dfe2eb !important;
+}
+
+#cris-battle-log-drawer {
+  background: #10141a !important;
+  border-left: 1px solid rgba(77, 70, 53, 0.45) !important;
+}

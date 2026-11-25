@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ordo VTT">
+  <title>Ordem Paranormal - Mesa Tática Tabletop</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="ordo-design-system.css?v=20261123_03">
+  <link rel="stylesheet" href="tabletop.css?v=20261109_07">
+  <link rel="stylesheet" href="modules/handouts.css?v=20261112_02">
+  <link rel="stylesheet" href="modules/combat-tracker.css?v=20261109_07">
+  <link rel="stylesheet" href="modules/rituals-engine.css?v=20261109_07">
+  <link rel="stylesheet" href="modules/token-conditions.css?v=20261109_07">
+  <link rel="stylesheet" href="modules/ambient-audio.css?v=20261109_07">
+  <link rel="stylesheet" href="modules/sfx-engine.css?v=20261112_01">
+  <link rel="stylesheet" href="modules/sfx-stitch.css?v=20261123_05">
+  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261124_04">
+  <link rel="stylesheet" href="tabletop-stitch.css?v=20261124_04">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
+</head>
+<body>
+
+  <!-- Tabletop Master Layout -->
+  <div class="tabletop-root">
+
+    <!-- LEFT COLUMN: C.R.I.S. // DOSSIÊ (Stitch Tactical Drawer) -->
+    <aside id="sidebar-docs" class="sidebar-docs">
+      <div class="docs-header">
+        <div class="docs-title-group">
+          <span class="material-symbols-outlined docs-brand-ico">folder_managed</span>
+          <h1 class="docs-title">C.R.I.S. // DOSSIÊ</h1>
+          <span class="docs-tag">ORDO REALITAS</span>
+        </div>
+        <div class="docs-header-actions">
+          <button id="btn-popout-cris" class="btn-sidebar-tool btn-popout" title="Externalizar Ficha em Janela Separada para 2º Monitor">
+            <span class="material-symbols-outlined">open_in_new</span>
+          </button>
+          <button id="btn-collapse-sidebar" class="btn-sidebar-tool" title="Recolher Dossiê para a Esquerda">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Physical Folder Stacks with Protruding Colored Tabs -->
+      <div class="folder-stack-container">
+        
+        <!-- Protruding Category Tabs (Blue, Pink, Cyan, Kraft) -->
+        <div class="folder-tabs-header">
+          <button class="folder-tab tab-blue active" data-cat="player" title="Agentes da Ordo Realitas">
+            <span class="tab-indicator"></span>
+            <span class="tab-label">AGENTES</span>
+          </button>
+          <button class="folder-tab tab-pink" data-cat="enemy" title="Ameaças Paranormais">
+            <span class="tab-indicator"></span>
+            <span class="tab-label">AMEAÇAS</span>
+          </button>
+          <button class="folder-tab tab-cyan" data-cat="boss" title="Chefes & Relíquias">
+            <span class="tab-indicator"></span>
+            <span class="tab-label">CHEFES</span>
+          </button>
+          <button class="folder-tab tab-kraft" data-cat="notes" title="Documentos & Anotações de Campo">
+            <span class="tab-indicator"></span>
+            <span class="tab-label">NOTAS</span>
+          </button>
+        </div>
+
+        <!-- The Physical Manila/Kraft Folder Body -->
+        <div class="manila-folder-body">
+          
+          <!-- Barra de Navegação Rápida Mobile na Ficha -->
+          <div class="m-view-nav-bar" id="mobile-sheet-nav-bar">
+            <button id="btn-m-sheet-back-map" class="btn-m-back-map" type="button">🗺️ Voltar ao Mapa</button>
+            <span class="m-view-title">Dossiê C.R.I.S</span>
+          </div>
+
+          <!-- Player Switcher Hint (Minha Ficha vs Anotações sobre Outros Agentes) -->
+          <div id="player-roster-hint" class="player-roster-hint" style="display: none;">
+            <span>⭐ Toque na sua ficha para editar vitais/perícias, ou toque em outro agente acima para fazer anotações sobre ele.</span>
+          </div>
+
+          <!-- Character / File Selector Pills (Inside the active category) -->
+          <div id="roster-pills" class="roster-pills">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- THE INTERACTIVE 3-PAGE DOSSIER FOLDER -->
+          <!-- THE C.R.I.S 5-PAGE INTERACTIVE DOSSIER -->
+          <section id="dossier-card" class="dossier-content cris-theme">
+            
+            <div class="dossier-header-bar">
+              <div class="dossier-header-badges">
+                <span id="folder-badge" class="folder-stamp">CONFIDENCIAL // ORDO</span>
+                <span id="cris-campaign-mode-badge" class="campaign-mode-badge mode-comum">🛡️ MODO COMUM</span>
+              </div>
+              <div class="dossier-titles">
+                <h2 id="dossier-char-name" class="dossier-char-name">Arthur Cervero</h2>
+                <span id="dossier-char-class" class="dossier-char-class">Especialista (Negociador) • NEX 50%</span>
+              </div>
+            </div>
+
+            <!-- C.R.I.S 5-Page Navigation Tabs -->
+            <nav class="dossier-page-nav cris-page-nav">
+              <button class="page-tab active" data-page="1">1. PERFIL</button>
+              <button class="page-tab" data-page="2">2. COMBATE</button>
+              <button class="page-tab" data-page="3">3. HABILIDADES</button>
+              <button class="page-tab" data-page="4">4. INVENTÁRIO</button>
+              <button class="page-tab" data-page="5">5. DETALHES</button>
+            </nav>
+
+            <!-- Dossier Pages Viewport (Scrollable without horizontal overflow) -->
+            <div class="dossier-pages-viewport">
+              
+              <!-- PÁGINA 1: PERFIL, SIGILO DE ATRIBUTOS & VITAIS (IMAGEM 1) -->
+              <div class="dossier-page page-1 active" id="page-1-content">
+                <div class="cris-page-inner">
+                  
+                  <!-- Top agent header: photo + character name & origin underline inputs -->
+                  <div class="cris-agent-head">
+                    <div class="cris-pfp-box">
+                      <img id="dossier-photo-img" src="assets/thumbnails/arthur_cervero.webp" alt="Foto">
+                      <span id="cris-page-reactive-badge" class="reactive-badge badge-normal">NORMAL</span>
+                    </div>
+                    <div class="cris-head-inputs">
+                      <div class="cris-line-row">
+                        <span class="cris-line-lbl">PERSONAGEM</span>
+                        <span id="dossier-char-name-line" class="cris-line-val">Arthur Cervero</span>
+                      </div>
+                      <div class="cris-line-row">
+                        <span class="cris-line-lbl">ORIGEM</span>
+                        <span id="dossier-origin-line" class="cris-line-val">Músico</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sigilo de Atributos SVG (Pentagrama Oficial de Ordem Paranormal) -->
+                  <div class="cris-sigil-container" title="Clique em um atributo para rolar o teste de dados">
+                    <svg viewBox="0 0 320 280" class="cris-attr-svg" id="cris-attr-sigil">
+                      <!-- Occult outer rings & pentagram lines -->
+                      <circle cx="160" cy="140" r="122" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="4,3" />
+                      <circle cx="160" cy="140" r="98" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+                      
+                      <!-- Pentagram connecting lines -->
+                      <polygon points="160,48 216,214 74,112 246,112 104,214" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+
+                      <!-- Center Node: ATRIBUTOS -->
+                      <g class="sigil-center-node">
+                        <circle cx="160" cy="140" r="42" fill="#ffffff" stroke="#000000" stroke-width="3" />
+                        <circle cx="160" cy="140" r="38" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="3,2" />
+                        <text x="160" y="145" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="13" fill="#000000" letter-spacing="2">ATRIBUTOS</text>
+                      </g>
+
+                      <!-- Node 1: AGI (Top: 160, 48) -->
+                      <g class="sigil-attr-node" data-attr="AGI" id="node-attr-agi" cursor="pointer">
+                        <circle cx="160" cy="48" r="32" fill="#0d0d12" stroke="#ffffff" stroke-width="2.5" />
+                        <circle cx="160" cy="48" r="36" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4,2" />
+                        <text x="160" y="44" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="20" fill="#ffffff" id="sigil-agi-val">3</text>
+                        <text x="160" y="56" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7" fill="#9ca3af" letter-spacing="1">AGILIDADE</text>
+                        <text x="160" y="68" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="11" fill="#ffffff">AGI</text>
+                      </g>
+
+                      <!-- Node 2: FOR (Top-Left: 74, 112) -->
+                      <g class="sigil-attr-node" data-attr="FOR" id="node-attr-for" cursor="pointer">
+                        <circle cx="74" cy="112" r="32" fill="#0d0d12" stroke="#ffffff" stroke-width="2.5" />
+                        <circle cx="74" cy="112" r="36" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4,2" />
+                        <text x="74" y="108" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="20" fill="#ffffff" id="sigil-for-val">1</text>
+                        <text x="74" y="120" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7" fill="#9ca3af" letter-spacing="1">FORÇA</text>
+                        <text x="74" y="132" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="11" fill="#ffffff">FOR</text>
+                      </g>
+
+                      <!-- Node 3: INT (Top-Right: 246, 112) -->
+                      <g class="sigil-attr-node" data-attr="INT" id="node-attr-int" cursor="pointer">
+                        <circle cx="246" cy="112" r="32" fill="#0d0d12" stroke="#ffffff" stroke-width="2.5" />
+                        <circle cx="246" cy="112" r="36" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4,2" />
+                        <text x="246" y="108" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="20" fill="#ffffff" id="sigil-int-val">3</text>
+                        <text x="246" y="120" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7" fill="#9ca3af" letter-spacing="1">INTELECTO</text>
+                        <text x="246" y="132" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="11" fill="#ffffff">INT</text>
+                      </g>
+
+                      <!-- Node 4: PRE (Bottom-Left: 104, 214) -->
+                      <g class="sigil-attr-node" data-attr="PRE" id="node-attr-pre" cursor="pointer">
+                        <circle cx="104" cy="214" r="32" fill="#0d0d12" stroke="#ffffff" stroke-width="2.5" />
+                        <circle cx="104" cy="214" r="36" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4,2" />
+                        <text x="104" y="210" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="20" fill="#ffffff" id="sigil-pre-val">4</text>
+                        <text x="104" y="222" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7" fill="#9ca3af" letter-spacing="1">PRESENÇA</text>
+                        <text x="104" y="234" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="11" fill="#ffffff">PRE</text>
+                      </g>
+
+                      <!-- Node 5: VIG (Bottom-Right: 216, 214) -->
+                      <g class="sigil-attr-node" data-attr="VIG" id="node-attr-vig" cursor="pointer">
+                        <circle cx="216" cy="214" r="32" fill="#0d0d12" stroke="#ffffff" stroke-width="2.5" />
+                        <circle cx="216" cy="214" r="36" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4,2" />
+                        <text x="216" y="210" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="20" fill="#ffffff" id="sigil-vig-val">2</text>
+                        <text x="216" y="222" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7" fill="#9ca3af" letter-spacing="1">VIGOR</text>
+                        <text x="216" y="234" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="800" font-size="11" fill="#ffffff">VIG</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Slogan Banner -->
+                  <div class="cris-slogan-banner">
+                    <span>SOBREVIVENDO AO HORROR</span>
+                  </div>
+
+                  <!-- Quick Metrics: NEX, PE/Turno, Deslocamento -->
+                  <div class="cris-quick-metrics">
+                    <div class="cris-metric-card">
+                      <span class="m-lbl">NEX</span>
+                      <div class="m-box" id="metric-nex">50%</div>
+                    </div>
+                    <div class="cris-metric-card">
+                      <span class="m-lbl">PE / TURNO</span>
+                      <div class="m-box" id="metric-pe-turno">5</div>
+                    </div>
+                    <div class="cris-metric-card">
+                      <span class="m-lbl">DESLOCAMENTO</span>
+                      <div class="m-box" id="metric-speed">9 m / 6 q</div>
+                    </div>
+                  </div>
+
+                  <!-- Vitals Interactive Bars (Vida, Sanidade, Esforço) -->
+                  <div class="cris-vitals-section">
+                    <!-- VIDA -->
+                    <div class="cris-bar-group">
+                      <span class="cris-bar-title">VIDA</span>
+                      <div class="cris-vital-bar bar-vida">
+                        <div class="vital-fill" id="fill-vida" style="width: 92%;"></div>
+                        <button class="vital-btn vital-sub5" data-stat="hp" data-val="-5" title="-5 PV">«</button>
+                        <button class="vital-btn vital-sub1" data-stat="hp" data-val="-1" title="-1 PV">‹</button>
+                        <div class="vital-text" id="text-vida">48 / 52</div>
+                        <button class="vital-btn vital-add1" data-stat="hp" data-val="1" title="+1 PV">›</button>
+                        <button class="vital-btn vital-add5" data-stat="hp" data-val="5" title="+5 PV">»</button>
+                      </div>
+                    </div>
+
+                    <!-- SANIDADE -->
+                    <div class="cris-bar-group">
+                      <span class="cris-bar-title">SANIDADE</span>
+                      <div class="cris-vital-bar bar-san">
+                        <div class="vital-fill" id="fill-san" style="width: 80%;"></div>
+                        <button class="vital-btn vital-sub5" data-stat="san" data-val="-5" title="-5 SAN">«</button>
+                        <button class="vital-btn vital-sub1" data-stat="san" data-val="-1" title="-1 SAN">‹</button>
+                        <div class="vital-text" id="text-san">52 / 65</div>
+                        <button class="vital-btn vital-add1" data-stat="san" data-val="1" title="+1 SAN">›</button>
+                        <button class="vital-btn vital-add5" data-stat="san" data-val="5" title="+5 SAN">»</button>
+                      </div>
+                    </div>
+
+                    <!-- ESFORÇO -->
+                    <div class="cris-bar-group">
+                      <span class="cris-bar-title">ESFORÇO</span>
+                      <div class="cris-vital-bar bar-pe">
+                        <div class="vital-fill" id="fill-pe" style="width: 83%;"></div>
+                        <button class="vital-btn vital-sub5" data-stat="pe" data-val="-5" title="-5 PE">«</button>
+                        <button class="vital-btn vital-sub1" data-stat="pe" data-val="-1" title="-1 PE">‹</button>
+                        <div class="vital-text" id="text-pe">46 / 55</div>
+                        <button class="vital-btn vital-add1" data-stat="pe" data-val="1" title="+1 PE">›</button>
+                        <button class="vital-btn vital-add5" data-stat="pe" data-val="5" title="+5 PE">»</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- C.R.I.S Condition Markers: Marcas de Morte & Insanidade -->
+                  <div class="cris-condition-marks">
+                    <div class="condition-group death-group" title="Marcas de Morte (Sangrando / Morrendo)">
+                      <div class="condition-lbl">
+                        <span>💀 MARCAS DE MORTE</span>
+                        <button id="btn-toggle-death-mode" class="btn-mode-toggle" type="button" title="Alternar Estado de Morte">Morrendo</button>
+                      </div>
+                      <div class="condition-checkboxes">
+                        <label class="cris-checkbox-wrap" title="Marca 1">
+                          <input type="checkbox" id="death-mark-0" data-idx="0">
+                          <span class="mark-box"></span>
+                        </label>
+                        <label class="cris-checkbox-wrap" title="Marca 2">
+                          <input type="checkbox" id="death-mark-1" data-idx="1">
+                          <span class="mark-box"></span>
+                        </label>
+                        <label class="cris-checkbox-wrap" title="Marca 3">
+                          <input type="checkbox" id="death-mark-2" data-idx="2">
+                          <span class="mark-box"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="condition-group madness-group" title="Marcas de Insanidade (Perturbado / Enlouquecendo)">
+                      <div class="condition-lbl">
+                        <span>🧠 MARCAS DE LOUCURA</span>
+                        <button id="btn-toggle-madness-mode" class="btn-mode-toggle" type="button" title="Alternar Estado de Enlouquecendo">Enlouquecendo</button>
+                      </div>
+                      <div class="condition-checkboxes">
+                        <label class="cris-checkbox-wrap" title="Marca 1">
+                          <input type="checkbox" id="madness-mark-0" data-idx="0">
+                          <span class="mark-box"></span>
+                        </label>
+                        <label class="cris-checkbox-wrap" title="Marca 2">
+                          <input type="checkbox" id="madness-mark-1" data-idx="1">
+                          <span class="mark-box"></span>
+                        </label>
+                        <label class="cris-checkbox-wrap" title="Marca 3">
+                          <input type="checkbox" id="madness-mark-2" data-idx="2">
+                          <span class="mark-box"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sobrevivendo ao Horror: Ferimentos Debilitantes Button -->
+                  <div id="cris-horror-mechanics-wrap" class="cris-horror-mechanics-wrap" style="display: none; margin: 8px 0;">
+                    <button id="btn-cris-debilitating-injury" class="btn-debilitating-injury" type="button" title="Rola 1d6 na Tabela de Ferimentos Debilitantes (p. 106 suplemento)">
+                      🩸 Rolar Ferimento Debilitante (1d6)
+                    </button>
+                  </div>
+
+                  <!-- Defesas: Escudo, Bloqueio, Esquiva -->
+                  <div class="cris-defenses-row">
+                    <div class="cris-shield-box">
+                      <div class="shield-glyph">🛡️</div>
+                      <div class="shield-val" id="cris-def-val">17</div>
+                      <div class="shield-desc">DEFESA<br><span id="cris-def-calc">= 10 + AGI 3 + Equip 4</span></div>
+                    </div>
+                    <div class="cris-stat-line-box">
+                      <span class="stat-lbl">BLOQUEIO</span>
+                      <div class="stat-line-val" id="cris-block-val">2</div>
+                    </div>
+                    <div class="cris-stat-line-box">
+                      <span class="stat-lbl">ESQUIVA</span>
+                      <div class="stat-line-val" id="cris-dodge-val">25</div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- PÁGINA 2: PERÍCIAS & COMBATE / ATAQUES (IMAGEM 2) -->
+              <div class="dossier-page page-2" id="page-2-content">
+                <div class="cris-page-inner">
+                  <!-- Sub-tab switcher to toggle between Perícias and Combate -->
+                  <div class="cris-subtabs">
+                    <button class="cris-subtab-btn active" data-subtab="pericias">PERÍCIAS</button>
+                    <button class="cris-subtab-btn" data-subtab="combate">COMBATE</button>
+                  </div>
+
+                  <!-- SUBVIEW 1: PERÍCIAS (28 Perícias Oficiais) -->
+                  <div class="cris-subview active" id="subview-pericias">
+                    <div class="skills-table-header">
+                      <span class="col-icon">🎲</span>
+                      <span class="col-name">PERÍCIA</span>
+                      <span class="col-attr">DADOS</span>
+                      <span class="col-bonus">BÔNUS</span>
+                      <span class="col-tr">Treino</span>
+                      <span class="col-oth">Outros</span>
+                    </div>
+                    <div class="skills-rows-list" id="cris-skills-rows">
+                      <!-- Rendered by JS -->
+                    </div>
+                    <div class="skills-legend">
+                      <span>+ Penalidade de carga. * Somente treinada.</span>
+                    </div>
+                  </div>
+
+                  <!-- SUBVIEW 2: COMBATE / ATAQUES -->
+                  <div class="cris-subview" id="subview-combate">
+                    <div class="combat-top-bar">
+                      <input type="text" id="filter-attacks-input" class="cris-filter-input" placeholder="Filtrar ataques...">
+                    </div>
+                    <div class="combat-free-roll">
+                      <label>Rolar dados</label>
+                      <div class="free-roll-box">
+                        <input type="text" id="input-free-roll" placeholder="ex: 1d20+5, 2d12">
+                        <button id="btn-free-roll-exec" class="btn-d20-glyph" title="Rolar">🎲</button>
+                      </div>
+                    </div>
+                    <div class="combat-add-bar">
+                      <button id="btn-new-attack" class="btn-cris-outline">+ Novo Ataque</button>
+                    </div>
+                    <div class="attacks-cards-list" id="cris-attacks-list">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PÁGINA 3: HABILIDADES & RITUAIS UNIFICADAS (IMAGENS 3 E 4) -->
+              <div class="dossier-page page-3" id="page-3-content">
+                <div class="cris-page-inner">
+                  <div class="cris-subtabs">
+                    <button class="cris-subtab-btn active" data-subtab="habilidades">HABILIDADES</button>
+                    <button class="cris-subtab-btn" data-subtab="rituais">RITUAIS</button>
+                  </div>
+
+                  <!-- SUBVIEW 1: HABILIDADES (Imagem 3) -->
+                  <div class="cris-subview active" id="subview-habilidades">
+                    <div class="filter-action-row">
+                      <input type="text" id="filter-abilities-input" class="cris-filter-input" placeholder="Filtrar habilidades...">
+                      <button id="btn-add-ability" class="btn-cris-purple">Adicionar</button>
+                    </div>
+                    <div class="action-btn-row">
+                      <button id="btn-new-ability" class="btn-cris-outline">+ Nova Habilidade</button>
+                    </div>
+                    <div class="accordion-list" id="cris-abilities-list">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+
+                  <!-- SUBVIEW 2: RITUAIS (Imagem 4) -->
+                  <div class="cris-subview" id="subview-rituais">
+                    <div class="rituals-header-row">
+                      <div class="dt-rituals-box">
+                        <span class="dt-lbl">DT DE RITUAIS</span>
+                        <div class="dt-val" id="cris-rituals-dt">18</div>
+                      </div>
+                      <button id="btn-open-grimoire" class="btn-cris-purple" type="button" title="Abrir acervo com os 40 rituais oficiais dos livros">📖 Grimório Oficial</button>
+                    </div>
+                    <div class="filter-action-row">
+                      <input type="text" id="filter-rituals-input" class="cris-filter-input" placeholder="Filtrar rituais do agente...">
+                    </div>
+                    <div class="action-btn-row" style="display: flex; gap: 8px;">
+                      <button id="btn-open-grimoire-action" class="btn-cris-purple" type="button" style="flex: 1;">📖 Grimório (40 Rituais)</button>
+                      <button id="btn-new-ritual" class="btn-cris-outline" type="button" style="flex: 1;">+ Criar do Zero</button>
+                    </div>
+                    <div class="accordion-list" id="cris-rituals-list">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PÁGINA 4: INVENTÁRIO C.R.I.S (IMAGEM 5) -->
+              <div class="dossier-page page-4" id="page-4-content">
+                <div class="cris-page-inner">
+                  <div class="filter-action-row">
+                    <input type="text" id="filter-inventory-input" class="cris-filter-input" placeholder="Filtrar itens...">
+                    <button id="btn-add-inventory-item" class="btn-cris-purple">Adicionar</button>
+                  </div>
+
+                  <!-- Inventory Status Grid C.R.I.S -->
+                  <div class="cris-inv-stats">
+                    <div class="inv-stat-row">
+                      <div class="inv-stat-item">
+                        <span class="inv-stat-lbl">PONTOS DE PRESTÍGIO</span>
+                        <div class="inv-stat-box" id="inv-prestige-val">15</div>
+                      </div>
+                      <div class="inv-stat-item wide">
+                        <span class="inv-stat-lbl">PATENTE</span>
+                        <div class="inv-stat-box" id="inv-patent-val">Oficial de Operações</div>
+                      </div>
+                    </div>
+
+                    <!-- Categories Limits Table -->
+                    <div class="inv-limits-table">
+                      <div class="inv-limits-row">
+                        <span class="tbl-lbl">LIMITE DE ITENS</span>
+                        <div class="limits-pills">
+                          <span class="lim-pill" id="lim-cat-1">3</span>
+                          <span class="lim-pill" id="lim-cat-2">2</span>
+                          <span class="lim-pill" id="lim-cat-3">1</span>
+                          <span class="lim-pill" id="lim-cat-4">0</span>
+                        </div>
+                      </div>
+                      <div class="inv-limits-row">
+                        <span class="tbl-lbl">NO INVENTÁRIO</span>
+                        <div class="limits-pills">
+                          <span class="lim-pill inv-act" id="cur-cat-1">1</span>
+                          <span class="lim-pill inv-act" id="cur-cat-2">2</span>
+                          <span class="lim-pill inv-act" id="cur-cat-3">0</span>
+                          <span class="lim-pill inv-act" id="cur-cat-4">0</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="inv-stat-row">
+                      <div class="inv-stat-item">
+                        <span class="inv-stat-lbl">LIMITE DE CRÉDITO</span>
+                        <div class="inv-stat-box" id="inv-credit-val">Médio</div>
+                      </div>
+                      <div class="inv-stat-item">
+                        <span class="inv-stat-lbl">CARGA MÁX.</span>
+                        <div class="inv-stat-dual-box">
+                          <span id="inv-load-cur">6</span>
+                          <span>/</span>
+                          <span id="inv-load-max">15</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Quick Add Category Pills -->
+                  <div class="inv-quick-add-pills">
+                    <span class="pills-lbl">NOVO</span>
+                    <button class="btn-cat-add" data-type="Arma">Arma</button>
+                    <button class="btn-cat-add" data-type="Munição">Munição</button>
+                    <button class="btn-cat-add" data-type="Proteção">Proteção</button>
+                    <button class="btn-cat-add" data-type="Geral">Geral</button>
+                    <button class="btn-cat-add" data-type="Item Amaldiçoado">Item Amald.</button>
+                  </div>
+
+                  <!-- Inventory Items Accordion List with Checkbox -->
+                  <div class="inventory-items-list" id="cris-inventory-items">
+                    <!-- Rendered by JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- PÁGINA 5: DESCRIÇÃO & HISTÓRICO (POSSÍVEL PÁGINA 6) -->
+              <div class="dossier-page page-5" id="page-5-content">
+                <div class="cris-page-inner">
+                  <div class="cris-desc-block">
+                    <span class="desc-heading">PERFIL FÍSICO</span>
+                    <div class="desc-grid-2">
+                      <div class="desc-field"><label>IDADE</label><span id="desc-age" class="desc-val">27 anos</span></div>
+                      <div class="desc-field"><label>GÊNERO</label><span id="desc-gender" class="desc-val">Masculino</span></div>
+                      <div class="desc-field"><label>ALTURA</label><span id="desc-height" class="desc-val">1.78 m</span></div>
+                      <div class="desc-field"><label>PESO</label><span id="desc-weight" class="desc-val">74 kg</span></div>
+                      <div class="desc-field"><label>TIPO SANGUÍNEO</label><span id="desc-blood" class="desc-val">A+</span></div>
+                    </div>
+                  </div>
+
+                  <div class="cris-desc-block">
+                    <span class="desc-heading">HISTÓRICO DO AGENTE</span>
+                    <p id="desc-backstory" class="desc-paragraph">Músico e veterano da Ordo Realitas. Sobrevivente do massacre de Santo Berço. Carrega o peso dos companheiros caídos.</p>
+                  </div>
+
+                  <div class="cris-desc-block">
+                    <span class="desc-heading">ASPECTOS PSICOLÓGICOS</span>
+                    <div class="psycho-item">
+                      <strong>MOTIVAÇÃO:</strong>
+                      <p id="desc-motivation" class="desc-subp">Honrar o sacrifício de seus irmãos caídos.</p>
+                    </div>
+                    <div class="psycho-item">
+                      <strong>PIOR PESADELO:</strong>
+                      <p id="desc-nightmare" class="desc-subp">O Lodo e as vinhas de Santo Berço consumindo suas memórias.</p>
+                    </div>
+                    <div class="psycho-item">
+                      <strong>CONEXÕES:</strong>
+                      <p id="desc-connections" class="desc-subp">Joui Jouki, Thiago Fritz, Cesar Cohen, Senhor Veríssimo.</p>
+                    </div>
+                  </div>
+
+                  <div class="cris-desc-block">
+                    <span class="desc-heading">ANOTAÇÕES DO INVESTIGADOR</span>
+                    <textarea id="agent-notes-textarea" class="agent-notes-box" placeholder="Anotações pessoais do agente (salvas automaticamente)..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- PLAYER RESTRICTED DOSSIER / NOTES VIEW ON OTHER AGENTS -->
+          <section id="player-target-notes-view" class="player-target-notes-view cris-theme" style="display: none;">
+            <div class="target-notes-header-bar">
+              <div class="target-notes-nav-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <button id="btn-return-my-sheet-top" class="btn-return-my-sheet" style="padding: 6px 12px; font-size: 12px;">
+                  ◀ Minha Ficha
+                </button>
+                <span class="folder-stamp stamp-confidential" style="margin: 0;">🔒 ACESSO RESTRITO</span>
+              </div>
+              <div class="target-head-profile">
+                <div class="target-avatar-frame">
+                  <img id="target-notes-avatar" src="assets/thumbnails/dante.webp" alt="Avatar">
+                  <span id="target-notes-privacy-badge" class="target-privacy-pill">AGENTE ALIADO</span>
+                </div>
+                <div class="target-head-titles">
+                  <h2 id="target-notes-name" class="target-char-name">Dante</h2>
+                  <span id="target-notes-class" class="target-char-class">Ocultista (Geral) • NEX 50%</span>
+                  <p class="target-confidential-desc">
+                    As estatísticas vitais deste agente são restritas. Registre abaixo suas anotações sobre ele.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="target-notes-workspace">
+              <div class="target-notes-toolbar">
+                <span class="target-notes-label">📓 SUAS ANOTAÇÕES SOBRE ESTE AGENTE:</span>
+                <span id="target-notes-save-badge" class="target-notes-status">💾 Salvo</span>
+              </div>
+              <textarea id="target-char-notes-textarea" class="target-char-notes-textarea" placeholder="Ex: Informações descobertas sobre este personagem, pistas que ele encontrou, rituais que sabe usar, comportamento suspeito..."></textarea>
+            </div>
+
+            <div class="target-notes-footer">
+              <button id="btn-return-my-sheet" class="btn-return-my-sheet">
+                ◀ Retornar à Minha Ficha
+              </button>
+            </div>
+          </section>
+
+          <!-- Field Notes Tab View (When NOTAS is selected) -->
+          <div id="field-notes-view" class="field-notes-view" style="display: none;">
+            <div class="notes-header">
+              <span>ANOTAÇÕES DO MESTRE</span>
+              <span id="notes-save-badge" class="notes-save-badge">💾 Salvo</span>
+            </div>
+            <textarea id="notes-textarea" class="notes-textarea" placeholder="Digite pistas da sessão, enigmas e registros confidenciais aqui... (Salvo automaticamente para esta campanha)"></textarea>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT STAGE: GOOGLE MEET WORKSPACE (Map as screen share + Players as call participants) -->
+    <main class="tabletop-stage meet-mode-sidebar" id="meet-stage-root">
+      
+      <!-- FLOATING BUTTON TO RE-EXPAND SIDEBAR WHEN COLLAPSED -->
+      <button id="btn-expand-sidebar" class="btn-expand-cris" title="Expandir Dossiê C.R.I.S">
+        <span class="expand-icon">▶</span>
+        <span class="expand-label">C.R.I.S 📑</span>
+      </button>
+
+      <!-- FLOATING CONTAINER FOR GOOGLE MEET FLYING REACTIONS -->
+      <div id="meet-floating-emojis-container" class="meet-floating-emojis-container"></div>
+
+      <!-- MEET WORKSPACE (Screen Share + Participants Filmstrip + Side Log Drawer) -->
+      <div class="meet-workspace" id="meet-workspace">
+
+        <!-- Hidden legacy compatibility containers so zero null reference exceptions occur -->
+        <div id="cams-top-row" style="display: none;"></div>
+
+        <!-- THE MAP CONTAINER (The Screen Share) -->
+        <section class="map-container meet-screen-share" id="viewport-container">
+          
+          <!-- Floating Minimalist Responsive HUD Bar (Stitch Full-Width Topbar) -->
+          <header class="map-floating-hud stitch-vtt-topbar">
+            
+            <!-- Brand Ordo Realitas (Stitch) -->
+            <div class="stitch-vtt-brand">
+              <span class="material-symbols-outlined">shield_moon</span>
+              <span>ORDO REALITAS</span>
+            </div>
+
+            <!-- Page Switcher -->
+            <div class="nav-switch-group">
+              <a href="lobby.html" class="nav-link-btn" title="Ir para a Recepção Ordo Realitas">Recepção</a>
+              <a href="index.html" class="nav-link-btn" title="Ir para o Mural de Investigação">Mural</a>
+              <span class="nav-link-btn active" title="Página Atual">Mesa</span>
+            </div>
+
+            <div class="hud-sep"></div>
+
+            <!-- Operation Info Badge (Clean Header) -->
+            <div class="campaign-info-badge-box">
+              <span class="op-status-dot"></span>
+              <span class="campaign-info-label">OPERAÇÃO:</span>
+              <strong id="current-campaign-display-name" class="campaign-info-name">O Segredo na Floresta</strong>
+              <span id="current-campaign-display-code" class="campaign-info-code" title="Código de Convite da Sala">ORD-772</span>
+              <button id="btn-share-campaign-link" class="btn-hud-icon gm-only" title="Convidar Jogadores (Copiar Link Público da Sala)">
+                <span class="material-symbols-outlined">person_add</span>
+                <span>Convite</span>
+              </button>
+            </div>
+
+            <div class="hud-sep"></div>
+
+            <!-- Indicador Fixo de Papel/Visão na Operação (Sem seletor para jogadores) -->
+            <div id="hud-role-readonly-badge" class="campaign-info-badge-box">
+              <span id="hud-role-readonly-text">Agente</span>
+            </div>
+
+            <!-- Role Switcher Oculto (Mantido apenas por compatibilidade interna) -->
+            <div id="role-switcher-box" class="select-box" style="display: none !important;">
+              <label for="role-switcher">VISÃO:</label>
+              <select id="role-switcher" class="hud-select">
+                <option value="gm">👑 Mestre</option>
+                <option value="arthur_cervero">👤 Arthur Cervero</option>
+                <option value="joui_jouki">👤 Joui Jouki</option>
+                <option value="cesar_oliveira_cohen">👤 Cesar Cohen</option>
+                <option value="dante">👤 Dante</option>
+              </select>
+            </div>
+
+            <!-- Scenario Folder (Apenas Mestre / gm-only) -->
+            <div class="scenario-folder-box gm-only">
+              <button id="btn-open-scenarios-drawer" class="btn-scenario-folder" title="Abrir Central de Cenários & Teletransporte">
+                <span class="material-symbols-outlined folder-glyph">map</span>
+                <span class="folder-sub">CENÁRIOS:</span>
+                <strong id="active-scenario-name">Mansão Leone (Térreo)</strong>
+                <span class="folder-badge-count" id="scenario-count-badge">3</span>
+              </button>
+              <button id="btn-player-formation" class="btn-hud-icon" title="Alinhar Jogadores em Formação no Spawn">
+                <span class="material-symbols-outlined">groups</span>
+              </button>
+            </div>
+
+            <!-- GM Layer Controls -->
+            <div id="gm-layer-controls" class="gm-layer-pills">
+              <button class="btn-layer active" data-layer="tokens" title="Camada de Tokens"><span class="material-symbols-outlined">groups</span> Tokens</button>
+              <button class="btn-layer" data-layer="gm_hidden" title="Ocultos do Mestre"><span class="material-symbols-outlined">visibility_off</span> Ocultos</button>
+              <button class="btn-layer" data-layer="fog" title="Névoa de Guerra"><span class="material-symbols-outlined">cloud</span> Névoa</button>
+              <button id="btn-toggle-grid" class="btn-layer" title="Ligar/Desligar Grid"><span class="material-symbols-outlined">grid_on</span> Grid</button>
+              <button id="btn-toggle-wakelock" class="btn-layer active" title="Manter Tela Acesa (Wake Lock)"><span class="material-symbols-outlined">light_mode</span></button>
+            </div>
+
+            <!-- Evidências & Handouts Confidenciais -->
+            <button id="btn-open-handouts" class="btn-handouts-pill" title="Acervo de Evidências e Pistas da Investigação">
+              <span class="material-symbols-outlined btn-handouts-icon">search</span>
+              <span class="btn-handouts-label">Evidências</span>
+              <span id="handouts-count-badge" class="handouts-badge-count">7</span>
+            </button>
+
+            <!-- Quick Dice Button -->
+            <button id="btn-quick-dice" class="btn-dice-pill" title="Rolador de Dados">
+              <span class="material-symbols-outlined">casino</span>
+              <span>D20</span>
+            </button>
+          </header>
+
+          <!-- Floating Scenario Pill on Top-Left of Map (Stitch) -->
+          <div class="stitch-map-scenario-pill" id="stitch-map-scenario-pill">
+            <span class="scen-pill-dot"></span>
+            <span id="stitch-map-scenario-text">CHALÉ DE CARPAZINHA • GRID 1.5M</span>
+          </div>
+
+          <!-- Canvas -->
+          <canvas id="tabletop-canvas"></canvas>
+
+          <!-- Hidden File Input for Custom Character Silhouette / Standee PNG -->
+          <input type="file" id="token-figure-file-input" accept="image/*" style="display: none;">
+
+          <!-- Floating Token Quick Action Bar (Stitch 2-Row Tactical Card) -->
+          <div id="token-floating-hud" class="token-floating-hud stitch-tf-card" style="display: none;">
+            <div class="stitch-tf-top-row">
+              <div class="tf-name-tag" id="tf-name-tag">Arthur Cervero</div>
+              <div class="stitch-tf-icon-group">
+                <button id="tf-btn-visibility" class="tf-btn tf-ico-btn gm-only" title="Alternar Visibilidade para Jogadores"><span class="material-symbols-outlined">visibility</span></button>
+                <button id="tf-btn-rotate" class="tf-btn tf-ico-btn" title="Girar Token (R)"><span class="material-symbols-outlined">rotate_right</span></button>
+                <button id="tf-btn-conditions" class="tf-btn tf-ico-btn tf-conditions-btn" title="Condições e Marcadores Táticos"><span class="material-symbols-outlined">warning</span></button>
+                <button id="tf-btn-sheet" class="tf-btn tf-ico-btn" title="Abrir Dossiê / Ficha"><span class="material-symbols-outlined">badge</span></button>
+                <button id="tf-btn-duplicate" class="tf-btn tf-ico-btn gm-only" title="Duplicar Token"><span class="material-symbols-outlined">content_copy</span></button>
+                <button id="tf-btn-delete" class="tf-btn tf-ico-btn tf-del gm-only" title="Remover Token (Del)"><span class="material-symbols-outlined">delete</span></button>
+              </div>
+            </div>
+            <div id="tf-conditions-bar" class="tf-conditions-bar"></div>
+            <div class="tf-actions stitch-tf-bottom-row">
+              <!-- Quick Vital Deltas -->
+              <div class="tf-group">
+                <button class="tf-btn tf-dmg" data-delta="-5" title="Dano rápido -5 PV">-5</button>
+                <button class="tf-btn tf-dmg" data-delta="-1" title="Dano rápido -1 PV">-1</button>
+                <button class="tf-btn tf-heal" data-delta="+1" title="Cura rápida +1 PV">+1</button>
+                <button class="tf-btn tf-heal" data-delta="+5" title="Cura rápida +5 PV">+5</button>
+              </div>
+              <div class="tf-sep"></div>
+              <!-- Token Shape Toggle (Círculo PFP vs Formato do Personagem) -->
+              <div class="tf-group tf-shape-group">
+                <button class="tf-btn tf-shape active" data-shape="circle" title="Círculo com PFP (Retrato Tático)"><span class="material-symbols-outlined">account_circle</span></button>
+                <button class="tf-btn tf-shape" data-shape="figure" title="Formato do Personagem (Silhueta / Standee)"><span class="material-symbols-outlined">accessibility_new</span></button>
+              </div>
+              <div class="tf-sep gm-only"></div>
+              <!-- Token Size (1x, 2x, 3x, 4x) -->
+              <div class="tf-group gm-only">
+                <button class="tf-btn tf-size active" data-size="1" title="Tamanho Médio (1x1)">1x</button>
+                <button class="tf-btn tf-size" data-size="2" title="Tamanho Grande (2x2)">2x</button>
+                <button class="tf-btn tf-size" data-size="3" title="Tamanho Enorme (3x3)">3x</button>
+                <button class="tf-btn tf-size" data-size="4" title="Tamanho Colossal (4x4)">4x</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right-Click Context Menu (Stitch Classified HUD) -->
+          <div id="token-context-menu" class="token-context-menu stitch-tcm" style="display: none;">
+            <div class="tcm-header" id="tcm-header-name">Arthur Cervero</div>
+            <div class="tcm-section">
+              <span class="tcm-label">VIDA / DANO RÁPIDO:</span>
+              <div class="tcm-row">
+                <button class="tcm-chip chip-dmg" data-delta="-10">-10</button>
+                <button class="tcm-chip chip-dmg" data-delta="-5">-5</button>
+                <button class="tcm-chip chip-heal" data-delta="+5">+5</button>
+                <button class="tcm-chip chip-heal" data-delta="+10">+10</button>
+                <button class="tcm-chip chip-custom" id="tcm-btn-custom-vital">Digitar...</button>
+              </div>
+            </div>
+            <div class="tcm-sep"></div>
+            <div class="tcm-section">
+              <span class="tcm-label">FORMATO DO TOKEN:</span>
+              <div class="tcm-row">
+                <button class="tcm-chip tcm-shape-chip" data-shape="circle"><span class="material-symbols-outlined">account_circle</span> Círculo (PFP)</button>
+                <button class="tcm-chip tcm-shape-chip" data-shape="figure"><span class="material-symbols-outlined">accessibility_new</span> Personagem</button>
+              </div>
+              <button class="tcm-item" id="tcm-upload-figure" style="margin-top: 4px;">
+                <span class="material-symbols-outlined tcm-icon">upload_file</span> Definir Sprite / PNG Recortado...
+              </button>
+            </div>
+            <div class="tcm-sep gm-only"></div>
+            <div class="tcm-section gm-only">
+              <span class="tcm-label">TAMANHO NA GRADE:</span>
+              <div class="tcm-row">
+                <button class="tcm-chip" data-size="1">Médio (1x1)</button>
+                <button class="tcm-chip" data-size="2">Grande (2x2)</button>
+                <button class="tcm-chip" data-size="3">Enorme (3x3)</button>
+                <button class="tcm-chip" data-size="4">Colossal (4x4)</button>
+              </div>
+            </div>
+            <div class="tcm-sep gm-only"></div>
+            <button class="tcm-item gm-only" id="tcm-toggle-vis">
+              <span class="material-symbols-outlined tcm-icon">visibility</span> <span id="tcm-vis-text">Ocultar dos Jogadores</span>
+            </button>
+            <button class="tcm-item" id="tcm-rotate">
+              <span class="material-symbols-outlined tcm-icon">rotate_right</span> Girar 45° (R)
+            </button>
+            <button class="tcm-item gm-only" id="tcm-duplicate">
+              <span class="material-symbols-outlined tcm-icon">content_copy</span> Duplicar Token
+            </button>
+            <button class="tcm-item" id="tcm-open-sheet">
+              <span class="material-symbols-outlined tcm-icon">badge</span> Abrir Ficha no Dossiê
+            </button>
+            <button class="tcm-item" id="tcm-conditions">
+              <span class="material-symbols-outlined tcm-icon">warning</span> Condições Táticas...
+            </button>
+            <button class="tcm-item" id="tcm-center-cam">
+              <span class="material-symbols-outlined tcm-icon">my_location</span> Focar Câmera no Token
+            </button>
+            <div class="tcm-sep gm-only"></div>
+            <button class="tcm-item tcm-danger gm-only" id="tcm-delete">
+              <span class="material-symbols-outlined tcm-icon">delete</span> Remover do Mapa (Del)
+            </button>
+          </div>
+
+          <!-- Bottom Map Tools Bar (Stitch) -->
+          <div class="map-action-bar">
+            <button id="btn-center-map" class="map-btn" title="Centralizar Mapa"><span class="material-symbols-outlined">center_focus_strong</span> Centralizar</button>
+            <button id="btn-toggle-all-token-shapes" class="map-btn" title="Alternar formato padrão dos tokens entre Círculo PFP e Formato do Personagem"><span class="material-symbols-outlined" id="ico-global-token-shape">account_circle</span> <span id="lbl-global-token-shape">Tokens: PFP</span></button>
+            <button id="btn-fog-brush" class="map-btn gm-only" title="Pincel de Revelação"><span class="material-symbols-outlined">brush</span> Pincel Névoa</button>
+            <button id="btn-fog-clear" class="map-btn gm-only" title="Revelar Mapa Inteiro"><span class="material-symbols-outlined">visibility</span> Revelar Tudo</button>
+            <button id="btn-fog-hide" class="map-btn gm-only" title="Cobrir com Névoa"><span class="material-symbols-outlined">visibility_off</span> Ocultar Tudo</button>
+            <button id="btn-open-spawn-modal" class="map-btn gm-only btn-map-gold" title="Abrir Menu de Adicionar Token"><span class="material-symbols-outlined">add_circle</span> Adicionar Token</button>
+          </div>
+
+          <!-- Drag & Drop Overlay -->
+          <div id="map-drop-zone" class="map-drop-zone">
+            <span>Arraste e solte uma imagem aqui para carregar como mapa!</span>
+          </div>
+        </section>
+
+        <!-- GOOGLE MEET PARTICIPANTS FILMSTRIP -->
+        <aside class="meet-participants-container" id="meet-participants-container">
+          <!-- Barra de Navegação Rápida Mobile nas Câmeras -->
+          <div class="m-view-nav-bar" id="mobile-cams-nav-bar">
+            <button id="btn-m-cams-back-map" class="btn-m-back-map" type="button">🗺️ Voltar ao Mapa</button>
+            <span class="m-view-title">Chamada / Câmeras</span>
+          </div>
+
+          <div class="meet-strip-header">
+            <div class="strip-title-group" id="meet-strip-title-group" style="cursor: pointer;" title="Clique para gerenciar participantes">
+              <span class="strip-title">SALA TÁTICA</span>
+              <span class="strip-count-badge" id="meet-strip-count">1</span>
+            </div>
+            <div class="strip-header-actions">
+              <span class="strip-live-dot" title="Sincronização Ativa"></span>
+              <button id="btn-manage-meet-people" class="btn-strip-tool" title="Gerenciar Participantes da Chamada"><span class="material-symbols-outlined">tune</span></button>
+              <button id="btn-meet-minimize-strip" class="btn-strip-tool" title="Recolher Câmeras"><span class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+          </div>
+
+          <!-- Barra de Controles da Chamada (Acessível no Mobile e Desktop) -->
+          <div id="meet-mobile-controls-bar" class="meet-mobile-controls-bar">
+            <button id="btn-m-meet-mic" class="btn-m-meet-ctrl" title="Ligar/Desligar Microfone">
+              <span class="m-ctrl-icon">🎙️</span>
+              <span class="m-ctrl-text">Microfone</span>
+            </button>
+            <button id="btn-m-meet-cam" class="btn-m-meet-ctrl" title="Ligar/Desligar Câmera">
+              <span class="m-ctrl-icon">📷</span>
+              <span class="m-ctrl-text">Câmera</span>
+            </button>
+            <button id="btn-m-meet-hand" class="btn-m-meet-ctrl" title="Levantar a Mão">
+              <span class="m-ctrl-icon">✋</span>
+              <span class="m-ctrl-text">Mão</span>
+            </button>
+            <button id="btn-m-meet-people" class="btn-m-meet-ctrl" title="Ver Pessoas Online">
+              <span class="m-ctrl-icon">👥</span>
+              <span class="m-ctrl-text">Pessoas</span>
+            </button>
+          </div>
+
+          <!-- Barra Rápida de Emojis para Mobile / Chamada -->
+          <div id="meet-mobile-reactions-bar" class="meet-mobile-reactions-bar">
+            <button class="btn-rx" data-emoji="💖" title="Coração">💖</button>
+            <button class="btn-rx" data-emoji="👍" title="Joinha">👍</button>
+            <button class="btn-rx" data-emoji="👏" title="Palmas">👏</button>
+            <button class="btn-rx" data-emoji="😱" title="Pânico">😱</button>
+            <button class="btn-rx" data-emoji="🔥" title="Fogo">🔥</button>
+            <button class="btn-rx" data-emoji="💀" title="Morte">💀</button>
+            <button class="btn-rx" data-emoji="🎲" title="D20">🎲</button>
+            <button class="btn-rx" data-emoji="⚡" title="Relâmpago">⚡</button>
+          </div>
+
+          <!-- The Dynamic Tiles Grid (Aliased with id="cams-right-column" for 100% backward compatibility) -->
+          <div id="cams-right-column" class="meet-tiles-grid">
+            <!-- Dynamic Google Meet participant tiles rendered by JS -->
+          </div>
+        </aside>
+
+        <!-- GOOGLE MEET SIDE PANEL: PESSOAS NA CHAMADA (ONLINE APENAS) -->
+        <aside class="meet-side-drawer" id="meet-people-drawer" style="display: none;">
+          <div class="side-drawer-header">
+            <div class="side-drawer-title-group">
+              <span class="side-drawer-icon">👥</span>
+              <span class="side-drawer-title">PESSOAS NA CHAMADA</span>
+              <span class="side-drawer-count-badge" id="people-drawer-count-badge">1</span>
+            </div>
+            <div class="side-drawer-actions">
+              <button id="btn-close-people-drawer" class="btn-side-drawer-tool" title="Fechar Painel">✕</button>
+            </div>
+          </div>
+          <div class="people-drawer-header-note">
+            <span class="note-pulse"></span>
+            <span>Apenas participantes conectados nesta operação em tempo real.</span>
+          </div>
+          <div class="side-drawer-body" id="people-drawer-entries">
+            <!-- Dynamic call members list rendered by JS -->
+          </div>
+        </aside>
+
+        <!-- GOOGLE MEET SIDE PANEL: BATTLE LOG & CHAT (Item 5) -->
+        <aside class="meet-side-drawer" id="meet-battle-log-drawer" style="display: none;">
+          <div class="side-drawer-header">
+            <div class="side-drawer-title-group">
+              <span class="side-drawer-icon">⚔️</span>
+              <span class="side-drawer-title">LOG DE BATALHA // CRIS</span>
+            </div>
+            <div class="side-drawer-actions">
+              <button id="btn-clear-battle-log" class="btn-side-drawer-tool" title="Limpar Histórico">🗑️</button>
+              <button id="btn-close-battle-log" class="btn-side-drawer-tool" title="Fechar Painel">✕</button>
+            </div>
+          </div>
+          <div class="side-drawer-body" id="battle-log-entries">
+            <!-- Eventos e rolagens renderizados dinamicamente -->
+          </div>
+          <div id="drawer-secret-bar" class="drawer-secret-bar" style="display: none;">
+            <label class="lbl-secret-switch" title="Quando ativo, dados de monstros, dados de mundo e testes de NPCs ficam 100% invisíveis para os players.">
+              <input type="checkbox" id="chk-drawer-secret-toggle" checked>
+              <span>🔒 Modo Invisível aos Players</span>
+            </label>
+            <span class="secret-state-badge">Apenas Mestre</span>
+          </div>
+          <div class="side-drawer-footer">
+            <input type="text" id="battle-log-quick-input" placeholder="Mensagem rápida ou /rolar..." />
+            <button id="btn-battle-log-send">Enviar</button>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- GOOGLE MEET BOTTOM CONTROL BAR (Stitch Tactical Dock) -->
+      <footer class="meet-bottom-controls" id="meet-bottom-controls">
+        <div class="meet-bottom-left">
+          <span class="dock-live-dot"></span>
+          <span class="dock-room-tag">MESA TÁTICA // SALA SEGURA</span>
+          <span class="meet-info-sep">•</span>
+          <span class="meet-clock-time" id="meet-clock-time">19:45</span>
+          <div class="meet-call-name">
+            <span class="room-title" id="meet-bottom-scenario-title">Mansão Leone (Térreo)</span>
+          </div>
+        </div>
+
+        <div class="meet-bottom-center">
+          <button id="btn-meet-mic" class="meet-ctrl-btn" title="Microfone (Ativar / Desativar)">
+            <span class="ctrl-icon material-symbols-outlined">mic</span>
+          </button>
+          <button id="btn-meet-cam" class="meet-ctrl-btn" title="Câmera / WebCam (Ligar / Desligar)">
+            <span class="ctrl-icon material-symbols-outlined">videocam</span>
+          </button>
+          <button id="btn-meet-hand" class="meet-ctrl-btn" title="Levantar a Mão">
+            <span class="ctrl-icon material-symbols-outlined">front_hand</span>
+          </button>
+          <button id="btn-meet-present" class="meet-ctrl-btn active" title="Centralizar Mapa">
+            <span class="ctrl-icon material-symbols-outlined">center_focus_strong</span>
+          </button>
+
+          <!-- Reações Emojis -->
+          <div class="meet-reactions-wrapper">
+            <button id="btn-meet-reactions" class="meet-ctrl-btn" title="Enviar Reação">
+              <span class="ctrl-icon material-symbols-outlined">mood</span>
+            </button>
+            <div id="meet-reactions-picker" class="meet-reactions-picker" style="display: none;">
+              <button class="btn-rx" data-emoji="💖" title="Coração">💖</button>
+              <button class="btn-rx" data-emoji="👍" title="Joinha">👍</button>
+              <button class="btn-rx" data-emoji="👏" title="Palmas">👏</button>
+              <button class="btn-rx" data-emoji="😱" title="Pânico">😱</button>
+              <button class="btn-rx" data-emoji="🔥" title="Fogo">🔥</button>
+              <button class="btn-rx" data-emoji="💀" title="Morte">💀</button>
+              <button class="btn-rx" data-emoji="🎲" title="D20">🎲</button>
+              <button class="btn-rx" data-emoji="⚡" title="Relâmpago">⚡</button>
+            </div>
+          </div>
+
+          <!-- Quick Dice D20 (Botão Roxo Paranormal do Stitch) -->
+          <div class="meet-dice-wrapper">
+            <button id="btn-meet-dice" class="meet-ctrl-btn btn-dock-dice-purple" title="Rolar Dados Rápidos (D20)">
+              <span class="ctrl-icon material-symbols-outlined">casino</span>
+            </button>
+            <div id="meet-quick-dice-bar" class="meet-quick-dice-bar" style="display: none;">
+              <span class="dice-bar-lbl">DADO:</span>
+              <button class="btn-quick-die" data-dice="1">1d20</button>
+              <button class="btn-quick-die" data-dice="2">2d20</button>
+              <button class="btn-quick-die" data-dice="3">3d20</button>
+              <button class="btn-quick-die" data-dice="4">4d20</button>
+              <button class="btn-quick-die" data-dice="5">5d20</button>
+              <button class="btn-quick-die-mod" id="btn-quick-die-mod" title="Adicionar bônus circunstancial">+Mod</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="meet-bottom-right">
+          <button id="btn-meet-layout-toggle" class="meet-tool-pill" title="Alternar Layout das Câmeras">
+            <span class="pill-icon material-symbols-outlined">view_sidebar</span>
+            <span id="meet-layout-label" class="pill-text">Lateral</span>
+          </button>
+          <button id="btn-meet-fullscreen" class="meet-tool-pill" title="Tela Cheia">
+            <span class="pill-icon material-symbols-outlined">fullscreen</span>
+          </button>
+          <button id="btn-meet-people-pill" class="meet-tool-pill" title="Ver Participantes">
+            <span class="pill-icon material-symbols-outlined">groups</span>
+            <span class="pill-text">Pessoas</span>
+            <span class="pill-badge" id="meet-badge-count">5</span>
+          </button>
+          <button id="btn-meet-chat-pill" class="meet-tool-pill" title="Abrir Log de Batalha & Chat">
+            <span class="pill-icon material-symbols-outlined">terminal</span>
+            <span class="pill-text">Log</span>
+            <span class="pill-badge" id="meet-chat-badge" style="display: none;">0</span>
+          </button>
+          <button id="btn-meet-settings-pill" class="meet-tool-pill" title="Configurações de Áudio e Vídeo">
+            <span class="pill-icon material-symbols-outlined">settings</span>
+          </button>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION (Stitch Tactical Dock) -->
+    <nav id="mobile-tabletop-nav" class="mobile-tabletop-nav">
+      <button class="m-nav-btn active" data-tab="map" id="m-btn-tab-map">
+        <span class="m-nav-icon material-symbols-outlined">map</span>
+        <span class="m-nav-label">Mapa</span>
+      </button>
+      <button class="m-nav-btn" data-tab="sheet" id="m-btn-tab-sheet">
+        <span class="m-nav-icon material-symbols-outlined">badge</span>
+        <span class="m-nav-label">Ficha</span>
+      </button>
+      <button class="m-nav-btn" data-tab="cams" id="m-btn-tab-cams">
+        <span class="m-nav-icon material-symbols-outlined">videocam</span>
+        <span class="m-nav-label">Chamada</span>
+      </button>
+      <button class="m-nav-btn" data-tab="chat" id="m-btn-tab-chat">
+        <span class="m-nav-icon material-symbols-outlined">casino</span>
+        <span class="m-nav-label">Dados/Log</span>
+      </button>
+    </nav>
+
+    <!-- MOBILE FLOATING QUICK HEADER (Stitch 2-Row Tactical Header) -->
+    <div id="mobile-quick-header" class="mobile-quick-header stitch-mobile-header">
+      <div class="stitch-m-row-top">
+        <a href="lobby.html" class="m-quick-back" title="Voltar ao Lobby Ordo Realitas">
+          <span class="material-symbols-outlined" style="font-size:15px;">arrow_back</span> Lobby
+        </a>
+        <div class="m-quick-agent-info" id="m-quick-agent-info" title="Toque para abrir sua ficha completa" role="button" tabindex="0">
+          <span id="m-quick-agent-name" class="m-quick-agent-name">Investigador</span>
+          <div class="m-quick-vitals-row">
+            <span class="m-vital-chip chip-pv">PV <strong id="m-quick-pv">20/20</strong></span>
+            <span class="m-vital-chip chip-san">SAN <strong id="m-quick-san">20/20</strong></span>
+            <span class="m-vital-chip chip-pe">PE <strong id="m-quick-pe">5/5</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="m-quick-actions stitch-m-row-actions">
+        <button id="m-quick-btn-wakelock" class="m-quick-header-action-btn active" type="button" title="Manter Tela Acesa"><span class="material-symbols-outlined" style="font-size:14px;">light_mode</span> Tela</button>
+        <button id="m-quick-btn-handouts" class="m-quick-header-action-btn" type="button" title="Evidências Confidenciais"><span class="material-symbols-outlined" style="font-size:14px;">folder_special</span> Pistas</button>
+        <button id="m-quick-btn-sheet" class="m-quick-header-action-btn" type="button" title="Abrir Dossiê C.R.I.S"><span class="material-symbols-outlined" style="font-size:14px;">description</span> Ficha</button>
+        <button id="m-quick-btn-cams" class="m-quick-header-action-btn" type="button" title="Abrir Chamada"><span class="material-symbols-outlined" style="font-size:14px;">groups</span> Sala</button>
+        <button id="m-quick-btn-center" class="m-quick-btn" title="Centralizar no Meu Token"><span class="material-symbols-outlined" style="font-size:16px;">my_location</span></button>
+      </div>
+    </div>
+
+    <!-- MINI FLOATING CAMERA / AVATAR STRIP ON MAP VIEW -->
+    <div id="m-quick-cams-strip" class="m-quick-cams-strip" title="Agentes Conectados (Toque para ir à chamada)"></div>
+
+    <!-- MOBILE FLOATING ACTION BUTTONS (Stitch FABs) -->
+    <div class="m-floating-fabs-cluster">
+      <button id="m-quick-mic-fab" class="m-quick-fab m-quick-mic-fab" title="Ligar/Desligar Microfone">
+        <span class="fab-icon material-symbols-outlined">mic</span>
+        <span class="fab-label">MIC</span>
+      </button>
+      <button id="m-quick-cam-fab" class="m-quick-fab m-quick-cam-fab" title="Ligar/Desligar Câmera">
+        <span class="fab-icon material-symbols-outlined">videocam</span>
+        <span class="fab-label">CAM</span>
+      </button>
+      <button id="m-quick-roll-fab" class="m-quick-fab m-quick-roll-fab" title="Rolar Dados Rápido">
+        <span class="fab-d20-icon material-symbols-outlined">casino</span>
+        <span class="fab-d20-label">D20</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- FLOATING TOKEN SPAWNER MODAL (Point 2) -->
+  <div id="modal-spawn-token" class="modal-dialog">
+    <div class="modal-content spawn-token-modal-content">
+      <div class="modal-header">
+        <span>➕ ADICIONAR TOKEN AO MAPA</span>
+        <button id="btn-close-spawn-modal" class="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <input type="text" id="spawn-token-search" class="modal-search-input" placeholder="Buscar por nome, VD, elemento...">
+        <div class="spawn-cat-filters">
+          <button class="spawn-cat-btn active" data-cat="all">Todos</button>
+          <button class="spawn-cat-btn" data-cat="player">Agentes</button>
+          <button class="spawn-cat-btn" data-cat="enemy">Ameaças</button>
+          <button class="spawn-cat-btn" data-cat="boss">Chefes</button>
+          <button class="spawn-cat-btn" data-cat="prop">Objetos</button>
+        </div>
+      </div>
+      <div id="spawn-token-grid" class="spawn-token-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOKEN CONDITIONS & TACTICAL MARKERS MODAL (Ordem Paranormal) -->
+  <div id="modal-token-conditions" class="modal-dialog">
+    <div class="modal-content token-conditions-modal-content">
+      <div class="modal-header">
+        <div class="tc-header-title">
+          <span class="tc-icon">🎭</span>
+          <span>CONDIÇÕES TÁTICAS</span>
+          <span id="tc-target-name" class="tc-target-badge">Token</span>
+        </div>
+        <button id="btn-close-conditions-modal" class="btn-close-modal" type="button">✕</button>
+      </div>
+      <div class="modal-toolbar tc-toolbar">
+        <div class="tc-search-box">
+          <span class="tc-search-icon">🔍</span>
+          <input type="text" id="tc-search-input" class="modal-search-input" placeholder="Buscar condição (ex: sangrando, abalado, defesa)...">
+        </div>
+        <div class="tc-filter-row">
+          <div class="tc-filter-pills" id="tc-filter-pills">
+            <button class="tc-pill active" data-filter="all">Todas (<span id="tc-count-all">22</span>)</button>
+            <button class="tc-pill" data-filter="active">Ativas (<span id="tc-count-active">0</span>)</button>
+            <button class="tc-pill" data-filter="mental">Mentais</button>
+            <button class="tc-pill" data-filter="physical">Físicas</button>
+            <button class="tc-pill" data-filter="lethal">Críticas</button>
+          </div>
+          <button id="tc-btn-clear-all" class="tc-clear-btn" type="button" title="Remover todas as condições deste token">✕ Limpar Todas</button>
+        </div>
+      </div>
+      <div id="token-conditions-grid" class="token-conditions-grid">
+        <!-- Injetado dinamicamente -->
+      </div>
+      <div class="tc-modal-footer">
+        <div class="tc-footer-summary" id="tc-footer-summary">
+          Selecione as condições para aplicar ou remover do token.
+        </div>
+        <button id="btn-done-conditions-modal" class="btn-primary" type="button">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEBCAM & MIC CONFIG MODAL (Point 4) -->
+  <div id="modal-media-devices" class="modal-dialog">
+    <div class="modal-content media-modal-content">
+      <div class="modal-header">
+        <span>📷 CONFIGURAÇÃO DE VÍDEO & ÁUDIO</span>
+        <button id="btn-close-media-modal" class="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="select-video-device">Câmera (Webcam):</label>
+          <select id="select-video-device" class="hud-select full-width"></select>
+        </div>
+        <div class="form-group">
+          <label for="select-audio-device">Microfone:</label>
+          <select id="select-audio-device" class="hud-select full-width"></select>
+        </div>
+        <div class="vu-meter-row">
+          <span>Teste de Áudio:</span>
+          <div class="vu-meter-bar">
+            <div id="vu-meter-fill" class="vu-meter-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="modal-actions-row">
+          <button id="btn-start-camera" class="btn-primary">▶ Iniciar Minha Câmera</button>
+          <button id="btn-stop-camera" class="btn-danger" style="display: none;">⏹ Parar Câmera</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- QUICK DICE ROLLER MODAL DIALOG -->
+  <div id="dice-modal" class="modal-dialog">
+    <div class="modal-content dice-modal-content">
+      <div class="modal-header">
+        <span>🎲 ROLADOR DE DADOS // ORDEM PARANORMAL</span>
+        <button id="btn-close-dice" class="btn-close-modal">✕</button>
+      </div>
+      <div class="dice-body">
+        <div class="dice-presets">
+          <button class="btn-dice" data-d="1">1d20</button>
+          <button class="btn-dice" data-d="2">2d20 (Maior)</button>
+          <button class="btn-dice" data-d="3">3d20 (Maior)</button>
+          <button class="btn-dice" data-d="4">4d20 (Maior)</button>
+          <button class="btn-dice" data-d="5">5d20 (Maior)</button>
+        </div>
+        <div class="dice-custom-row">
+          <label>Bônus Perícia: <input type="number" id="dice-bonus" value="5" min="0" max="30"></label>
+          <label>Margem Crítico: <input type="number" id="dice-crit" value="20" min="15" max="20"></label>
+          <button id="btn-roll-custom" class="btn-roll-act">ROLAR TESTE</button>
+        </div>
+        <div id="gm-secret-roll-container" class="dice-custom-row dice-secret-row" style="display: none; padding-top: 4px; border-top: 1px dashed rgba(245, 158, 11, 0.25);">
+          <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; color: #fbbf24; font-size: 12px; font-weight: 600;">
+            <input type="checkbox" id="chk-secret-dice-roll" checked style="accent-color: #fbbf24; cursor: pointer; width: 16px; height: 16px;">
+            <span>🔒 Rolagem Oculta (Apenas Mestre)</span>
+          </label>
+          <span style="font-size: 11px; color: #9ca3af; margin-left: auto;">Invisível para os jogadores no chat e log.</span>
+        </div>
+        <div id="dice-result-log" class="dice-result-box">
+          <div class="dice-prompt">Clique em uma opção acima ou selecione uma perícia no Dossiê.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTRAL DE CENÁRIOS & TELETRANSPORTE (STITCH MESTRE) -->
+  <div id="modal-scenarios-drawer" class="modal-dialog stitch-scenarios-modal">
+    <div class="modal-content scenarios-modal-content stitch-corner-frame">
+      <div class="modal-header stitch-scen-header">
+        <div class="scenarios-title-wrap">
+          <div class="stitch-scen-eyebrow-row">
+            <span class="stitch-scen-tag-gold"><span class="material-symbols-outlined">folder_managed</span> OPERAÇÃO CONFIDENCIAL // ORDO REALITAS</span>
+            <span class="stitch-scen-sync"><span class="scen-sync-dot"></span> WS-SYNC: ATIVO</span>
+          </div>
+          <h2 class="stitch-scen-main-title">CENTRAL DE CENÁRIOS &amp; TELETRANSPORTE</h2>
+          <span class="stitch-scen-camp-line">Campanha Ativa: <strong id="scenarios-modal-camp-name" class="scenarios-modal-camp-name">O Segredo na Floresta</strong> — Terminal do Mestre de Operação</span>
+        </div>
+        <div class="stitch-scen-head-actions">
+          <button id="btn-open-create-scenario" class="btn-primary stitch-btn-import-map">
+            <span class="material-symbols-outlined">add_photo_alternate</span>
+            <span>+ Importar Novo Mapa / Cenário</span>
+          </button>
+          <button id="btn-close-scenarios" class="btn-close-modal"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </div>
+      <div class="scenarios-modal-toolbar stitch-scen-toolbar">
+        <p class="scenarios-lead">Ao clicar em Teletransportar Agentes, todos os investigadores conectados terão suas telas sincronizadas instantaneamente e seus tokens preservando PV, Sanidade, PE e inventário.</p>
+      </div>
+      <div id="scenarios-cards-container" class="scenarios-cards-grid stitch-scen-grid">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMAÇÃO / TRANSIÇÃO DE TELETRANSPORTE — VISÃO DO JOGADOR (STITCH) -->
+  <div id="modal-player-teleport" class="modal-dialog stitch-teleport-modal" style="display: none;">
+    <div class="modal-content stitch-teleport-window">
+      <div class="stitch-teleport-topbar">
+        <div class="stitch-tp-alert-left">
+          <div class="stitch-tp-warn-ico"><span class="material-symbols-outlined">warning</span></div>
+          <div>
+            <div class="stitch-tp-kicker">TRANSIÇÃO DE CENÁRIO // COMANDO DO MESTRE</div>
+            <div class="stitch-tp-proto">AUTORIZAÇÃO: ORDO-REALITAS-PROTOCOLO-DELTA</div>
+          </div>
+        </div>
+        <div class="stitch-tp-badges">
+          <span class="tp-badge-cyan"><span class="material-symbols-outlined">sync</span> WS-SYNC: PACOTE RECEBIDO</span>
+          <span class="tp-badge-gold">SIGILO NÍVEL IV</span>
+        </div>
+      </div>
+
+      <div class="stitch-teleport-body">
+        <h2 class="stitch-tp-headline">TELETRANSPORTE DE CENÁRIO AUTORIZADO</h2>
+        <p class="stitch-tp-lead">O Mestre de Operação transferiu a equipe de investigação para uma nova zona delimitada no tabuleiro. Seus vitais (PV / SAN / PE) e dossiê permanecem sincronizados.</p>
+
+        <div class="stitch-tp-compare-grid">
+          <div class="stitch-tp-card is-old">
+            <div class="tp-card-head">
+              <span>CENÁRIO ANTERIOR</span>
+              <span class="tp-pill-muted">DESVINCULADO</span>
+            </div>
+            <div class="tp-card-title" id="tp-old-scenario-title">Setor Anterior</div>
+            <div class="tp-card-sub">Sessão encerrada neste mapa</div>
+          </div>
+
+          <div class="stitch-tp-bridge">
+            <div class="tp-bridge-circle"><span class="material-symbols-outlined">swap_horiz</span></div>
+            <span>DOBRA PARANORMAL</span>
+          </div>
+
+          <div class="stitch-tp-card is-new">
+            <div class="tp-card-head">
+              <span class="tp-gold-txt"><span class="material-symbols-outlined">location_on</span> NOVO CENÁRIO ATIVO</span>
+              <span class="tp-pill-gold">SINCRONIZADO</span>
+            </div>
+            <div class="tp-card-title is-gold" id="tp-new-scenario-title">Novo Cenário</div>
+            <div class="tp-card-sub">Tokens posicionados na zona de entrada • Fog of War ativa</div>
+          </div>
+        </div>
+
+        <div class="stitch-tp-progress-box">
+          <div class="tp-prog-labels">
+            <span>MAPA SINCRONIZADO // AGENTES POSICIONADOS NO SPAWN</span>
+            <strong>100% CONCLUÍDO</strong>
+          </div>
+          <div class="tp-prog-track"><div class="tp-prog-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="stitch-teleport-footer">
+        <span class="tp-footer-status"><span class="tp-cyan-dot"></span> VISÃO DO TABULEIRO ATUALIZADA</span>
+        <button type="button" id="btn-confirm-player-teleport" class="stitch-btn-tp-confirm">
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>ENTRAR NO NOVO CENÁRIO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE NEW SCENARIO SUB-MODAL -->
+  <div id="modal-create-scenario" class="modal-dialog">
+    <div class="modal-content create-scenario-modal-content">
+      <div class="modal-header">
+        <span>➕ CRIAR NOVO CENÁRIO NA PASTA</span>
+        <button id="btn-close-create-scenario" class="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body create-scenario-body">
+        <div class="form-group">
+          <label for="new-scenario-title">Nome do Cenário:</label>
+          <input type="text" id="new-scenario-title" class="modal-search-input" placeholder="Ex: Subsolo da Mansão, Posto Abandonado...">
+        </div>
+        <div class="form-group">
+          <label for="new-scenario-map-select">Mapa Base:</label>
+          <select id="new-scenario-map-select" class="hud-select" style="width: 100%;">
+            <option value="assets/maps/mansao_leone.webp">Mansão Leone (Térreo)</option>
+            <option value="assets/maps/mansao_subsolo.webp">Mansão Leone (Catacumbas & Subsolo)</option>
+            <option value="assets/maps/floresta_carpazinha.webp">Floresta de Carpazinha</option>
+            <option value="assets/maps/laboratorio_panacea.webp">Laboratório Panacea</option>
+            <option value="custom_file">📁 Fazer Upload de Imagem do Computador...</option>
+          </select>
+          <input type="file" id="new-scenario-file-input" accept="image/*" style="display: none;">
+        </div>
+        <div class="form-group">
+          <label for="new-scenario-grid">Tamanho da Grade (Pixels por célula):</label>
+          <input type="number" id="new-scenario-grid" class="modal-search-input" value="60" min="30" max="150">
+        </div>
+        <div class="modal-actions-row">
+          <button id="btn-confirm-create-scenario" class="btn-primary">Criar Cenário e Adicionar à Pasta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C.R.I.S CREATOR MODAL (Ataques, Habilidades, Rituais, Inventário) -->
+  <div id="modal-cris-creator" class="modal-dialog">
+    <div class="modal-content modal-cris-box">
+      <div class="modal-header">
+        <span id="cris-creator-title">NOVO ELEMENTO C.R.I.S</span>
+        <button id="btn-close-cris-creator" class="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="cris-creator-form">
+          <input type="hidden" id="cris-creator-type" value="attack">
+          
+          <div class="form-group">
+            <label id="lbl-creator-name">Nome:</label>
+            <input type="text" id="cris-input-name" class="modal-search-input" required placeholder="Ex: Katana, Cicatrização...">
+          </div>
+
+          <!-- Dynamic Fields Container -->
+          <div id="cris-creator-dynamic-fields">
+            <!-- Injected by JS depending on type -->
+          </div>
+
+          <div class="modal-actions-row">
+            <button type="submit" id="btn-save-cris-creator" class="btn-primary">Salvar na Ficha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- C.R.I.S FLOATING DICE ROLL TOAST (Realtime Stream & Play feedback) -->
+  <div id="cris-roll-toast" class="cris-roll-toast" style="display: none;">
+    <div class="crt-header">
+      <span class="crt-icon">🎲</span>
+      <span id="crt-title" class="crt-title">Arthur Cervero rolou Pontaria</span>
+      <span id="crt-badge" class="crt-badge crit" style="display: none;">CRÍTICO!</span>
+      <button id="crt-btn-close" class="crt-btn-close" type="button" title="Fechar notificação">✕</button>
+    </div>
+    <div class="crt-body">
+      <div id="crt-dice-pool" class="crt-dice-pool"></div>
+      <div class="crt-total-line">
+        Resultado: <strong id="crt-total" class="crt-total">23</strong>
+      </div>
+      <div id="crt-damage-block" class="crt-damage-block" style="display: none;">
+        <div class="crt-dmg-title">💥 DANO <span id="crt-dmg-mult-badge"></span>: <span id="crt-dmg-formula"></span></div>
+        <div id="crt-dmg-pool" class="crt-dmg-pool"></div>
+        <div class="crt-dmg-total">Total Dano: <strong id="crt-dmg-val" style="color: #ef4444;"></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="cris-engine.js?v=20261124_04"></script>
+  <script src="tabletop-canvas.js?v=20261124_04"></script>
+  <script src="tabletop-app.js?v=20261124_04"></script>
+  <script src="modules/handouts.js?v=20261112_02"></script>
+  <script src="modules/combat-tracker.js?v=20261109_07"></script>
+  <script src="modules/official-rituals-catalog.js?v=20261109_07"></script>
+  <script src="modules/rituals-engine.js?v=20261109_07"></script>
+  <script src="modules/token-conditions.js?v=20261109_07"></script>
+  <script src="modules/ambient-audio.js?v=20261109_07"></script>
+  <script src="modules/sfx-engine.js?v=20261112_01"></script>
+</body>
+</html>

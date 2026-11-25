@@ -1,0 +1,381 @@
+/* ==========================================================================
+   ORDO TÁTICO VTT // SOUNDBOARD TÁTICA SFX (STITCH EDITION)
+   Estiliza sfx-popout.html e o drawer/modal de SFX dentro da Mesa Tática
+   ========================================================================== */
+
+body.sfx-popout-body,
+.sfx-popout-mount {
+  background: #0a0e14 !important;
+  color: #dfe2eb !important;
+  font-family: 'Inter', -apple-system, sans-serif !important;
+}
+
+body.stitch-sfx-shell {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body.stitch-sfx-shell .sfx-popout-mount {
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: 100vh !important;
+}
+
+.stitch-sfx-sidebar {
+  width: 248px;
+  min-width: 248px;
+  background: #0a0e14;
+  border-right: 1px solid rgba(77, 70, 53, 0.35);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 20;
+}
+
+@media (max-width: 900px) {
+  .stitch-sfx-sidebar { display: none !important; }
+}
+
+.sfx-sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sfx-sb-shield {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: rgba(236, 194, 70, 0.14);
+  border: 1px solid rgba(236, 194, 70, 0.4);
+  color: #ecc246;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sfx-sb-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ecc246;
+}
+
+.sfx-sb-sub {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: #00daf3;
+}
+
+.sfx-sb-channel {
+  background: #181c22;
+  border: 1px solid rgba(77, 70, 53, 0.35);
+  border-radius: 5px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #99907b;
+}
+
+.sfx-sb-channel .c-cyan,
+.sfx-sb-lat-row .c-cyan {
+  color: #00daf3;
+}
+
+.sfx-sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sfx-sb-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 12px;
+  color: #d1c5af;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sfx-sb-btn .material-symbols-outlined { font-size: 18px; }
+.sfx-sb-btn:hover { background: #181c22; color: #dfe2eb; }
+.sfx-sb-btn.active { background: #c9a227; color: #241a00; }
+
+.sfx-sb-footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(77, 70, 53, 0.3);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #99907b;
+}
+
+.sfx-sb-nex-row,
+.sfx-sb-lat-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sfx-sb-nex-row strong { color: #ecc246; }
+.sfx-sb-bar { height: 4px; background: #262a31; border-radius: 999px; overflow: hidden; }
+.sfx-sb-bar-fill { width: 65%; height: 100%; background: #ecc246; }
+
+/* Modal / Drawer & Popout Dialog */
+.sfx-drawer-dialog,
+.sfx-upload-modal-dialog {
+  background: #10141a !important;
+  border: 1px solid rgba(77, 70, 53, 0.5) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.88) !important;
+  position: relative;
+}
+
+.sfx-drawer-dialog::before,
+.sfx-upload-modal-dialog::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ecc246, transparent);
+  pointer-events: none;
+}
+
+.sfx-is-popout .sfx-drawer-dialog {
+  max-width: none !important;
+  width: 100% !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+
+/* Header ORD-SFX */
+.sfx-drawer-header,
+.sfx-upload-header {
+  background: #0a0e14 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  padding: 14px 20px !important;
+}
+
+.sfx-header-title,
+.sfx-upload-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  color: #ecc246 !important;
+  text-transform: uppercase !important;
+}
+
+.sfx-header-badge,
+.sfx-popout-sync-badge {
+  background: rgba(0, 218, 243, 0.12) !important;
+  border: 1px solid rgba(0, 218, 243, 0.35) !important;
+  color: #00daf3 !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 3px 9px !important;
+  border-radius: 4px !important;
+}
+
+/* Toolbar Master SFX + Ducking + Panic */
+.sfx-drawer-toolbar {
+  background: #181c22 !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.35) !important;
+  padding: 12px 20px !important;
+  gap: 12px !important;
+}
+
+.sfx-volume-group,
+.sfx-ducking-group {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(77, 70, 53, 0.35) !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  letter-spacing: 0.1em !important;
+}
+
+.sfx-volume-slider,
+.sfx-modal-volume-slider {
+  accent-color: #ecc246 !important;
+}
+
+/* Botões Primários / Panic */
+.sfx-drawer-header button[id*="add"],
+.sfx-drawer-header button[id*="new"],
+.sfx-upload-actions button[type="submit"],
+.sfx-btn-primary {
+  background: #ecc246 !important;
+  border: none !important;
+  color: #241a00 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border-radius: 5px !important;
+}
+
+.sfx-drawer-header button[id*="add"]:hover,
+.sfx-drawer-header button[id*="new"]:hover,
+.sfx-btn-primary:hover {
+  background: #ffe08e !important;
+}
+
+.sfx-btn-panic,
+button[id*="stop-all"],
+button[id*="panic"] {
+  background: #93000a !important;
+  border: 1px solid rgba(255, 180, 171, 0.4) !important;
+  color: #ffdad6 !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border-radius: 5px !important;
+}
+
+/* Abas de Categoria */
+.sfx-category-tabs {
+  background: #10141a !important;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.3) !important;
+  padding: 10px 20px !important;
+  gap: 8px !important;
+}
+
+.sfx-tab-btn {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.4) !important;
+  border-radius: 5px !important;
+  color: #d1c5af !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  padding: 7px 14px !important;
+}
+
+.sfx-tab-btn:hover {
+  background: #262a31 !important;
+  color: #dfe2eb !important;
+}
+
+.sfx-tab-btn.is-active,
+.sfx-tab-btn.active {
+  background: #ecc246 !important;
+  border-color: #ecc246 !important;
+  color: #241a00 !important;
+}
+
+/* Grid de Pads Táticos SFX (Stitch) */
+.sfx-pads-body {
+  background: #10141a !important;
+  padding: 18px 20px !important;
+}
+
+.sfx-pads-grid {
+  gap: 14px !important;
+}
+
+.sfx-pad-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(77, 70, 53, 0.38) !important;
+  border-radius: 8px !important;
+  padding: 14px !important;
+  transition: all 150ms ease !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+.sfx-pad-card:hover {
+  background: #1c2026 !important;
+  border-color: rgba(236, 194, 70, 0.55) !important;
+  transform: translateY(-2px);
+}
+
+.sfx-pad-card.is-playing,
+.sfx-pad-card.playing {
+  background: linear-gradient(160deg, #2b124c 0%, #1c1033 100%) !important;
+  border-color: #ddb7ff !important;
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.38) !important;
+}
+
+.sfx-pad-name {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: #dfe2eb !important;
+  line-height: 1.2 !important;
+}
+
+.sfx-hotkey-badge {
+  background: #262a31 !important;
+  border: 1px solid rgba(236, 194, 70, 0.4) !important;
+  color: #ecc246 !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-weight: 700 !important;
+  border-radius: 3px !important;
+}
+
+.sfx-pad-duration {
+  font-family: 'Courier Prime', monospace !important;
+  color: #99907b !important;
+}
+
+/* Modal de Upload / Novo Som */
+.sfx-form-label {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #d1c5af !important;
+}
+
+.sfx-form-input {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(77, 70, 53, 0.45) !important;
+  border-radius: 5px !important;
+  color: #dfe2eb !important;
+  font-family: 'Courier Prime', monospace !important;
+}
+
+.sfx-form-input:focus {
+  border-color: #00daf3 !important;
+  outline: none !important;
+}
+
+.sfx-dropzone {
+  background: #0a0e14 !important;
+  border: 1px dashed rgba(236, 194, 70, 0.4) !important;
+  border-radius: 8px !important;
+}
+
+.sfx-dropzone:hover {
+  border-color: #ecc246 !important;
+  background: rgba(236, 194, 70, 0.05) !important;
+}

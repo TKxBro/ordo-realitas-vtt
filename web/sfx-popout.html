@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORD-SFX // Soundboard Tática Destacável</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="ordo-design-system.css?v=20261124_01">
+  <link rel="stylesheet" href="modules/sfx-engine.css?v=20261112_01">
+  <link rel="stylesheet" href="modules/sfx-stitch.css?v=20261124_01">
+  <style>
+    :root {
+      --font-display: 'Oswald', sans-serif;
+      --font-sans: 'Barlow', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #080b11;
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="sfx-popout-body mode-gm stitch-sfx-shell">
+  <aside class="stitch-sfx-sidebar">
+    <div class="sfx-sb-brand">
+      <div class="sfx-sb-shield"><span class="material-symbols-outlined">shield</span></div>
+      <div>
+        <div class="sfx-sb-title">ORDO REALITAS</div>
+        <div class="sfx-sb-sub">DIVISÃO TÁTICA // SFX</div>
+      </div>
+    </div>
+
+    <div class="sfx-sb-channel">
+      <span>CANAL CRIS</span>
+      <strong class="c-cyan">● ATIVO #04</strong>
+    </div>
+
+    <nav class="sfx-sb-nav">
+      <button type="button" class="sfx-sb-btn active"><span class="material-symbols-outlined">grid_view</span> MESA DE PADS SFX</button>
+      <button type="button" class="sfx-sb-btn" onclick="document.querySelector('.sfx-tab-btn')?.click()"><span class="material-symbols-outlined">library_music</span> BANCOS &amp; PRESETS</button>
+      <button type="button" class="sfx-sb-btn" onclick="document.querySelector('button[id*=add], button[id*=new]')?.click()"><span class="material-symbols-outlined">add_box</span> CADASTRAR NOVO SOM</button>
+      <a href="tabletop.html?role=gm" class="sfx-sb-btn" style="text-decoration:none;"><span class="material-symbols-outlined">table_bar</span> VOLTAR À MESA TÁTICA</a>
+    </nav>
+
+    <div class="sfx-sb-footer">
+      <div class="sfx-sb-nex-row"><span>NEX OPERACIONAL</span><strong>NEX 65%</strong></div>
+      <div class="sfx-sb-bar"><div class="sfx-sb-bar-fill"></div></div>
+      <div class="sfx-sb-lat-row"><span>LATÊNCIA</span><strong class="c-cyan">12ms (SYNC OK)</strong></div>
+    </div>
+  </aside>
+
+  <div id="sfx-popout-mount" class="sfx-popout-mount"></div>
+
+  <script>
+    window.SFX_POPOUT_MODE = true;
+    // Garante Toast mínimo caso o módulo precise notificar algo na janela destacada
+    window.showToast = window.showToast || function(html, type) {
+      let stack = document.getElementById('sfx-popout-toast-stack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'sfx-popout-toast-stack';
+        stack.className = 'sfx-popout-toast-stack';
+        document.body.appendChild(stack);
+      }
+      const el = document.createElement('div');
+      el.className = 'sfx-popout-toast sfx-toast-' + (type || 'info');
+      el.innerHTML = html;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    };
+  </script>
+  <script src="modules/sfx-engine.js?v=20261112_01"></script>
+</body>
+</html>

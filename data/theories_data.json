@@ -1,0 +1,708 @@
+{
+  "nodes": [
+    {
+      "id": "teoria_kian_identidade_proposito",
+      "label": "Identidade e Propósito de Kian",
+      "titulo": "Identidade e Propósito Milenar de Kian",
+      "subtitulo": "O primeiro Marcado, a Desconjuração e o extermínio do Outro Lado",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Desconjuração",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/7/7b/Kian_Verdadeiro.png",
+      "summary": "Kian não busca o caos ou a loucura gratuita, mas sim a erradicação do Outro Lado através do sacrifício universal dos Marcados e assimilação das quatro Relíquias.",
+      "resumo": "Hipótese central da comunidade de que Kian é o primeiro Marcado da história da humanidade, tendo vivido mais de 4.000 anos transmitindo sua mente através de corpos de receptáculos desconjuntados. Seu objetivo final não é servir ao Outro Lado, mas exterminá-lo em definitivo: ele planeja destruir a Membrana assimilando as quatro Relíquias e eliminando todas as mentes marcadas, purgando o Medo humano ao preço de extirpar a própria individualidade.",
+      "evidencias": [
+        "Inscrições nas Tábuas de Kian datadas de 2.000 a.C. encontradas na tumba e na Cripta dos Cavaleiros.",
+        "Diálogos de Kian em Calamidade afirmando que 'a dor da humanidade só cessa quando o Conhecimento e as Relíquias forem extirpados'.",
+        "O ritual de Desconjuração requeria o sangue e as marcas de quatro Marcados alinhados aos quatro elementos."
+      ],
+      "fonte": "Comunidade / Fórum Ordem Paranormal / Análise de Calamidade Ep. 10-12",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Kian",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Impacto Cósmico",
+      "x": 340,
+      "y": 140
+    },
+    {
+      "id": "teoria_quinta_reliquia_medo",
+      "label": "A Quinta Relíquia do Medo",
+      "titulo": "A Quinta Relíquia: O Medo Primordial",
+      "subtitulo": "A existência de um avatar central que ancora e comanda a Membrana",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Calamidade",
+        "Sinais do Outro Lado",
+        "Quarentena"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/4/40/Simbolo_Medo.png",
+      "summary": "Além das quatro Relíquias dos elementos cardeais, existe uma Quinta Relíquia do Medo Primordial que rege a Membrana cósmica e conecta os Marcados.",
+      "resumo": "A cosmologia de Ordem Paranormal estabelece quatro elementos em conflito circular constante (Sangue > Conhecimento > Energia > Morte > Sangue), todos brotando do elemento Medo. A teoria postula a existência de uma Quinta Relíquia oculta correspondente ao Medo — um avatar incorpóreo residente na própria Corrente do Medo ou na entidade do Mestre/Narrador, agindo como árbitro absoluto de todas as manifestações paranormais.",
+      "evidencias": [
+        "O símbolo do Medo localiza-se estritamente no centro do hexagrama dos elementos no Livro de Regras.",
+        "Rituais e manifestações puras de Medo causam colapso insanável em qualquer criatura ou portador de Relíquia comum.",
+        "A fala de Kian alertando que 'as Relíquias se curvam perante a fonte que as pariu'."
+      ],
+      "fonte": "Reddit r/OrdemParanormal / Dissecção da Simbologia do Livro de Regras",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Medo",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria Cosmológica",
+      "x": 20,
+      "y": -180
+    },
+    {
+      "id": "ponta_solta_carpazinha_lodo_temporal",
+      "label": "O Segredo de Carpazinha e o Lodo Temporal",
+      "titulo": "O Segredo de Carpazinha e o Lodo Temporal de Santo Berço",
+      "subtitulo": "Lençóis freáticos contaminados e bolsões de estase temporal ativos",
+      "category": "Ponta Solta",
+      "tipo": "ponta_solta",
+      "status": "Ponta Solta",
+      "status_canonico": "ponta_solta",
+      "season": "OSNF",
+      "temporadas": [
+        "O Segredo na Floresta",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/7/77/Santo_Ber%C3%A7o.png",
+      "summary": "O colapso da mina de Carpazinha não destruiu todo o Lodo Negro do Deus da Morte, deixando bolsas temporais residuais na região serrana.",
+      "resumo": "Embora Santo Berço tenha caído com a contenção temporária do Deus da Morte pelos Abutres, a mina drenava Lodo Negro para a bacia hidrográfica do Rio Grande do Sul. Investigações subsequentes da Ordo Realitas apontam anomalias cronológicas persistentes na serra gaúcha, além de diários sumidos e habitantes resgatados com sangue preto não catalogados.",
+      "evidencias": [
+        "Amostras de lodo coletadas por Kaiser mantinham pulsação entrópica mesmo centenas de quilômetros distantes da caverna.",
+        "Relatórios de satélite da Ordo Realitas detectaram distorções no fluxo temporal na serra gaúcha meses após a missão.",
+        "Parte dos corpos petrificados nas galerias subterrâneas nunca foi recuperada pelas equipes de limpeza."
+      ],
+      "fonte": "Caderno de Notas de Thiago Fritz / Dossiês Confiscados de Carpazinha",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Santo_Ber%C3%A7o",
+      "categoria_cor": "laranja",
+      "color": "#e67e22",
+      "threat_level": "Ponta Solta Geográfica",
+      "x": -760,
+      "y": -160
+    },
+    {
+      "id": "ponta_solta_origem_relogio_arnaldo",
+      "label": "Origem do Relógio de Arnaldo Fritz",
+      "titulo": "A Origem do Relógio de Arnaldo Fritz",
+      "subtitulo": "Artefato mecânico esotérico com blindagem contra anomalias de Morte",
+      "category": "Ponta Solta",
+      "tipo": "ponta_solta",
+      "status": "Ponta Solta",
+      "status_canonico": "ponta_solta",
+      "season": "OSNF",
+      "temporadas": [
+        "Iniciação",
+        "O Segredo na Floresta",
+        "Desconjuração"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/b/b5/Thiago_Fritz_OSNF.png",
+      "summary": "O relógio herdado por Thiago e Arthur vibra na presença da Morte e retarda o tempo, mas Arnaldo nunca revelou como forjou ou obteve a peça.",
+      "resumo": "O relógio mecânico de bolso de Arnaldo Fritz foi herdado por Thiago e depois por Arthur Cervero. Ele possui a notável capacidade de vibrar, desacelerar ou travar diante de criaturas de Morte, agindo como escudo cognitivo. Suas engrenagens trazem símbolos arcanos que antecedem os registros conhecidos da Ordem, sugerindo que Arnaldo teve contato com o Manancial de Santo Berço ou com alquimistas de Morte muito antes do caso da Escola Nostradamus.",
+      "evidencias": [
+        "O relógio salvou Thiago Fritz de ser congelado no tempo pelo Deus da Morte durante o ritual do Manancial.",
+        "Arthur Cervero identificou gravuras ocultas no maquinário com o lema: 'O tempo tece a carne, a Morte tece o tempo'.",
+        "Não há registro de compra, herança familiar ou requisição do relógio no acervo pessoal de Arnaldo."
+      ],
+      "fonte": "Dossiê Pessoal de Thiago Fritz / Sessões de OSNF",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Thiago_Fritz",
+      "categoria_cor": "laranja",
+      "color": "#e67e22",
+      "threat_level": "Ponta Solta de Artefato",
+      "x": -480,
+      "y": -480
+    },
+    {
+      "id": "teoria_alienigenas_sinais_conhecimento",
+      "label": "Alienígenas e o Conhecimento Cósmico",
+      "titulo": "A Conexão dos 'Alienígenas' de Sinais do Outro Lado com o Conhecimento",
+      "subtitulo": "Manifestações do Outro Lado no vácuo espacial onde inexiste Membrana humana",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Sinais do Outro Lado",
+      "temporadas": [
+        "Sinais do Outro Lado"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/4/4b/Simbolo_Energia.png",
+      "summary": "Criaturas cósmicas e o Estrangeiro em Sinais do Outro Lado são manifestações puras de Conhecimento e Energia moldadas pelo vácuo espacial.",
+      "resumo": "Em 'Sinais do Outro Lado', os seres (Tipos, Alheios e O Estrangeiro) desafiaram a taxonomia tradicional de criaturas. A teoria sustenta que, como a Membrana depende do inconsciente coletivo da população da Terra, no espaço sideral o Outro Lado se manifesta livremente. O Conhecimento assume formas de ondas eletromagnéticas, fractais matemáticos e radiação psíquica, que a percepção humana dos astronautas interpreta como tecnologia alienígena avançada.",
+      "evidencias": [
+        "Os Alheios sequestram e assimilam lembranças com método e assinatura idênticos aos rituais de Conhecimento.",
+        "O Estrangeiro utilizou distorções espaciais e sequências numéricas descritas nos papiros de Kian.",
+        "Arquivos de áudio do radiotelescópio revelaram cânticos esotéricos modulados em frequência gigahertz."
+      ],
+      "fonte": "ARG de Sinais do Outro Lado / Transmissões de Satélite",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Sinais_do_Outro_Lado",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Astrobiologia Paranormal",
+      "x": 580,
+      "y": -60
+    },
+    {
+      "id": "teoria_henri_seita_das_mascaras",
+      "label": "O Papel de Henri na Seita das Máscaras",
+      "titulo": "O Papel de Henri na Seita das Máscaras",
+      "subtitulo": "Agente duplo da Razão e possível receptáculo reserva da Máscara do Desespero",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Desconjuração",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/9/90/Henri_Ordem.png",
+      "summary": "Henri não é mero informante ou fugitivo da seita, mas um emissário articulado pelo Magistrado para manipular os Marcados e forçar o Equilíbrio.",
+      "resumo": "Henri atua nas sombras como negociador de segredos proibidos. A teoria argumenta que seu resgate e sobrevivência foram meticulosamente orquestrados pela Seita das Máscaras. Henri opera como um condutor neutro do Conhecimento, manipulando as ações da Ordo Realitas para que as quatro Relíquias colidissem no Coliseu de Tenebris, cumprindo as profecias de equilíbrio escritas pela Máscara do Desespero.",
+      "evidencias": [
+        "Todas as pistas dadas por Henri conduziram invariavelmente os agentes a confrontos onde o Conhecimento assumiu o controle.",
+        "Criaturas de Conhecimento ignoram sua presença em zonas de afinamento crítico.",
+        "A frieza metódica de suas falas e a ausência completa de marcas de envelhecimento."
+      ],
+      "fonte": "Dossiês de Desconjuração / Análises do Coliseu de Calamidade",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Henri",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Infiltração Esotérica",
+      "x": 20,
+      "y": 180
+    },
+    {
+      "id": "ponta_solta_destino_desconjuntados",
+      "label": "Destino dos Desconjuntados",
+      "titulo": "O Destino dos Desconjuntados e os Vestígios Psíquicos",
+      "subtitulo": "O desaparecimento dos receptáculos rituais e almas fragmentadas",
+      "category": "Ponta Solta",
+      "tipo": "ponta_solta",
+      "status": "Ponta Solta",
+      "status_canonico": "ponta_solta",
+      "season": "Desconjuração",
+      "temporadas": [
+        "Desconjuração",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/2/25/Simbolo_Desconjuracao.png",
+      "summary": "Após a incursão no orfanato, dezenas de corpos submetidos ao ritual de desconjuração desapareceram dos necrotérios de São Paulo.",
+      "resumo": "O processo de Desconjuração extraiu a identidade e alma de diversas vítimas no Orfanato Santa Menefreda para alimentar a transmigração de Kian. Ao fim da temporada, os corpos e vestígios mantidos sob custódia legal desapareceram sem arrombamento, deixando rastros de lodo e marcas áureas nas paredes, abrindo a suspeita de que uma célula adormecida dos Escriptas os recolheu.",
+      "evidencias": [
+        "Relatórios confidenciais da perícia policial indicam gavetas mortuárias arrombadas por dentro com resíduos ectoplasmáticos.",
+        "Kian pronunciou durante a batalha final: 'A carne que foi aberta para mim nunca descansa no pó'.",
+        "Arquivos digitais da investigação foram sistematicamente apagados por um invasor desconhecido."
+      ],
+      "fonte": "Relatórios da Polícia Civil de SP / Arquivos Confiscados da D.E.T.E.R.A.",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Desconjura%C3%A7%C3%A3o",
+      "categoria_cor": "laranja",
+      "color": "#e67e22",
+      "threat_level": "Ponta Solta Necrológica",
+      "x": 420,
+      "y": 420
+    },
+    {
+      "id": "teoria_gal_traicao_energia",
+      "label": "A Traição de Gal e o Caos do Anfitrião",
+      "titulo": "A Traição de Gal Salathiel e o Vínculo com a Entidade de Energia",
+      "subtitulo": "A sabotagem deliberada da doutrina pura de Kian para libertar o Anfitrião",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Desconjuração",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/f/f9/Gal_Salathiel.png",
+      "summary": "Gal Salathiel sabotou o ritual de contenção de Kian no Coliseu por ter sido seduzido pela loucura e espetáculo do Anfitrião.",
+      "resumo": "Embora Gal se colocasse como o soldado mais leal de Kian, suas decisões táticas em Calamidade precipitaram a anarquia. A teoria sustenta que o Anfitrião enlouqueceu Gal com promessas de imprevisibilidade absoluta, fazendo com que Gal quebrasse os selos de contenção no Coliseu de Tenebris para que a Relíquia de Energia pudesse tomar o centro do palco.",
+      "evidencias": [
+        "Gal usou habilidades e feitiços de Energia altamente instáveis nos combates contra a Ordo Realitas.",
+        "A quebra da barreira do Coliseu ocorreu precisamente onde Gal concentrou seus ataques de ceifador.",
+        "O diálogo febril de Gal no Coliseu exaltando a beleza do imprevisto contra a ordem rígida de Kian."
+      ],
+      "fonte": "Análise Estratégica do Coliseu de Calamidade / Bestiário da Ordem",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Gal_Salathiel",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Dissidência de Culto",
+      "x": 380,
+      "y": 280
+    },
+    {
+      "id": "ponta_solta_ordo_aureus_documentos",
+      "label": "Documentos Redigidos da Ordo Aureus",
+      "titulo": "A Ordo Aureus e os Documentos Redigidos da Inquisição",
+      "subtitulo": "Tratados medievais do Vaticano ocultando relíquias e rituais proibidos",
+      "category": "Ponta Solta",
+      "tipo": "ponta_solta",
+      "status": "Ponta Solta",
+      "status_canonico": "ponta_solta",
+      "season": "Calamidade",
+      "temporadas": [
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/b/b3/Simbolo_Ordo_Realitas.png",
+      "summary": "Mais de setenta fólios do tratado da Ordo Aureus permanecem censurados por tinta de ouro alquímica nos cofres da Ordem.",
+      "resumo": "A Ordo Aureus acumulou séculos de manuscritos na Europa catalogando guerras contra as quatro Relíquias. O tomo resgatado pela Ordo Realitas possui mais de 70 páginas censuradas com selos herméticos de Conhecimento. Senhor Veríssimo mantém as páginas sob quarentena máxima, temendo que seu conteúdo revele a localização de outros relicários ou invoque perigos cognitivos fatais aos investigadores.",
+      "evidencias": [
+        "O manuscrito emite calor e pulsações áureas perceptíveis por ocultistas sensíveis.",
+        "As anotações marginais citam cruzados que selaram uma passagem de Sangue nos subterrâneos de Roma.",
+        "Tentativas de leitura espectrométrica danificaram os sensores eletrônicos do laboratório da Ordem."
+      ],
+      "fonte": "Biblioteca Reservada da Ordo Realitas / Cripta dos Cavaleiros",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Ordo_Aureus",
+      "categoria_cor": "laranja",
+      "color": "#e67e22",
+      "threat_level": "Ponta Solta Arquivística",
+      "x": -60,
+      "y": -620
+    },
+    {
+      "id": "teoria_parasita_dimensoes_quarentena",
+      "label": "O Parasita de Dimensões e a Panacea",
+      "titulo": "O Parasita de Dimensões e a Fenda de Quarentena",
+      "subtitulo": "Experimentos biológicos cruzando Sangue e Energia para perfurar a Membrana",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Quarentena",
+      "temporadas": [
+        "Quarentena"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/7/70/Quarentena_Logo.png",
+      "summary": "A contaminação no complexo Panacea decorreu de tentativas industriais de fundir biotecnologia de Sangue com aceleradores quânticos de Energia.",
+      "resumo": "No especial Quarentena, a ameaça biológica manipulou tecidos vivos e quebrou leis espaciais. A teoria indica que a empresa farmacêutica Panacea tentou engenhar tecidos derivados da Relíquia de Sangue e estabilizá-los via núcleos energéticos de micro-ondas. A fusão anômala gerou um colapso dimensional local, convertendo a instalação subterrânea em uma câmara hiper-dimensional onde a Membrana foi totalmente devorada pelo Parasita.",
+      "evidencias": [
+        "Tanques de cultura com tecidos necróticos exibiam propriedades magnéticas e luminescentes de Energia.",
+        "As câmeras de segurança gravaram corredores dobrando sobre si mesmos antes da falha nos reatores.",
+        "O agente Milo Montgomery registrou no prontuário que o parasita não se multiplicava por mitose, mas por duplicação temporal."
+      ],
+      "fonte": "Caixa-Preta da Panacea / Análises do Especial Quarentena",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Quarentena",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Engenharia Paranormal",
+      "x": 620,
+      "y": -280
+    },
+    {
+      "id": "teoria_diabo_contrato_sangue",
+      "label": "O Diabo e o Contrato do Trono",
+      "titulo": "O Diabo e o Contrato Supremo da Relíquia de Sangue",
+      "subtitulo": "A mercantilização da dor humana para garantir a presença física da Relíquia",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/5/5f/O_Diabo.png",
+      "summary": "O Diabo não impõe seu poder por violência direta, mas através de pactos voluntários onde a dor e o ódio sustentam seu Trono na Terra.",
+      "resumo": "A Relíquia de Sangue opera como um juiz macabro de barganhas. A teoria analisa como o Trono de Sangue necessita de um contratante mortal que aceite sofrer eternamente para ancorar o Diabo na Realidade. Sem o consentimento trágico de um Marcado, a Relíquia é repelida de volta à profundeza do Outro Lado pelo atrito da Membrana.",
+      "evidencias": [
+        "O confronto com Joui Jouki onde o Diabo insistiu reiteradamente nas cláusulas do pacto antes do embate final.",
+        "A relíquia sangrenta só desperta totalmente quando alimentada por traições ou sacrifícios de entes queridos.",
+        "Os registros de pactos antigos recuperados por Rubens Naluti no arquivo criminal dos Leone."
+      ],
+      "fonte": "Episódios Finais de Calamidade / Bestiário de Sangue",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/O_Diabo",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria de Pactuação Entitária",
+      "x": -180,
+      "y": 480
+    },
+    {
+      "id": "teoria_natureza_dos_marcados",
+      "label": "A Verdadeira Natureza dos Marcados",
+      "titulo": "A Verdadeira Natureza dos Marcados e a Corrente do Medo",
+      "subtitulo": "Entidades fora do determinismo do Conhecimento que canalizam o livre arbítrio",
+      "category": "Teoria",
+      "tipo": "teoria",
+      "status": "Teoria",
+      "status_canonico": "teoria",
+      "season": "Calamidade",
+      "temporadas": [
+        "Iniciação",
+        "O Segredo na Floresta",
+        "Desconjuração",
+        "Calamidade"
+      ],
+      "image": "https://static.wikia.nocookie.net/ordemparanormal/images/3/30/Senhor_Verissimo.png",
+      "summary": "Marcados são o ponto de conexão entre a Corrente do Medo (os jogadores e o público) e a Realidade, rompendo o destino imutável das Relíquias.",
+      "resumo": "Marcados são indivíduos imunes à presciência estrita da Relíquia de Conhecimento. A teoria metanarrativa canônica estabelece que os Marcados são portais de ancoragem da Corrente do Medo — as decisões imprevisíveis dos jogadores e do público —, o que lhes permite alterar o destino, ferir as Relíquias e desafiar a lógica que Kian passou milênios tentando padronizar.",
+      "evidencias": [
+        "A Magistrada admite em Desconjuração que os Marcados 'não pertencem às linhas fixas do livro das Eras'.",
+        "Kian precisou de grilhões alquímicos especiais para conter Marcados porque a determinação deles quebrava feitiços comuns.",
+        "A Marca pulsa com maior intensidade toda vez que um Marcado toma uma decisão ética que desafia sua própria sobrevivência."
+      ],
+      "fonte": "Diálogos canônicos de Kian / Metanarrativa de Ordem Paranormal",
+      "source_url": "https://ordemparanormal.fandom.com/wiki/Marcado",
+      "categoria_cor": "amarelo",
+      "color": "#f1c40f",
+      "threat_level": "Teoria Fundamental do Universo",
+      "x": -220,
+      "y": -80
+    }
+  ],
+  "edges": [
+    {
+      "source": "teoria_kian_identidade_proposito",
+      "target": "kian",
+      "relation": "Investiga origem milenar",
+      "relacao": "investiga_origem",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Examina a longevidade milenar e a transmigração psíquica de Kian entre receptáculos"
+    },
+    {
+      "source": "teoria_kian_identidade_proposito",
+      "target": "reliquia_conhecimento",
+      "relation": "Conflito doutrinário",
+      "relacao": "conflito_doutrinario",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Kian buscou reprogramar o Conhecimento para extirpar a magia e o medo da Realidade"
+    },
+    {
+      "source": "teoria_kian_identidade_proposito",
+      "target": "orfanato_santa_menefreda",
+      "relation": "Local de testes de receptáculos",
+      "relacao": "local_experimentos",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O orfanato serviu de berço para selecionar recipientes compatíveis com a mente de Kian"
+    },
+    {
+      "source": "teoria_quinta_reliquia_medo",
+      "target": "elemento_medo",
+      "relation": "Busca manifestação física",
+      "relacao": "investiga_nucleo",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Postula a existência de uma Relíquia primordial de Medo que comanda todas as outras"
+    },
+    {
+      "source": "teoria_quinta_reliquia_medo",
+      "target": "membrana",
+      "relation": "Comanda o estado da barreira",
+      "relacao": "sustenta_ou_destroi",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "A Quinta Relíquia dita a espessura da Membrana entre a Terra e o Outro Lado"
+    },
+    {
+      "source": "teoria_quinta_reliquia_medo",
+      "target": "reliquia_sangue",
+      "relation": "Gera o sentimento e o ódio",
+      "relacao": "elemento_gerador",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O Medo dá substrato emocional à Relíquia de Sangue"
+    },
+    {
+      "source": "teoria_quinta_reliquia_medo",
+      "target": "reliquia_morte",
+      "relation": "Gera o terror do fim e do tempo",
+      "relacao": "elemento_gerador",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O medo da finitude alimenta o ciclo perpétuo da Morte"
+    },
+    {
+      "source": "ponta_solta_carpazinha_lodo_temporal",
+      "target": "santo_berco",
+      "relation": "Ponto de vazamento do lodo",
+      "relacao": "ramificacao_geografica",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "O lodo escapou das galerias da mina e pode ter originado novas zonas de estase"
+    },
+    {
+      "source": "ponta_solta_carpazinha_lodo_temporal",
+      "target": "carpazinha",
+      "relation": "Zona rural contaminada",
+      "relacao": "ponto_de_origem",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "A vila foi abandonada mas mantém distorções temporais residuais"
+    },
+    {
+      "source": "ponta_solta_carpazinha_lodo_temporal",
+      "target": "reliquia_morte",
+      "relation": "Emanação de Deus da Morte",
+      "relacao": "entidade_causadora",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "O lodo negro pulsa como extensão do corpo do Deus da Morte"
+    },
+    {
+      "source": "ponta_solta_origem_relogio_arnaldo",
+      "target": "arnaldo_fritz",
+      "relation": "Posse inicial não documentada",
+      "relacao": "posse_original",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Arnaldo possuía o artefato muito antes de suas missões oficiais na Ordem"
+    },
+    {
+      "source": "ponta_solta_origem_relogio_arnaldo",
+      "target": "thiago_fritz",
+      "relation": "Herança que salvou sua vida",
+      "relacao": "heranca_investigativa",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Thiago descobriu a vibração do relógio ao enfrentar horrores de Morte"
+    },
+    {
+      "source": "ponta_solta_origem_relogio_arnaldo",
+      "target": "arthur_cervero",
+      "relation": "Portador após Santo Berço",
+      "relacao": "portador_atual",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Arthur herdou o relógio e decifrou runas ocultas sob as engrenagens"
+    },
+    {
+      "source": "ponta_solta_origem_relogio_arnaldo",
+      "target": "elemento_morte",
+      "relation": "Sintonia cronológica",
+      "relacao": "afinamento_temporal",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "O maquinário é temperado com metal sintonizado na frequência da Morte"
+    },
+    {
+      "source": "teoria_alienigenas_sinais_conhecimento",
+      "target": "o_estrangeiro",
+      "relation": "Interpretação da entidade cósmica",
+      "relacao": "reinterpreta_entidade",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Reclassifica o alienígena como avatar de Conhecimento e Energia moldado no vácuo"
+    },
+    {
+      "source": "teoria_alienigenas_sinais_conhecimento",
+      "target": "elemento_conhecimento",
+      "relation": "Assimilação de memórias e razão",
+      "relacao": "afinidade_primaria",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "A criatura devora consciências de modo análogo ao Conhecimento puro"
+    },
+    {
+      "source": "teoria_alienigenas_sinais_conhecimento",
+      "target": "membrana",
+      "relation": "Inexistência fora da Terra",
+      "relacao": "comportamento_cosmico",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "No espaço cósmico sem mentes humanas, a Membrana não resiste ao Outro Lado"
+    },
+    {
+      "source": "teoria_henri_seita_das_mascaras",
+      "target": "ponta_solta_henri",
+      "relation": "Identidade sob suspeita",
+      "relacao": "analisa_comportamento",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Avalia se o resgate de Henri foi uma infiltração orquestrada"
+    },
+    {
+      "source": "teoria_henri_seita_das_mascaras",
+      "target": "seita_das_mascaras",
+      "relation": "Vínculo com os juízes",
+      "relacao": "agente_infiltrado",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Henri aplica a doutrina de neutralidade da Seita das Máscaras"
+    },
+    {
+      "source": "teoria_henri_seita_das_mascaras",
+      "target": "reliquia_conhecimento",
+      "relation": "Emissário do Magistrado",
+      "relacao": "oraculo_e_marionete",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Henri age para garantir que o Equilíbrio da Máscara do Desespero prevaleça"
+    },
+    {
+      "source": "ponta_solta_destino_desconjuntados",
+      "target": "kian",
+      "relation": "Vítimas do primeiro Marcado",
+      "relacao": "criador_dos_receptaculos",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Kian drenou a essência dos desconjuntados para preparar sua encarnação"
+    },
+    {
+      "source": "ponta_solta_destino_desconjuntados",
+      "target": "orfanato_santa_menefreda",
+      "relation": "Local do desaparecimento",
+      "relacao": "epicentro_dos_sumicos",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "As crisálidas humanas sumiram das salas de contenção do orfanato"
+    },
+    {
+      "source": "ponta_solta_destino_desconjuntados",
+      "target": "cesar_cohen",
+      "relation": "Interceptou dados periciais",
+      "relacao": "investigador_digital",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Kaiser quebrou a criptografia dos laudos que atestavam os sumiços nas gavetas"
+    },
+    {
+      "source": "teoria_gal_traicao_energia",
+      "target": "gal_salathiel",
+      "relation": "Corrupção e dissidência",
+      "relacao": "analise_de_traicao",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Gal sabotou as instruções metódicas de Kian para servir à loucura do Caos"
+    },
+    {
+      "source": "teoria_gal_traicao_energia",
+      "target": "reliquia_energia",
+      "relation": "Sedução pelo Anfitrião",
+      "relacao": "influencia_subliminar",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O Anfitrião instigou Gal a transformar a guerra do Coliseu em espetáculo caótico"
+    },
+    {
+      "source": "teoria_gal_traicao_energia",
+      "target": "elemento_energia",
+      "relation": "Afinamento explosivo",
+      "relacao": "afinamento_obsessivo",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Gal manipulou rituais de Energia imprevisíveis que colapsaram a arena"
+    },
+    {
+      "source": "ponta_solta_ordo_aureus_documentos",
+      "target": "ordo_aureus",
+      "relation": "Autora dos tomos censurados",
+      "relacao": "origem_dos_tomos",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "A congregação medieval guardou relatórios de batalhas contra as Relíquias"
+    },
+    {
+      "source": "ponta_solta_ordo_aureus_documentos",
+      "target": "senhor_verissimo",
+      "relation": "Censura e guarda restrita",
+      "relacao": "guarda_e_censura",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "Veríssimo selou os fólios sob risco de contaminação cognitiva para agentes novatos"
+    },
+    {
+      "source": "ponta_solta_ordo_aureus_documentos",
+      "target": "ordem_realitas",
+      "relation": "Acervo inacessível",
+      "relacao": "herdeira_doutrinaria",
+      "type": "ponta_solta",
+      "categoria_cor": "laranja",
+      "descricao": "A Ordo Realitas herdou o livro mas ainda não decifrou as páginas áureas"
+    },
+    {
+      "source": "teoria_parasita_dimensoes_quarentena",
+      "target": "laboratorio_quarentena",
+      "relation": "Local do incidente experimental",
+      "relacao": "instalacao_afetada",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "A instalação subterrânea Panacea foi o epicentro da ruptura dimensional"
+    },
+    {
+      "source": "teoria_parasita_dimensoes_quarentena",
+      "target": "elemento_sangue",
+      "relation": "Cultura celular de carne mutada",
+      "relacao": "mutacao_organica",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O parasita utilizou células biológicas com mutação carnal de Sangue"
+    },
+    {
+      "source": "teoria_parasita_dimensoes_quarentena",
+      "target": "elemento_energia",
+      "relation": "Distorção quântica espacial",
+      "relacao": "distorcao_quantica",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "A instabilidade atômica de Energia permitiu ao parasita deformar a geometria física"
+    },
+    {
+      "source": "teoria_diabo_contrato_sangue",
+      "target": "reliquia_sangue",
+      "relation": "Mecânica contratual do Trono",
+      "relacao": "mecanica_do_trono",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O Diabo necessita do sofrimento consentido de um mortal para permanecer no plano físico"
+    },
+    {
+      "source": "teoria_diabo_contrato_sangue",
+      "target": "elemento_sangue",
+      "relation": "Nutrição pela dor e ódio",
+      "relacao": "nutricao_emocional",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "O Sangue atinge o ápice através da vingança e dor acumuladas nos pactos"
+    },
+    {
+      "source": "teoria_diabo_contrato_sangue",
+      "target": "joui_jouki",
+      "relation": "Confronto e quebra de pacto",
+      "relacao": "confronto_e_sacrificio",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Joui enfrentou a Relíquia de Sangue no Coliseu para salvar seus aliados das garras do Diabo"
+    },
+    {
+      "source": "teoria_natureza_dos_marcados",
+      "target": "elemento_medo",
+      "relation": "Origem metafísica da Marca",
+      "relacao": "fonte_da_marca",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "A Marca emana do Medo que desafia a previsibilidade mecânica dos quatro elementos"
+    },
+    {
+      "source": "teoria_natureza_dos_marcados",
+      "target": "kian",
+      "relation": "Primeiro Marcado rebelde",
+      "relacao": "primeiro_portador",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Kian foi o primeiro a receber a marca e desde então tenta purgar todos os Marcados"
+    },
+    {
+      "source": "teoria_natureza_dos_marcados",
+      "target": "arthur_cervero",
+      "relation": "Marcado resiliente",
+      "relacao": "marcado_resiliente",
+      "type": "teoria",
+      "categoria_cor": "amarelo",
+      "descricao": "Arthur rompeu prognósticos de morte através de determinação que moldou a Realidade"
+    }
+  ]
+}

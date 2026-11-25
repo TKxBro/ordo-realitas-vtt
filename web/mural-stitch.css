@@ -1,0 +1,525 @@
+/* =========================================================================
+   ORDO REALITAS // MURAL INVESTIGATIVO — STITCH DARK TACTICAL NOIR
+   Applies DESIGN.md obsidian surfaces, gold/cyan/amethyst tactical accents,
+   full-width 52px command header, obsidian dossier drawer, and mobile layout.
+   ========================================================================= */
+
+body, html {
+  background-color: #0a0e14 !important;
+  color: #dfe2eb !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Replace brown corkboard with Stitch obsidian tactical canvas */
+#corkboard-container {
+  background-color: #0a0e14 !important;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(236, 194, 70, 0.05) 0%, rgba(0, 218, 243, 0.03) 38%, rgba(10, 14, 20, 0.94) 85%),
+    linear-gradient(to right, rgba(77, 70, 52, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(77, 70, 52, 0.16) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 36px 36px, 36px 36px !important;
+}
+
+.corkboard-frame {
+  border: none !important;
+  border-image: none !important;
+  box-shadow: inset 0 0 110px rgba(4, 7, 12, 0.9) !important;
+}
+
+.lamp-spotlight {
+  background: radial-gradient(circle at 50% 35%, rgba(0, 218, 243, 0.04) 0%, transparent 60%) !important;
+}
+
+/* Full-width Stitch 52px Command Topbar */
+.top-toolbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  min-height: 52px !important;
+  background: rgba(16, 20, 26, 0.96) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(236, 194, 70, 0.22) !important;
+  border-radius: 0 !important;
+  padding: 6px 18px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
+  z-index: 40 !important;
+}
+
+.brand-section {
+  gap: 10px !important;
+}
+
+.brand-shield-icon {
+  color: #ecc246;
+  font-size: 20px;
+  text-shadow: 0 0 12px rgba(236, 194, 70, 0.45);
+}
+
+.brand-badge {
+  background: rgba(236, 194, 70, 0.14) !important;
+  border: 1px solid rgba(236, 194, 70, 0.45) !important;
+  color: #ecc246 !important;
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  padding: 4px 9px !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.board-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  color: #f3f5fa !important;
+  text-transform: uppercase;
+}
+
+.board-title span.sub {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  color: #00daf3 !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* Nav Switch Group */
+.nav-switch-group {
+  background: #10141a !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  gap: 3px !important;
+  margin-left: 8px !important;
+}
+
+.nav-link-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #9ba3b5 !important;
+  padding: 5px 11px !important;
+  border-radius: 3px !important;
+}
+
+.nav-link-btn:hover {
+  color: #f3f5fa !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.nav-link-btn.active {
+  background: rgba(236, 194, 70, 0.16) !important;
+  border: 1px solid rgba(236, 194, 70, 0.42) !important;
+  color: #ecc246 !important;
+  box-shadow: 0 0 12px rgba(236, 194, 70, 0.14) !important;
+}
+
+/* Search & Filters */
+.controls-cluster {
+  gap: 6px !important;
+}
+
+.search-box {
+  position: relative !important;
+}
+
+.search-icon {
+  position: absolute;
+  left: 8px;
+  font-size: 15px;
+  color: #848d9f;
+  pointer-events: none;
+}
+
+.search-input {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 4px !important;
+  padding: 6px 26px 6px 28px !important;
+  color: #f3f5fa !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  width: 190px !important;
+}
+
+.search-input:focus {
+  border-color: #ecc246 !important;
+  box-shadow: 0 0 0 2px rgba(236, 194, 70, 0.18) !important;
+  width: 230px !important;
+}
+
+.search-shortcut {
+  font-family: 'Courier Prime', monospace !important;
+  background: #1c2026 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #9ba3b5 !important;
+}
+
+.filter-select {
+  background: #0a0e14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 4px !important;
+  padding: 5px 8px !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+}
+
+.filter-select:hover,
+.filter-select:focus {
+  border-color: #ecc246 !important;
+  background: #141922 !important;
+}
+
+.btn-tool {
+  background: #181c22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 4px !important;
+  padding: 5px 9px !important;
+  color: #dfe2eb !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  gap: 5px !important;
+}
+
+.btn-tool .material-symbols-outlined {
+  font-size: 16px;
+  color: #ecc246;
+}
+
+.btn-tool:hover {
+  background: rgba(236, 194, 70, 0.12) !important;
+  border-color: rgba(236, 194, 70, 0.5) !important;
+  color: #ecc246 !important;
+}
+
+.btn-tool.btn-icon-only {
+  padding: 5px 7px !important;
+}
+
+.hud-telemetry {
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-left: 10px !important;
+  gap: 10px !important;
+}
+
+.telemetry-item {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  color: #848d9f !important;
+  letter-spacing: 0.06em;
+}
+
+.telemetry-value {
+  color: #ecc246 !important;
+}
+
+#fps-indicator.high {
+  color: #00daf3 !important;
+}
+
+/* Bottom Cord Legend */
+.bottom-legend {
+  bottom: 18px !important;
+  left: 18px !important;
+  background: rgba(16, 20, 26, 0.94) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-left: 3px solid #ecc246 !important;
+  border-radius: 4px !important;
+  padding: 9px 14px !important;
+  gap: 14px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7) !important;
+}
+
+.legend-title {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #ecc246 !important;
+  letter-spacing: 0.12em !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-item {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase;
+  color: #cfd5e2 !important;
+  border-radius: 3px !important;
+  padding: 4px 8px !important;
+}
+
+.legend-item.active {
+  background: rgba(236, 194, 70, 0.14) !important;
+  outline: 1px solid #ecc246 !important;
+  color: #fff !important;
+}
+
+/* Bottom Right Zoom Cluster */
+.view-nav-cluster {
+  bottom: 18px !important;
+  right: 18px !important;
+  gap: 6px !important;
+}
+
+.btn-nav-circle {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 4px !important;
+  background: rgba(16, 20, 26, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #dfe2eb !important;
+}
+
+.btn-nav-circle .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.btn-nav-circle:hover {
+  background: rgba(236, 194, 70, 0.14) !important;
+  border-color: #ecc246 !important;
+  color: #ecc246 !important;
+}
+
+/* Status Banner & Canvas Tooltip */
+#status-banner {
+  top: 66px !important;
+  background: rgba(16, 20, 26, 0.95) !important;
+  border: 1px solid rgba(0, 218, 243, 0.35) !important;
+  border-radius: 4px !important;
+  color: #00daf3 !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+
+#canvas-tooltip {
+  background: rgba(16, 20, 26, 0.96) !important;
+  border: 1px solid rgba(236, 194, 70, 0.5) !important;
+  color: #f3f5fa !important;
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 13px !important;
+  letter-spacing: 0.04em !important;
+  border-radius: 4px !important;
+}
+
+/* Dossier Drawer — Stitch C.R.I.S. Dossier */
+#dossier-drawer {
+  top: 52px !important;
+  height: calc(100vh - 52px) !important;
+  width: 430px !important;
+  background: #10141a !important;
+  border-left: 1px solid rgba(236, 194, 70, 0.28) !important;
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.85) !important;
+}
+
+.dossier-stamp-header {
+  background: linear-gradient(180deg, #181c22 0%, #10141a 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 20px 22px 16px !important;
+}
+
+.classified-stamp {
+  border: 1px solid rgba(239, 68, 68, 0.65) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #ffb4ab !important;
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 10px !important;
+  letter-spacing: 0.18em !important;
+  transform: none !important;
+  border-radius: 3px !important;
+  padding: 3px 8px !important;
+  box-shadow: none !important;
+}
+
+.btn-close-drawer {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #9ba3b5 !important;
+}
+
+.btn-close-drawer:hover {
+  border-color: #ef4444 !important;
+  color: #ffb4ab !important;
+}
+
+.dossier-name {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #f3f5fa !important;
+  text-transform: uppercase;
+}
+
+.dossier-badge {
+  font-family: 'Barlow Condensed', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  border-radius: 3px !important;
+}
+
+.dossier-photo-wrapper {
+  background: #181c22 !important;
+  border: 1px solid rgba(236, 194, 70, 0.28) !important;
+  border-radius: 4px !important;
+  padding: 10px 10px 16px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+.dossier-tape {
+  display: none !important;
+}
+
+.dossier-photo {
+  background-color: #0a0e14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.dossier-photo-caption {
+  font-family: 'Courier Prime', monospace !important;
+  font-size: 10px !important;
+  color: #00daf3 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.section-label {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #ecc246 !important;
+  letter-spacing: 0.12em !important;
+  border-bottom: 1px solid rgba(236, 194, 70, 0.22) !important;
+}
+
+.dossier-summary-text {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  color: #cfd5e2 !important;
+}
+
+.connection-card {
+  background: #181c22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 4px !important;
+}
+
+.connection-card:hover {
+  background: #1f252e !important;
+  border-color: #ecc246 !important;
+}
+
+.conn-target-name {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 13px !important;
+  letter-spacing: 0.04em;
+  color: #f3f5fa !important;
+}
+
+.conn-relation {
+  font-family: 'Inter', sans-serif !important;
+  color: #848d9f !important;
+}
+
+.dossier-footer {
+  background: #141820 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.btn-dossier-action {
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 12px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  border-radius: 4px !important;
+}
+
+.btn-focus-node {
+  background: #ecc246 !important;
+  border: 1px solid #ecc246 !important;
+  color: #121007 !important;
+}
+
+.btn-focus-node:hover {
+  background: #f5d365 !important;
+}
+
+/* Mobile Responsive Mural */
+@media (max-width: 900px) {
+  .top-toolbar {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+  .board-title span.sub,
+  .hud-telemetry,
+  .btn-label-text,
+  .search-shortcut {
+    display: none !important;
+  }
+  .search-input {
+    width: 130px !important;
+  }
+  .search-input:focus {
+    width: 160px !important;
+  }
+  .filter-select {
+    max-width: 105px !important;
+    font-size: 11px !important;
+  }
+  .bottom-legend {
+    left: 10px !important;
+    right: 60px !important;
+    bottom: 12px !important;
+    padding: 7px 10px !important;
+    overflow-x: auto !important;
+  }
+  .legend-title {
+    display: none !important;
+  }
+  .legend-items {
+    gap: 8px !important;
+    white-space: nowrap !important;
+  }
+  .view-nav-cluster {
+    flex-direction: column !important;
+    right: 10px !important;
+    bottom: 12px !important;
+  }
+  #dossier-drawer {
+    width: 100vw !important;
+    right: -105vw !important;
+  }
+  #dossier-drawer.open {
+    right: 0 !important;
+  }
+}

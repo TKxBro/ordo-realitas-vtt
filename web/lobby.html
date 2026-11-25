@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ordo VTT">
+  <title>Ordo Realitas // Terminal de Agentes & Recepção C.R.I.S</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link rel="stylesheet" href="ordo-design-system.css?v=20261125_01">
+  <link rel="stylesheet" href="lobby.css?v=20261105_01">
+  <link rel="stylesheet" href="lobby-stitch.css?v=20261125_01">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>👁️</text></svg>">
+</head>
+<body class="lobby-body">
+
+  <!-- Ambient Visual Layers -->
+  <div class="lobby-ambient-grid"></div>
+  <svg class="lobby-watermark" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#c9a227" stroke-width="1" stroke-dasharray="3,3" />
+    <polygon points="50,10 65,85 15,35 85,35 35,85" fill="none" stroke="#c9a227" stroke-width="1.5" />
+    <circle cx="50" cy="50" r="15" fill="none" stroke="#c9a227" stroke-width="1" />
+  </svg>
+
+  <!-- Container Principal (Stitch Ordo Tático VTT) -->
+  <div class="lobby-container stitch-lobby-shell">
+
+    <!-- HEADER PRINCIPAL FIXO DO TERMINAL (STITCH) -->
+    <header class="lobby-header stitch-header">
+      <div class="stitch-header-top">
+        <div class="brand-cluster">
+          <div class="ordo-logo-emblem" title="Ordo Realitas // Sigilo Oficial">
+            <span class="material-symbols-outlined">shield</span>
+          </div>
+          <div class="brand-titles">
+            <h1 class="brand-main-title">ORDO REALITAS <span class="gold-accent">// TERMINAL DE AGENTES</span></h1>
+            <span class="brand-sub-title">CENTRO DE RECONHECIMENTO E INTERVENÇÃO SOBRENATURAL // C.R.I.S</span>
+          </div>
+        </div>
+
+        <!-- Navegação Entre Módulos -->
+        <nav class="lobby-nav">
+          <span class="nav-item-btn active" title="Recepção / Dashboard Principal">Recepção</span>
+          <a href="index.html" class="nav-item-btn" title="Ir para o Mural Investigativo">Mural de Evidências</a>
+          <a href="tabletop.html" class="nav-item-btn" title="Ir para a Mesa Tática Tabletop">Mesa Tática</a>
+        </nav>
+
+        <!-- Cluster da Direita: Túnel + Perfil do Usuário -->
+        <div class="header-right-cluster">
+          <div id="tunnel-status-badge" class="tunnel-status-badge" title="Clique para detalhes da conexão pública ou local">
+            <span id="tunnel-pulse-dot" class="tunnel-pulse-dot local-mode"></span>
+            <span id="tunnel-status-text" class="tunnel-text">Rede Local (Porta 8085)</span>
+            <span class="tunnel-copy-hint material-symbols-outlined">settings</span>
+          </div>
+
+          <div id="user-profile-widget" class="user-profile-widget" title="Abrir Cofre de Perfil, Backup e Troca de Conta">
+            <div class="user-info-text">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="profile-vault-sync-pill" class="stitch-vault-sync-pill" title="Fichas e campanhas salvas no Cofre do Servidor">
+                  <span class="material-symbols-outlined" style="font-size:12px;">cloud_done</span> SALVO
+                </span>
+                <span id="user-codename" class="user-codename">Identificando...</span>
+              </div>
+              <span id="user-rank" class="user-rank">Terminal Ordo Realitas</span>
+            </div>
+            <div class="user-avatar-frame">
+              <img id="user-avatar-img" src="assets/thumbnails/arthur_cervero.webp" alt="Avatar do Usuário">
+              <span class="user-online-dot"></span>
+            </div>
+            <button id="btn-edit-profile-trigger" class="btn-edit-profile" title="Cofre de Perfil / Trocar Conta">
+              <span class="material-symbols-outlined">manage_accounts</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAIXA OPERACIONAL / TICKER EMBUTIDA NO HEADER (STITCH) -->
+      <div class="terminal-ticker-bar stitch-header-ticker">
+        <div class="ticker-left-group">
+          <div class="ticker-membrane">
+            <span class="ticker-lbl">MEMBRANA:</span>
+            <strong id="membrane-value" class="membrane-indicator">0.84 // ESTÁVEL</strong>
+          </div>
+          <span class="stat-item"><span class="ticker-lbl">AGENTES MOBILIZADOS:</span> <strong id="ticker-agents-count">0</strong></span>
+          <span class="stat-item"><span class="ticker-lbl">MISSÕES EM CURSO:</span> <strong id="ticker-campaigns-count" class="gold-val">0</strong></span>
+        </div>
+        <div class="ticker-right-group">
+          <span class="material-symbols-outlined ticker-clock-ico">schedule</span>
+          <span id="ticker-clock" class="ticker-clock">UTC-3 // SINCRONIZANDO</span>
+          <span class="sec-level-badge">SEC-LEVEL 4</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- FAIXA TELEMÉTRICA SECUNDÁRIA (STITCH) -->
+    <div class="stitch-telemetry-flash">
+      <div class="telemetry-left">
+        <span class="telemetry-ping-dot"></span>
+        <span class="telemetry-channel">TERMINAL DE CAMPO C.R.I.S. // CANAL TELEMÉTRICO 09</span>
+        <span class="telemetry-protocol">// PROTOCOLO DE CONEXÃO ATIVO: NÍVEL OBSIDIANA</span>
+      </div>
+      <div class="telemetry-right">
+        <span class="telemetry-pill-cyan">LATÊNCIA: 18MS</span>
+        <span class="telemetry-pill-alert">ESTADO: ALERTA TÁTICO</span>
+      </div>
+    </div>
+
+    <!-- CORPO PRINCIPAL DAS SEÇÕES -->
+    <main class="stitch-lobby-main">
+
+      <!-- 1. CARD HERO: INGRESSAR EM UMA OPERAÇÃO ATIVA (NO TOPO COMO NO STITCH) -->
+      <section class="ingress-quick-bar stitch-ingress-hero">
+        <div class="stitch-ingress-glow-tr"></div>
+        <div class="stitch-ingress-glow-bl"></div>
+        <div class="stitch-ingress-content">
+          <div class="ingress-label-group">
+            <div class="ingress-icon">
+              <span class="material-symbols-outlined">sensors</span>
+            </div>
+            <div class="ingress-copy">
+              <div class="ingress-eyebrow">
+                <span class="eyebrow-cyan">CONVITE DE MESTRE</span>
+                <span class="eyebrow-sep">///</span>
+                <span class="eyebrow-gold">SINCRONIZAÇÃO EM TEMPO REAL</span>
+              </div>
+              <h2 class="ingress-title">INGRESSAR EM UMA OPERAÇÃO ATIVA</h2>
+              <p class="ingress-sub">
+                Insira o código de frequência criptografada fornecido pelo Diretor de Campo da missão. Sua ficha selecionada e o inventário C.R.I.S. serão mobilizados instantaneamente no tabuleiro de combate.
+              </p>
+            </div>
+          </div>
+
+          <div class="ingress-input-cluster stitch-ingress-box">
+            <div class="stitch-code-field">
+              <span class="stitch-code-prefix">CÓDIGO:</span>
+              <input type="text" id="ingress-code-input" class="ingress-code-input" placeholder="ORD-772" maxlength="12" autocomplete="off">
+            </div>
+            <button id="btn-submit-ingress" class="btn-ordo-cyan stitch-btn-join">
+              <span class="material-symbols-outlined">rocket_launch</span>
+              <span>Ingressar na Operação</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SEÇÃO: MEUS AGENTES (DOSSIÊS C.R.I.S) -->
+      <section class="section-cluster" id="section-my-agents">
+        <div class="section-head-bar stitch-section-head">
+          <div class="stitch-section-title-wrap">
+            <div class="stitch-accent-bar accent-gold"></div>
+            <div class="section-title-group">
+              <div class="stitch-title-line">
+                <h2 class="section-title">MEUS AGENTES</h2>
+                <span class="section-badge-counter"><span id="agents-badge-count">0</span> Agentes Homologados</span>
+              </div>
+              <span class="section-sub">Dossiês biométricos, rituais conhecidos e estabilidade da membrana por agente.</span>
+            </div>
+          </div>
+          <div class="section-actions">
+            <button id="btn-open-creator-modal" class="btn-ordo-secondary stitch-btn-recruit">
+              <span class="material-symbols-outlined">person_add</span>
+              <span>+ Recrutar Novo Agente / Criar Ficha</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid de Agentes (4 colunas Stitch) -->
+        <div id="agents-grid" class="agents-grid stitch-agents-grid">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </section>
+
+      <!-- 3. SEÇÃO: MINHAS OPERAÇÕES // CAMPANHAS -->
+      <section class="section-cluster" id="section-my-campaigns">
+        <div class="section-head-bar stitch-section-head">
+          <div class="stitch-section-title-wrap">
+            <div class="stitch-accent-bar accent-cyan"></div>
+            <div class="section-title-group">
+              <div class="stitch-title-line">
+                <h2 class="section-title">MINHAS OPERAÇÕES</h2>
+                <span class="section-badge-counter badge-cyan">Campanhas Ativas</span>
+              </div>
+              <span class="section-sub">Sessões em andamento com renderização de grid e controle dinâmico de névoa de guerra.</span>
+            </div>
+          </div>
+          <div class="section-actions">
+            <button id="btn-open-new-campaign-modal" class="btn-ordo-primary stitch-btn-new-op">
+              <span class="material-symbols-outlined">add_box</span>
+              <span>+ Nova Operação / Criar Campanha</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="campaigns-container">
+          <!-- Subseção 1: Campanhas que Mestro (GM) -->
+          <div class="campaigns-subsection">
+            <h3 class="campaigns-sub-title stitch-sub-gm">
+              <span class="material-symbols-outlined">military_tech</span>
+              <span>OPERAÇÕES QUE MESTRO // DIRETOR DE CAMPO</span>
+            </h3>
+            <div id="gm-campaigns-grid" class="campaigns-grid stitch-campaigns-grid">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+          </div>
+
+          <!-- Subseção 2: Campanhas que Participo (Player) -->
+          <div class="campaigns-subsection">
+            <h3 class="campaigns-sub-title stitch-sub-player">
+              <span class="material-symbols-outlined">security</span>
+              <span>OPERAÇÕES QUE PARTICIPO // AGENTE DE CAMPO</span>
+            </h3>
+            <div id="player-campaigns-grid" class="campaigns-grid stitch-campaigns-grid">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ========================================================================
+       MODAL 0: CREDENCIAMENTO & COFRE DE PERFIS SALVOS (STITCH PROFILE VAULT)
+       ======================================================================== -->
+  <div id="modal-welcome" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window stitch-vault-modal" style="max-width: 640px;">
+      <div class="modal-header-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="stitch-wizard-badge-icon">
+            <span class="material-symbols-outlined">shield_person</span>
+          </div>
+          <div class="modal-title-group">
+            <h2 class="modal-title">ORDO REALITAS // COFRE DE PERFIS</h2>
+            <span class="modal-sub">SEUS AGENTES E OPERAÇÕES SALVOS NO SERVIDOR</span>
+          </div>
+        </div>
+        <button id="btn-close-welcome" class="btn-close-modal" style="display:none;" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <!-- Abas do Cofre: Entrar em Perfil Salvo | Novo Perfil | Importar Backup -->
+      <div class="stitch-vault-tabs">
+        <button type="button" class="stitch-vault-tab active" data-vault-tab="saved" id="tab-vault-saved">
+          <span class="material-symbols-outlined">folder_shared</span>
+          <span>Perfis Salvos (<span id="welcome-saved-count">0</span>)</span>
+        </button>
+        <button type="button" class="stitch-vault-tab" data-vault-tab="create" id="tab-vault-create">
+          <span class="material-symbols-outlined">person_add</span>
+          <span>Criar Novo Perfil</span>
+        </button>
+        <button type="button" class="stitch-vault-tab" data-vault-tab="import" id="tab-vault-import">
+          <span class="material-symbols-outlined">upload_file</span>
+          <span>Importar Backup</span>
+        </button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <!-- ABA 1: PERFIS SALVOS NO SERVIDOR -->
+        <div id="vault-pane-saved" class="stitch-vault-pane active">
+          <p class="stitch-vault-lead">
+            Selecione seu perfil salvo no servidor para restaurar imediatamente todas as suas fichas e campanhas em qualquer navegador, celular ou túnel Cloudflare:
+          </p>
+          <div id="welcome-saved-profiles-list" class="stitch-saved-profiles-list">
+            <!-- Populado dinamicamente via /api/profiles -->
+          </div>
+
+          <!-- Caixa de PIN / Chave de Recuperação (exibida ao clicar em perfil protegido) -->
+          <div id="welcome-pin-challenge-box" class="stitch-pin-challenge-box" style="display:none;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="material-symbols-outlined" style="color:#ecc246;font-size:18px;">lock</span>
+              <strong id="welcome-pin-target-name" style="font-family:var(--font-display);font-size:15px;color:#dfe2eb;">PERFIL PROTEGIDO</strong>
+            </div>
+            <label class="form-label" for="welcome-login-pin-input">DIGITE SEU PIN OU CHAVE DE RECUPERAÇÃO (ORDO-XXXX-XXXX)</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input type="password" id="welcome-login-pin-input" class="form-input-text" placeholder="PIN ou Chave ORDO-..." autocomplete="off">
+              <button type="button" id="btn-submit-pin-login" class="btn-ordo-primary" style="white-space:nowrap;padding:0 18px;">
+                <span class="material-symbols-outlined" style="font-size:17px;">login</span> Desbloquear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: CRIAR NOVO PERFIL -->
+        <div id="vault-pane-create" class="stitch-vault-pane">
+          <div class="form-row-2" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label class="form-label" for="welcome-name-input">SEU NOME OU CODINOME DE INVESTIGADOR *</label>
+              <input type="text" id="welcome-name-input" class="form-input-text" placeholder="Ex: Thiago, Mariana, Agente Fox..." maxlength="30">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="welcome-pin-create-input">PIN DE PROTEÇÃO (OPCIONAL • MÍN. 3 CHARS)</label>
+              <input type="password" id="welcome-pin-create-input" class="form-input-text" placeholder="Ex: 1998 (protege suas fichas)" maxlength="24" autocomplete="new-password">
+            </div>
+          </div>
+
+          <!-- Seletor de Avatar do Jogador -->
+          <div class="profile-photo-management-section">
+            <label class="form-label">FOTO DE IDENTIFICAÇÃO DO PERFIL</label>
+            <div class="profile-photo-row">
+              <div class="profile-photo-current-box">
+                <img id="welcome-preview-img" src="assets/thumbnails/arthur_cervero.webp" alt="Avatar">
+                <span class="profile-photo-active-tag">SEU AVATAR</span>
+              </div>
+              <div class="profile-photo-upload-actions">
+                <input type="file" id="welcome-upload-file" accept="image/*" style="display: none;">
+                <button type="button" id="btn-welcome-upload-trigger" class="btn-ordo-primary" style="font-size: 13px; padding: 8px 16px;">
+                  <span class="material-symbols-outlined" style="font-size:16px;">upload_file</span> Enviar Minha Foto (Upload)
+                </button>
+                <div class="profile-upload-info-note">
+                  Salvo automaticamente no Cofre do Servidor (sem risco de perda).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Presets Rápidos -->
+          <div class="form-group" style="margin-top: 14px;">
+            <label class="form-label">OU ESCOLHA UM RETRATO OFICIAL DA ORDEM</label>
+            <div class="profile-preset-grid" id="welcome-avatars-grid">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <button type="button" id="btn-confirm-welcome" class="btn-ordo-primary" style="width: 100%; justify-content: center; font-size: 14px; padding: 12px;">
+              <span class="material-symbols-outlined" style="font-size:18px;">verified_user</span> Criar Perfil Salvo e Acessar Terminal
+            </button>
+          </div>
+        </div>
+
+        <!-- ABA 3: IMPORTAR BACKUP (.ordo-profile.json) -->
+        <div id="vault-pane-import" class="stitch-vault-pane">
+          <div class="stitch-import-dropcard">
+            <span class="material-symbols-outlined" style="font-size:38px;color:#00daf3;">cloud_upload</span>
+            <h3 style="font-family:var(--font-display);font-size:18px;color:#dfe2eb;margin:6px 0 4px;">RESTAURAR ARQUIVO DE COFRE (.JSON)</h3>
+            <p style="font-size:12.5px;color:#9ba3b5;max-width:440px;margin:0 auto 14px;line-height:1.5;">
+              Carregue um arquivo <code>.ordo-profile.json</code> exportado anteriormente para restaurar seu perfil, fichas completas e operações diretamente no servidor.
+            </p>
+            <input type="file" id="welcome-import-backup-file" accept=".json,application/json" style="display:none;">
+            <button type="button" id="btn-welcome-import-backup" class="btn-ordo-primary" style="padding:10px 20px;">
+              <span class="material-symbols-outlined" style="font-size:18px;">folder_open</span> Selecionar Arquivo de Backup (.json)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: CRIADOR DE FICHAS OFICIAL (RECRUTAMENTO C.R.I.S — STITCH 5 PASSOS)
+       ======================================================================== -->
+  <div id="modal-creator" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window stitch-wizard-window" style="max-width: 980px;">
+      
+      <!-- Cabeçalho Tático Stitch do Modal -->
+      <div class="modal-header-bar stitch-wizard-header">
+        <div class="stitch-wizard-brand">
+          <div class="stitch-wizard-badge-icon">
+            <span class="material-symbols-outlined">badge</span>
+          </div>
+          <div class="modal-title-group">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 class="modal-title">RECRUTAMENTO DE AGENTE // C.R.I.S</h2>
+              <span class="stitch-tag-confidential">CONFIDENCIAL</span>
+              <span class="stitch-tag-protocol" id="wizard-active-system-pill">ORDEM 1.3 PADRÃO</span>
+            </div>
+            <span class="modal-sub">PROTOCOLO OFICIAL DE CADASTRO ORDO REALITAS • HOMOLOGAÇÃO ISOLADA POR SISTEMA</span>
+          </div>
+        </div>
+        <button id="btn-close-creator" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <!-- Stepper 5 Colunas Stitch -->
+      <div class="wizard-stepper-header stitch-stepper-5col">
+        <div class="wizard-step-node active" data-step="1">
+          <span class="step-num-circle">1</span>
+          <div class="stitch-step-texts">
+            <small>PASSO 01</small>
+            <span>IDENTIDADE</span>
+          </div>
+        </div>
+        <div class="wizard-step-node" data-step="2">
+          <span class="step-num-circle">2</span>
+          <div class="stitch-step-texts">
+            <small>PASSO 02</small>
+            <span>CLASSE</span>
+          </div>
+        </div>
+        <div class="wizard-step-node" data-step="3">
+          <span class="step-num-circle">3</span>
+          <div class="stitch-step-texts">
+            <small>PASSO 03</small>
+            <span>ATRIBUTOS</span>
+          </div>
+        </div>
+        <div class="wizard-step-node" data-step="4">
+          <span class="step-num-circle">4</span>
+          <div class="stitch-step-texts">
+            <small>PASSO 04</small>
+            <span>PERÍCIAS</span>
+          </div>
+        </div>
+        <div class="wizard-step-node" data-step="5">
+          <span class="step-num-circle">5</span>
+          <div class="stitch-step-texts">
+            <small>ETAPA FINAL</small>
+            <span>REVISÃO DOSSIÊ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Corpo com Scroll do Wizard -->
+      <div class="modal-scroll-body">
+        
+        <!-- PASSO 1: SISTEMA + IDENTIDADE -->
+        <div class="wizard-step-pane active" id="wizard-pane-1">
+          <!-- Seletor Estrito de Sistema (Ordem 1.3 vs Sobrevivendo ao Horror — Sem Mescla) -->
+          <div class="stitch-system-isolation-box">
+            <div class="stitch-sys-header">
+              <span class="material-symbols-outlined" style="font-size:18px;color:#ecc246;">rule_settings</span>
+              <span>SISTEMA DE REGRAS DO DOSSIÊ (ISOLAMENTO ESTRITO — OS SISTEMAS NÃO SE MESCLAM) *</span>
+            </div>
+            <div class="stitch-sys-cards-row">
+              <button type="button" class="stitch-sys-option active" data-rulesys="comum" id="btn-sys-comum">
+                <div class="sys-opt-top">
+                  <span class="material-symbols-outlined">shield</span>
+                  <strong>ORDEM PARANORMAL v1.3</strong>
+                  <span class="sys-pill-gold">LIVRO BÁSICO</span>
+                </div>
+                <p>26 Origens Oficiais • Classes Combatente, Especialista, Ocultista e Mundano • Escala NEX 0% a 99% • Sanidade (SAN) + Esforço (PE).</p>
+              </button>
+              <button type="button" class="stitch-sys-option" data-rulesys="sobrevivendo_ao_horror" id="btn-sys-sah">
+                <div class="sys-opt-top">
+                  <span class="material-symbols-outlined">skull</span>
+                  <strong>SOBREVIVENDO AO HORROR v1.3</strong>
+                  <span class="sys-pill-crimson">SUPLEMENTO</span>
+                </div>
+                <p>20 Novas Origens Exclusivas • Classe Sobrevivente (Estágios 1–5 & Trilhas) ou Agentes • Opção de Pontos de Determinação (PD) & Ferimentos Debilitantes.</p>
+              </button>
+            </div>
+            <!-- Opção exclusiva de Sobrevivendo ao Horror: Pontos de Determinação (PD) -->
+            <div id="sah-pd-toggle-row" class="stitch-sah-pd-bar" style="display:none;">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" id="char-sah-pd-checkbox" style="width:16px;height:16px;accent-color:#ecc246;">
+                <span><strong>Jogando sem Sanidade (SaH p. 104):</strong> Unificar SAN e PE em <strong>Pontos de Determinação (PD)</strong> nesta ficha.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="char-name-input">NOME COMPLETO DO AGENTE / SOBREVIVENTE *</label>
+              <input type="text" id="char-name-input" class="form-input-text" placeholder="Ex: Arthur Cervero" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="char-age-input">IDADE CRONOLÓGICA</label>
+              <input type="number" id="char-age-input" class="form-input-text" placeholder="28" min="14" max="99" value="26">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="char-origin-select" id="char-origin-label">ORIGEM CANÔNICA (ORDEM 1.3) *</label>
+              <select id="char-origin-select" class="form-select">
+                <!-- Populado dinamicamente conforme o sistema selecionado -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="char-nex-select" id="char-nex-label">NÍVEL DE EXPOSIÇÃO PARANORMAL (NEX) *</label>
+              <select id="char-nex-select" class="form-select">
+                <option value="5%">NEX 5% // Recruta (Iniciante Recomendado)</option>
+                <option value="10%">NEX 10% // Operador</option>
+                <option value="15%">NEX 15% // Operador (1º Poder de Classe)</option>
+                <option value="20%">NEX 20% // Operador (+1 Atributo)</option>
+                <option value="25%">NEX 25% // Agente Veterano</option>
+                <option value="30%">NEX 30% // Agente Veterano</option>
+                <option value="35%">NEX 35% // Veterano (Grau Treinamento)</option>
+                <option value="40%">NEX 40% // Veterano (2ª Hab. Trilha)</option>
+                <option value="45%">NEX 45% // Agente Especial</option>
+                <option value="50%">NEX 50% // Agente Especial (Versatilidade)</option>
+                <option value="65%">NEX 65% // Oficial de Operações</option>
+                <option value="80%">NEX 80% // Agente de Elite</option>
+                <option value="99%">NEX 99% // Ápice Paranormal</option>
+                <option value="0%">NEX 0% // Mundano (Pessoa Comum)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Card de Detalhe da Origem Selecionada -->
+          <div id="origin-detail-box" class="stitch-origin-detail-card">
+            <div class="stitch-origin-head">
+              <span class="material-symbols-outlined" style="font-size:16px;color:#ecc246;">military_tech</span>
+              <span id="origin-power-title">PODER DE ORIGEM: FARO PARA PISTAS</span>
+              <span id="origin-skills-pill" class="stitch-origin-skills-pill">Investigação • Percepção</span>
+            </div>
+            <p id="origin-power-desc">Uma vez por cena, quando fizer um teste para procurar pistas, você pode gastar 1 PE para receber +5 nesse teste.</p>
+          </div>
+
+          <!-- Avatar / Retrato do Agente -->
+          <div class="avatar-picker-cluster">
+            <label class="form-label">RETRATO / FOTO DO AGENTE (ESTADO NORMAL)</label>
+            <div class="avatar-upload-row">
+              <div class="custom-upload-preview">
+                <img id="selected-avatar-preview" src="assets/thumbnails/arthur_cervero.webp" alt="Avatar">
+              </div>
+              <div style="flex-grow: 1;">
+                <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
+                <button type="button" id="btn-trigger-upload" class="btn-ordo-secondary" style="font-size: 12px; padding: 7px 14px;">
+                  <span class="material-symbols-outlined" style="font-size:16px;">upload_file</span> Enviar Foto Personalizada (Upload)
+                </button>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Ou selecione um dos retratos oficiais abaixo:</div>
+              </div>
+            </div>
+
+            <!-- Presets Rápidos -->
+            <div class="avatars-preset-grid" id="avatars-preset-grid">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+          </div>
+
+          <!-- Retratos Reativos dos 5 Estados C.R.I.S (Opcional) -->
+          <div class="cris-states-section">
+            <div class="cris-states-header" id="toggle-cris-states">
+              <div class="cris-states-title-wrap">
+                <span class="material-symbols-outlined" style="font-size:18px;color:#ecc246;">photo_library</span>
+                <div>
+                  <strong class="cris-states-title-text">RETRATOS REATIVOS POR ESTADO C.R.I.S</strong>
+                  <span class="cris-states-badge">OPCIONAL</span>
+                </div>
+              </div>
+              <span class="cris-states-toggle-arrow" id="arrow-cris-states">Configurar ▾</span>
+            </div>
+
+            <div class="cris-states-body" id="cris-states-body" style="display: none;">
+              <p class="cris-states-desc">
+                No sistema C.R.I.S oficial, o retrato do agente muda conforme seus pontos de vida (PV) e sanidade/determinação caem em combate. Se não enviar, o retrato normal será utilizado automaticamente.
+              </p>
+
+              <div class="cris-states-grid">
+                <!-- Estado 1: Normal -->
+                <div class="cris-state-card" data-state="normal">
+                  <div class="cris-state-badge state-badge-normal">NORMAL (PV &gt; 50%)</div>
+                  <div class="cris-state-thumb">
+                    <img id="cris-thumb-normal" src="assets/thumbnails/arthur_cervero.webp" alt="Normal">
+                    <span class="cris-state-overlay">Padrão</span>
+                  </div>
+                  <span class="cris-state-note">Foto Principal</span>
+                </div>
+
+                <!-- Estado 2: Ferido -->
+                <div class="cris-state-card" data-state="hurt">
+                  <div class="cris-state-badge state-badge-hurt">FERIDO (PV ≤ 50%)</div>
+                  <div class="cris-state-thumb">
+                    <img id="cris-thumb-hurt" src="assets/thumbnails/arthur_cervero.webp" alt="Ferido">
+                    <span class="cris-state-overlay" id="overlay-hurt">Usa Normal</span>
+                  </div>
+                  <div class="cris-state-actions">
+                    <input type="file" id="upload-state-hurt" accept="image/*" style="display: none;">
+                    <button type="button" class="btn-state-upload" data-target="hurt" title="Enviar Foto Ferido">Foto</button>
+                    <button type="button" class="btn-state-clear" data-target="hurt" style="display: none;" title="Remover Foto">✕</button>
+                  </div>
+                </div>
+
+                <!-- Estado 3: Morrendo -->
+                <div class="cris-state-card" data-state="dying">
+                  <div class="cris-state-badge state-badge-dying">MORRENDO (PV = 0)</div>
+                  <div class="cris-state-thumb">
+                    <img id="cris-thumb-dying" src="assets/thumbnails/arthur_cervero.webp" alt="Morrendo">
+                    <span class="cris-state-overlay" id="overlay-dying">Usa Normal</span>
+                  </div>
+                  <div class="cris-state-actions">
+                    <input type="file" id="upload-state-dying" accept="image/*" style="display: none;">
+                    <button type="button" class="btn-state-upload" data-target="dying" title="Enviar Foto Morrendo">Foto</button>
+                    <button type="button" class="btn-state-clear" data-target="dying" style="display: none;" title="Remover Foto">✕</button>
+                  </div>
+                </div>
+
+                <!-- Estado 4: Perturbado -->
+                <div class="cris-state-card" data-state="disturbed">
+                  <div class="cris-state-badge state-badge-disturbed">PERTURBADO (SAN ≤ 50%)</div>
+                  <div class="cris-state-thumb">
+                    <img id="cris-thumb-disturbed" src="assets/thumbnails/arthur_cervero.webp" alt="Perturbado">
+                    <span class="cris-state-overlay" id="overlay-disturbed">Usa Normal</span>
+                  </div>
+                  <div class="cris-state-actions">
+                    <input type="file" id="upload-state-disturbed" accept="image/*" style="display: none;">
+                    <button type="button" class="btn-state-upload" data-target="disturbed" title="Enviar Foto Perturbado">Foto</button>
+                    <button type="button" class="btn-state-clear" data-target="disturbed" style="display: none;" title="Remover Foto">✕</button>
+                  </div>
+                </div>
+
+                <!-- Estado 5: Enlouquecendo -->
+                <div class="cris-state-card" data-state="crazy">
+                  <div class="cris-state-badge state-badge-crazy">ENLOUQUECENDO (SAN = 0)</div>
+                  <div class="cris-state-thumb">
+                    <img id="cris-thumb-crazy" src="assets/thumbnails/arthur_cervero.webp" alt="Enlouquecendo">
+                    <span class="cris-state-overlay" id="overlay-crazy">Usa Normal</span>
+                  </div>
+                  <div class="cris-state-actions">
+                    <input type="file" id="upload-state-crazy" accept="image/*" style="display: none;">
+                    <button type="button" class="btn-state-upload" data-target="crazy" title="Enviar Foto Enlouquecendo">Foto</button>
+                    <button type="button" class="btn-state-clear" data-target="crazy" style="display: none;" title="Remover Foto">✕</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 2: CLASSE (DINÂMICO POR SISTEMA) -->
+        <div class="wizard-step-pane" id="wizard-pane-2">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <label class="form-label" style="margin:0;">SELECIONE A CLASSE DO PERSONAGEM *</label>
+            <span id="wizard-class-sys-hint" style="font-family:var(--font-mono);font-size:11px;color:#ecc246;">SISTEMA ATIVO: ORDEM PARANORMAL v1.3</span>
+          </div>
+          <div class="class-cards-grid" id="wizard-class-cards-grid">
+            <!-- Populado dinamicamente conforme Ordem 1.3 vs Sobrevivendo ao Horror -->
+          </div>
+          <!-- Seletor de Trilha do Sobrevivente (exibido apenas quando Classe = Sobrevivente e Estágio >= 2) -->
+          <div id="survivor-trail-box" class="stitch-origin-detail-card" style="display:none;margin-top:14px;">
+            <label class="form-label" for="survivor-trail-select">TRILHA DE SOBREVIVENTE (SAH P. 31)</label>
+            <select id="survivor-trail-select" class="form-select" style="margin-top:6px;">
+              <option value="Durão">Durão (+4 PV no Estágio 2, +2 PV no Estágio 3, Pancada Forte no Estágio 4)</option>
+              <option value="Esperto">Esperto (+1 Perícia Treinada no Estágio 2, Entendido +1d4 no Estágio 4)</option>
+              <option value="Esotérico">Esotérico (Sentir Energias no Estágio 2, Iniciado 1º Círculo no Estágio 4)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PASSO 3: ATRIBUTOS & PENTAGRAMA -->
+        <div class="wizard-step-pane" id="wizard-pane-3">
+          <div class="attributes-wizard-layout">
+            
+            <!-- Pentagrama Grande Interativo SVG -->
+            <div class="attr-pentagram-large-box">
+              <svg viewBox="0 0 240 220" class="attr-pentagram-large-svg" id="wizard-attr-svg">
+                <circle cx="120" cy="110" r="95" fill="none" stroke="rgba(201,162,39,0.2)" stroke-width="1.5" stroke-dasharray="3,3" />
+                <circle cx="120" cy="110" r="75" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+                <polygon points="120,30 168,175 42,85 198,85 72,175" fill="none" stroke="rgba(201,162,39,0.35)" stroke-width="2" />
+                <circle cx="120" cy="110" r="26" fill="#0d121c" stroke="#c9a227" stroke-width="2" />
+                <text x="120" y="114" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="10" fill="#e5b839" letter-spacing="1">SIGILO</text>
+
+                <g class="wizard-attr-node" id="w-node-agi">
+                  <circle cx="120" cy="30" r="22" fill="#0a0d14" stroke="#c9a227" stroke-width="2" />
+                  <text x="120" y="27" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="14" fill="#ffffff" id="w-svg-val-agi">1</text>
+                  <text x="120" y="42" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="8" fill="#e5b839">AGI</text>
+                </g>
+                <g class="wizard-attr-node" id="w-node-for">
+                  <circle cx="42" cy="85" r="22" fill="#0a0d14" stroke="#c9a227" stroke-width="2" />
+                  <text x="42" y="82" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="14" fill="#ffffff" id="w-svg-val-for">1</text>
+                  <text x="42" y="97" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="8" fill="#e5b839">FOR</text>
+                </g>
+                <g class="wizard-attr-node" id="w-node-int">
+                  <circle cx="198" cy="85" r="22" fill="#0a0d14" stroke="#c9a227" stroke-width="2" />
+                  <text x="198" y="82" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="14" fill="#ffffff" id="w-svg-val-int">1</text>
+                  <text x="198" y="97" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="8" fill="#e5b839">INT</text>
+                </g>
+                <g class="wizard-attr-node" id="w-node-vig">
+                  <circle cx="72" cy="175" r="22" fill="#0a0d14" stroke="#c9a227" stroke-width="2" />
+                  <text x="72" y="172" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="14" fill="#ffffff" id="w-svg-val-vig">1</text>
+                  <text x="72" y="187" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="8" fill="#e5b839">VIG</text>
+                </g>
+                <g class="wizard-attr-node" id="w-node-pre">
+                  <circle cx="168" cy="175" r="22" fill="#0a0d14" stroke="#c9a227" stroke-width="2" />
+                  <text x="168" y="172" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="14" fill="#ffffff" id="w-svg-val-pre">1</text>
+                  <text x="168" y="187" text-anchor="middle" font-family="Courier Prime" font-weight="700" font-size="8" fill="#e5b839">PRE</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Controles de Distribuição dos Atributos -->
+            <div class="attr-controls-column">
+              <div class="attr-points-tracker-badge">
+                <span>PONTOS RESTANTES (PODE REDUZIR 1 ATRIBUTO A 0 PARA +1 PONTO):</span>
+                <strong id="attr-points-left" style="font-size: 18px;">4 / 4</strong>
+              </div>
+
+              <div class="attr-control-row">
+                <div class="attr-name-cluster">
+                  <span class="attr-code-pill">AGI</span>
+                  <span class="attr-full-label">Agilidade (Coordenação &amp; Reflexos)</span>
+                </div>
+                <div class="attr-stepper-cluster">
+                  <button type="button" class="btn-attr-step" data-attr="AGI" data-dir="-1">-</button>
+                  <span class="attr-current-val" id="ctrl-val-agi">1</span>
+                  <button type="button" class="btn-attr-step" data-attr="AGI" data-dir="1">+</button>
+                </div>
+              </div>
+
+              <div class="attr-control-row">
+                <div class="attr-name-cluster">
+                  <span class="attr-code-pill">FOR</span>
+                  <span class="attr-full-label">Força (Poder Físico &amp; Carga)</span>
+                </div>
+                <div class="attr-stepper-cluster">
+                  <button type="button" class="btn-attr-step" data-attr="FOR" data-dir="-1">-</button>
+                  <span class="attr-current-val" id="ctrl-val-for">1</span>
+                  <button type="button" class="btn-attr-step" data-attr="FOR" data-dir="1">+</button>
+                </div>
+              </div>
+
+              <div class="attr-control-row">
+                <div class="attr-name-cluster">
+                  <span class="attr-code-pill">INT</span>
+                  <span class="attr-full-label">Intelecto (Raciocínio &amp; Perícias)</span>
+                </div>
+                <div class="attr-stepper-cluster">
+                  <button type="button" class="btn-attr-step" data-attr="INT" data-dir="-1">-</button>
+                  <span class="attr-current-val" id="ctrl-val-int">1</span>
+                  <button type="button" class="btn-attr-step" data-attr="INT" data-dir="1">+</button>
+                </div>
+              </div>
+
+              <div class="attr-control-row">
+                <div class="attr-name-cluster">
+                  <span class="attr-code-pill">PRE</span>
+                  <span class="attr-full-label">Presença (Carisma, Sentidos &amp; Vontade)</span>
+                </div>
+                <div class="attr-stepper-cluster">
+                  <button type="button" class="btn-attr-step" data-attr="PRE" data-dir="-1">-</button>
+                  <span class="attr-current-val" id="ctrl-val-pre">1</span>
+                  <button type="button" class="btn-attr-step" data-attr="PRE" data-dir="1">+</button>
+                </div>
+              </div>
+
+              <div class="attr-control-row">
+                <div class="attr-name-cluster">
+                  <span class="attr-code-pill">VIG</span>
+                  <span class="attr-full-label">Vigor (Saúde &amp; Resistência Física)</span>
+                </div>
+                <div class="attr-stepper-cluster">
+                  <button type="button" class="btn-attr-step" data-attr="VIG" data-dir="-1">-</button>
+                  <span class="attr-current-val" id="ctrl-val-vig">1</span>
+                  <button type="button" class="btn-attr-step" data-attr="VIG" data-dir="1">+</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Recálculo Automático de Vitais Derivados -->
+          <div class="derived-vitals-strip">
+            <div class="derived-vital-box">
+              <strong id="derived-pv" style="color: #f87171;">21</strong>
+              <span>PONTOS DE VIDA (PV)</span>
+            </div>
+            <div class="derived-vital-box" id="derived-san-box">
+              <strong id="derived-san" style="color: #ddb7ff;">12</strong>
+              <span id="derived-san-label">SANIDADE (SAN)</span>
+            </div>
+            <div class="derived-vital-box" id="derived-pe-box">
+              <strong id="derived-pe" style="color: #ecc246;">3</strong>
+              <span id="derived-pe-label">PONTOS DE ESFORÇO (PE)</span>
+            </div>
+            <div class="derived-vital-box">
+              <strong id="derived-def">11</strong>
+              <span>DEFESA PASSIVA</span>
+            </div>
+            <div class="derived-vital-box">
+              <strong id="derived-load">5 espaços</strong>
+              <span>CARGA MÁXIMA</span>
+            </div>
+            <div class="derived-vital-box">
+              <strong id="derived-speed">9m / 6q</strong>
+              <span>DESLOCAMENTO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 4: PERÍCIAS (STITCH 4 COLUNAS + BUSCA + BARRA DE PROGRESSO) -->
+        <div class="wizard-step-pane" id="wizard-pane-4">
+          <div class="skills-wizard-container stitch-skills-workspace">
+            <div class="stitch-skills-banner">
+              <div class="stitch-skills-banner-left">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="material-symbols-outlined" style="color:#ecc246;font-size:20px;">military_tech</span>
+                  <h3 style="font-family:var(--font-display);font-size:18px;letter-spacing:0.06em;color:#dfe2eb;margin:0;">SELEÇÃO DE PERÍCIAS TREINADAS (+5 NO TESTE)</h3>
+                </div>
+                <p id="skills-rules-explanation" style="font-family:var(--font-mono);font-size:12px;color:#d1c5af;margin:6px 0 0;line-height:1.5;">
+                  Perícias de Origem e Classe já vêm homologadas automaticamente. Marque suas perícias livres adicionais abaixo.
+                </p>
+              </div>
+              <div class="stitch-skills-counter-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-family:var(--font-label);font-size:10px;letter-spacing:0.15em;color:#99907b;">DISPONIBILIDADE</span>
+                  <span id="skills-progress-badge" style="font-family:var(--font-label);font-size:10px;padding:2px 6px;border-radius:3px;background:rgba(236,194,70,0.18);color:#ecc246;font-weight:700;">EM PROGRESSO</span>
+                </div>
+                <div id="skills-points-counter" style="font-family:var(--font-display);font-size:26px;color:#ecc246;font-weight:700;margin:4px 0;">
+                  02 <span style="font-size:16px;color:#99907b;font-weight:400;">/ 04 RESTANTES</span>
+                </div>
+                <div class="stitch-skills-progress-track">
+                  <div id="skills-progress-fill" class="stitch-skills-progress-fill" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Busca & Legenda Canônica -->
+            <div class="stitch-skills-filter-bar">
+              <div class="stitch-skill-search-wrap">
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" id="wizard-skill-search" placeholder="Filtrar por nome de perícia ou atributo (AGI, INT, PRE, FOR, VIG)..." autocomplete="off">
+              </div>
+              <div class="stitch-skills-legend">
+                <span><i style="background:#00daf3;"></i> AGI</span>
+                <span><i style="background:#ecc246;"></i> INT</span>
+                <span><i style="background:#ddb7ff;"></i> PRE</span>
+                <span><i style="background:#dfe2eb;"></i> FOR/VIG</span>
+                <span class="legend-chip">(+) Penalidade Carga</span>
+                <span class="legend-chip">(*) Somente Treinada</span>
+              </div>
+            </div>
+
+            <div class="skills-checkbox-grid stitch-skills-4col" id="skills-checkbox-grid">
+              <!-- Cards das 28 perícias renderizadas dinamicamente via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 5: CONCLUIR & REVISÃO DO DOSSIÊ (STITCH ID CARD BENTO) -->
+        <div class="wizard-step-pane" id="wizard-pane-5">
+          <div class="review-dossier-card stitch-review-bento" style="position:relative;">
+            <div class="stitch-approved-stamp">
+              <span>APROVADO</span>
+              <small id="review-stamp-sub">ORDO REALITAS // C.R.I.S.</small>
+            </div>
+
+            <!-- 1. Cartão Superior Bento -->
+            <div class="stitch-review-top-card">
+              <div class="stitch-review-photo-col">
+                <div class="stitch-review-photo-frame">
+                  <img id="review-avatar-img" src="assets/thumbnails/arthur_cervero.webp" alt="Avatar">
+                  <span class="stitch-review-nex-tag" id="review-nex-badge">NEX 5%</span>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:10px;color:#99907b;letter-spacing:0.1em;">FOTO TELEMÉTRICA</span>
+              </div>
+
+              <div class="stitch-review-bio-col">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;">
+                    <span style="color:#ecc246;font-weight:700;letter-spacing:0.12em;">DOSSIÊ DE AGENTE OFICIAL</span>
+                    <span style="color:#4d4635;">•</span>
+                    <span id="review-sys-tag" style="color:#00daf3;">ORDEM PARANORMAL v1.3</span>
+                  </div>
+                  <h3 id="review-agent-name" class="review-agent-name" style="font-size:28px;margin:4px 0 8px;">Arthur Cervero</h3>
+                  <span id="review-agent-meta" class="review-agent-sub" style="display:none;"></span>
+                </div>
+
+                <div class="stitch-review-meta-grid">
+                  <div><small>ORIGEM</small><strong id="review-meta-origin" style="color:#ecc246;">INVESTIGADOR</strong></div>
+                  <div><small>CLASSE</small><strong id="review-meta-class" style="color:#ddb7ff;">COMBATENTE</strong></div>
+                  <div><small>IDADE</small><strong id="review-meta-age">26 ANOS</strong></div>
+                  <div><small>DEFESA PASSIVA</small><strong id="review-def" style="color:#00daf3;">11</strong></div>
+                </div>
+
+                <div class="stitch-review-powers-grid">
+                  <div class="stitch-review-power-box">
+                    <div style="color:#ecc246;font-family:var(--font-label);font-size:12px;font-weight:700;letter-spacing:0.08em;" id="review-origin-pow-title">PODER DE ORIGEM</div>
+                    <p id="review-origin-pow-desc">Descrição do poder de origem.</p>
+                  </div>
+                  <div class="stitch-review-power-box">
+                    <div style="color:#ddb7ff;font-family:var(--font-label);font-size:12px;font-weight:700;letter-spacing:0.08em;" id="review-class-pow-title">HABILIDADE DE CLASSE</div>
+                    <p id="review-class-pow-desc">Descrição da habilidade inicial da classe.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Vitais Táticos & Resumo de Atributos -->
+            <div class="derived-vitals-strip" style="margin-top:14px;">
+              <div class="derived-vital-box">
+                <strong id="review-pv" style="color: #f87171;">22</strong>
+                <span>PONTOS DE VIDA (PV)</span>
+              </div>
+              <div class="derived-vital-box">
+                <strong id="review-san" style="color: #ddb7ff;">12</strong>
+                <span id="review-san-label">SANIDADE (SAN)</span>
+              </div>
+              <div class="derived-vital-box" id="review-pe-box">
+                <strong id="review-pe" style="color: #ecc246;">3</strong>
+                <span id="review-pe-label">ESFORÇO (PE)</span>
+              </div>
+              <div class="derived-vital-box">
+                <strong id="review-attrs-summary" style="color:#00daf3;">A1 F1 I1 P1 V1</strong>
+                <span>MATRIZ DE ATRIBUTOS</span>
+              </div>
+            </div>
+
+            <!-- 3. Perícias Treinadas Selecionadas -->
+            <div style="margin-top:14px;">
+              <span class="form-label" style="display: block; margin-bottom: 8px;">PERÍCIAS TREINADAS HOMOLOGADAS (+5):</span>
+              <div id="review-skills-tags-wrap" class="review-skills-tags-wrap">
+                <!-- Tags de perícias -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Wizard com Ações de Navegação -->
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-wizard-prev" class="btn-ordo-secondary" style="display: none;">
+          <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Voltar
+        </button>
+        <button type="button" id="btn-wizard-next" class="btn-ordo-primary">
+          Avançar <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+        </button>
+        <button type="button" id="btn-wizard-finish" class="btn-ordo-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">verified</span> Homologar Dossiê e Salvar Ficha
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: INGRESSO NA OPERAÇÃO (STITCH CORRIGIDO FLOW)
+       ======================================================================== -->
+  <div id="modal-invite" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window stitch-invite-modal" style="max-width: 680px;">
+      
+      <div class="modal-header-bar stitch-invite-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="stitch-invite-key-icon">
+            <span class="material-symbols-outlined">vpn_key_alert</span>
+          </div>
+          <div class="modal-title-group">
+            <h2 class="modal-title">AUTORIZAÇÃO DE INGRESSO EM MISSÃO</h2>
+            <span class="modal-sub">CONVITE DE OPERAÇÃO IDENTIFICADO // <span style="color:#00daf3;">PROTOCOLO DE CONEXÃO</span></span>
+          </div>
+        </div>
+        <button id="btn-close-invite" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <!-- Detalhes da Campanha Encontrada (Stitch Corrigido) -->
+        <div class="invite-operation-card stitch-invite-op-box">
+          <div class="stitch-invite-op-top">
+            <div>
+              <span style="font-family:var(--font-label);font-size:10px;letter-spacing:0.16em;color:#99907b;display:block;">MISSÃO DESIGNADA</span>
+              <div class="invite-op-title" id="invite-campaign-name">O Segredo na Floresta</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="stitch-invite-code-chip">
+                <span class="material-symbols-outlined" style="font-size:15px;">key</span>
+                <strong id="invite-campaign-code">ORD-772</strong>
+              </span>
+              <span class="stitch-invite-valid-chip">
+                <span class="material-symbols-outlined" style="font-size:15px;color:#ecc246;">verified</span>
+                CONVITE VÁLIDO
+              </span>
+            </div>
+          </div>
+
+          <div class="stitch-invite-3col">
+            <div class="stitch-invite-cell">
+              <small>DIRETOR DE CAMPO (MESTRE)</small>
+              <strong>Comando da Ordem</strong>
+              <span style="color:#ecc246;">CANAL SINCRONIZADO</span>
+            </div>
+            <div class="stitch-invite-cell">
+              <small>CENÁRIO ATUAL / ENTRADA</small>
+              <strong id="invite-campaign-scenario">Chalé de Carpazinha</strong>
+              <span>Zona de Operação Ativa</span>
+            </div>
+            <div class="stitch-invite-cell">
+              <small>SISTEMA DA MESA</small>
+              <strong id="invite-campaign-mode">Ordem 1.3 Padrão</strong>
+              <span id="invite-campaign-mode-sub">Isolamento de Sistema Ativo</span>
+            </div>
+          </div>
+
+          <div class="stitch-invite-ping-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="stitch-cyan-dot"></span>
+              <span id="invite-connected-label">Canal tático pronto aguardando designação de agente</span>
+            </div>
+            <span style="color:#99907b;">SYNC LIVE</span>
+          </div>
+        </div>
+
+        <div class="invite-select-agent-prompt" style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;">
+          <span>SELECIONE QUAL DOS SEUS AGENTES SERÁ DESIGNADO PARA ESTA OPERAÇÃO:</span>
+          <span id="invite-agents-avail-count" style="font-family:var(--font-mono);font-size:11px;color:#99907b;">DISPONÍVEIS</span>
+        </div>
+
+        <!-- Lista de Agentes do Usuário para Escolha com 1 Clique -->
+        <div class="invite-agents-list" id="invite-agents-list">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <div class="modal-footer-bar stitch-invite-footer">
+        <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;color:#99907b;">
+          <span class="material-symbols-outlined" style="font-size:16px;color:#ecc246;">sync_alt</span>
+          <span>Sincronização em tempo real com o Diretor de Campo.</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="btn-cancel-invite" class="btn-ordo-secondary">Cancelar</button>
+          <button type="button" id="btn-confirm-invite" class="btn-ordo-primary">
+            <span class="material-symbols-outlined" style="font-size:18px;">rocket_launch</span>
+            Confirmar Envio e Entrar na Mesa
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: VISUALIZADOR DE DOSSIÊ C.R.I.S (DO AGENTE)
+       ======================================================================== -->
+  <div id="modal-dossier" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 820px;">
+      <div class="modal-header-bar">
+        <div class="modal-title-group">
+          <h2 class="modal-title" id="modal-dossier-title">DOSSIÊ DO AGENTE // C.R.I.S</h2>
+          <span class="modal-sub" id="modal-dossier-sub">FICHA CONFIDENCIAL ORDO REALITAS</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="btn-popout-dossier" class="btn-ordo-secondary" style="font-size: 11px; padding: 4px 10px;" title="Abrir em Janela Separada">
+            <span class="material-symbols-outlined" style="font-size:15px;">open_in_new</span> Externalizar
+          </button>
+          <button id="btn-close-dossier" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </div>
+
+      <div class="modal-scroll-body" id="modal-dossier-body">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-close-dossier-footer" class="btn-ordo-secondary">Fechar Dossiê</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: NOVA OPERAÇÃO / CRIAR CAMPANHA
+       ======================================================================== -->
+  <div id="modal-new-campaign" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 580px;">
+      <div class="modal-header-bar">
+        <div class="modal-title-group">
+          <h2 class="modal-title">NOVA OPERAÇÃO // CRIAR CAMPANHA</h2>
+          <span class="modal-sub">DIRETÓRIO DO MESTRE DE JOGO</span>
+        </div>
+        <button id="btn-close-new-campaign" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="new-camp-name">NOME DA CAMPANHA / OPERAÇÃO *</label>
+          <input type="text" id="new-camp-name" class="form-input-text" placeholder="Ex: Operação Hexatombe" autocomplete="off">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="new-camp-scenario">CENÁRIO INICIAL *</label>
+          <select id="new-camp-scenario" class="form-select">
+            <option value="chale_carpazinha">Chalé de Carpazinha (Interior)</option>
+            <option value="mansao_leone_terreo">Mansão Leone (Térreo)</option>
+            <option value="mansao_subsolo">Mansão Leone (Catacumbas &amp; Subsolo)</option>
+            <option value="floresta_carpazinha">Floresta de Carpazinha (Círculo de Sangue)</option>
+            <option value="laboratorio_panacea">Laboratório Quarentena (Complexo Panacea)</option>
+            <option value="orfanato_subsolo">Orfanato Santa Menefreda (Catacumbas)</option>
+            <option value="arena_coliseu">Coliseu do Diabo</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="new-camp-mode">SISTEMA DE REGRAS DA CAMPANHA (NÃO SE MESCLAM) *</label>
+          <select id="new-camp-mode" class="form-select">
+            <option value="comum">Ordem Paranormal RPG v1.3 (Padrão)</option>
+            <option value="sobrevivendo_ao_horror">Sobrevivendo ao Horror v1.3 (Suplemento Survival Horror)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">CÓDIGO DE CONVITE GERADO</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="text" id="new-camp-code" class="form-input-text" readonly style="color: var(--cyan-accent); font-family: var(--font-mono); font-weight: bold; font-size: 16px; letter-spacing: 2px;">
+            <button type="button" id="btn-regenerate-code" class="btn-ordo-secondary" style="font-size: 11px;"><span class="material-symbols-outlined" style="font-size:15px;">refresh</span> Novo Código</button>
+          </div>
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Este código permite que seus jogadores ingressem diretamente na mesa com agentes compatíveis.</span>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-cancel-new-camp" class="btn-ordo-secondary">Cancelar</button>
+        <button type="button" id="btn-save-new-campaign" class="btn-ordo-primary">
+          <span class="material-symbols-outlined" style="font-size:18px;">add_box</span> Criar Operação e Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: COFRE DO INVESTIGADOR & GESTÃO DE PERFIS SALVOS
+       ======================================================================== -->
+  <div id="modal-profile" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 660px;">
+      <div class="modal-header-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="stitch-wizard-badge-icon">
+            <span class="material-symbols-outlined">encrypted</span>
+          </div>
+          <div class="modal-title-group">
+            <h2 class="modal-title">COFRE DO INVESTIGADOR // PERFIL SALVO</h2>
+            <span class="modal-sub" id="profile-vault-status-line">SINCRONIZADO EM DISCO NO SERVIDOR ORDO REALITAS</span>
+          </div>
+        </div>
+        <button id="btn-close-profile" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <!-- Faixa de Segurança, Chave de Recuperação & Backup Portátil -->
+        <div class="stitch-vault-security-card">
+          <div class="stitch-vault-sec-top">
+            <div>
+              <span class="stitch-vault-kicker">CHAVE DE RECUPERAÇÃO DO PERFIL</span>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                <code id="profile-recovery-key-display" class="stitch-recovery-code">ORDO-SYNC-ATIVO</code>
+                <button type="button" id="btn-copy-recovery-key" class="btn-ordo-secondary" style="font-size:11px;padding:3px 8px;">
+                  <span class="material-symbols-outlined" style="font-size:14px;">content_copy</span> Copiar
+                </button>
+              </div>
+            </div>
+            <div class="stitch-vault-backup-btns">
+              <button type="button" id="btn-export-profile-json" class="btn-ordo-secondary" title="Baixar cópia completa do perfil, fichas e campanhas em .json">
+                <span class="material-symbols-outlined" style="font-size:16px;color:#ecc246;">download</span> Exportar Backup (.json)
+              </button>
+              <input type="file" id="profile-import-backup-file" accept=".json,application/json" style="display:none;">
+              <button type="button" id="btn-import-profile-json" class="btn-ordo-secondary" title="Importar ou mesclar fichas de um arquivo .json">
+                <span class="material-symbols-outlined" style="font-size:16px;color:#00daf3;">upload_file</span> Importar (.json)
+              </button>
+            </div>
+          </div>
+          <div class="stitch-vault-sec-note">
+            Suas fichas e campanhas ficam gravadas automaticamente no servidor sob o ID <strong id="profile-id-badge" style="color:#00daf3;">usr_...</strong> — você pode entrar de outro navegador ou celular sem perder nada.
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-bottom: 14px;">
+          <div class="form-group">
+            <label class="form-label" for="edit-profile-name">CODINOME / NOME DE USUÁRIO *</label>
+            <input type="text" id="edit-profile-name" class="form-input-text" placeholder="Ex: Agente Corvo">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-profile-rank">PATENTE / TÍTULO NA ORDEM</label>
+            <select id="edit-profile-rank" class="form-select">
+              <option value="Investigador // NEX 5%">Investigador // NEX 5%</option>
+              <option value="Recruta // NEX 5%">Recruta // NEX 5%</option>
+              <option value="Operador // NEX 20%">Operador // NEX 20%</option>
+              <option value="Agente Especial // NEX 50%">Agente Especial // NEX 50%</option>
+              <option value="Oficial de Operações // NEX 65%">Oficial de Operações // NEX 65%</option>
+              <option value="Investigador Especial // NEX 50%">Investigador Especial // NEX 50%</option>
+              <option value="Diretor de Campo // NEX 99%">Diretor de Campo // NEX 99%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="edit-profile-pin">DEFINIR / ALTERAR PIN DE PROTEÇÃO (DEIXE EM BRANCO PARA MANTER ATUAL)</label>
+          <input type="password" id="edit-profile-pin" class="form-input-text" placeholder="Digite novo PIN (mín. 3 dígitos) ou 'REMOVER' para desativar PIN" autocomplete="new-password">
+        </div>
+
+        <!-- Foto Personalizada do Perfil -->
+        <div class="profile-photo-management-section">
+          <label class="form-label">FOTO DE IDENTIFICAÇÃO DO PERFIL</label>
+          <div class="profile-photo-row">
+            <div class="profile-photo-current-box">
+              <img id="profile-preview-img" src="assets/thumbnails/arthur_cervero.webp" alt="Avatar Atual">
+              <span class="profile-photo-active-tag">ATIVO</span>
+            </div>
+            <div class="profile-photo-upload-actions">
+              <input type="file" id="profile-upload-file" accept="image/*" style="display: none;">
+              <button type="button" id="btn-profile-upload-trigger" class="btn-ordo-primary" style="font-size: 13px; padding: 8px 16px;">
+                <span class="material-symbols-outlined" style="font-size:16px;">upload_file</span> Enviar Foto Personalizada (Upload)
+              </button>
+              <div class="profile-upload-info-note">
+                Convertida e armazenada em disco no servidor (JPG, PNG ou WebP).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets Canônicos com Grid Organizada -->
+        <div class="form-group" style="margin-top: 16px;">
+          <label class="form-label">OU ESCOLHA UM RETRATO OFICIAL DA ORDO REALITAS</label>
+          <div class="profile-preset-grid" id="profile-avatars-grid">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="btn-switch-profile" class="btn-ordo-secondary" style="border-color:rgba(0,218,243,0.4);color:#00daf3;">
+          <span class="material-symbols-outlined" style="font-size:16px;">swap_horiz</span> Trocar de Perfil / Outra Conta
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-cancel-profile" class="btn-ordo-secondary">Cancelar</button>
+          <button type="button" id="btn-save-profile" class="btn-ordo-primary">
+            <span class="material-symbols-outlined" style="font-size:17px;">cloud_upload</span> Salvar no Cofre
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: CONFIGURAÇÃO DO TÚNEL CLOUDFLARE
+       ======================================================================== -->
+  <div id="modal-tunnel" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 540px;">
+      <div class="modal-header-bar">
+        <div class="modal-title-group">
+          <h2 class="modal-title">STATUS DO TÚNEL PÚBLICO CLOUDFLARE</h2>
+          <span class="modal-sub">CONEXÃO REMOTA PARA JOGADORES</span>
+        </div>
+        <button id="btn-close-tunnel" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
+          O túnel Cloudflare permite que jogadores externos ingressem nas suas sessões e mesas táticas pela internet sem necessidade de abrir portas no roteador.
+        </p>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="tunnel-url-input">URL PÚBLICA DO TÚNEL (SE ATIVO)</label>
+          <input type="text" id="tunnel-url-input" class="form-input-text" placeholder="https://ordo-realitas.trycloudflare.com">
+        </div>
+
+        <div style="background: rgba(8,11,17,0.7); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">
+          <div style="color: var(--gold-bright); font-weight: bold; margin-bottom: 4px;">COMO INICIAR O TÚNEL VIA TERMINAL:</div>
+          <code>cloudflared tunnel --url http://localhost:8080</code>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-close-tunnel-dialog" class="btn-ordo-secondary">Fechar</button>
+        <button type="button" id="btn-save-tunnel" class="btn-ordo-primary">Salvar Configuração</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="lobby-toast-container" class="lobby-toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="cris-engine.js?v=20261125_01"></script>
+  <script src="lobby.js?v=20261125_01"></script>
+</body>
+</html>

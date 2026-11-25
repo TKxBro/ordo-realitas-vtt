@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1300" width="1000" height="1300" style="background:#0a0c10;">
+  <!-- Textura de Pergaminho Amarelado Queimado -->
+  <defs>
+    <filter id="parchment-shade" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" result="noise" />
+      <feDiffuseLighting in="noise" lighting-color="#eedfc3" surfaceScale="2.2" result="light">
+        <feDistantLight azimuth="60" elevation="50" />
+      </feDiffuseLighting>
+      <feBlend mode="multiply" in="SourceGraphic" in2="light" />
+    </filter>
+  </defs>
+
+  <!-- Papel com bordas rasgadas e queimadas -->
+  <path d="M 60 40 
+           Q 300 25 550 45 Q 800 20 930 60 
+           Q 960 350 940 700 Q 955 1000 900 1200 
+           L 840 1230 L 780 1190 L 710 1240 L 640 1210 L 580 1260 L 500 1220 L 420 1250 L 330 1200 L 250 1240 L 160 1210 L 90 1250
+           Q 40 900 65 600 Q 35 300 60 40 Z" 
+        fill="#eddcb8" filter="url(#parchment-shade)" stroke="#684a23" stroke-width="3"/>
+
+  <!-- Bordas Queimadas em Preto/Carvão no rodapé -->
+  <path d="M 90 1250 L 160 1210 L 250 1240 L 330 1200 L 420 1250 L 500 1220 L 580 1260 L 640 1210 L 710 1240 L 780 1190 L 840 1230 L 900 1200
+           C 850 1140 750 1160 650 1130 C 550 1170 450 1140 350 1160 C 250 1120 150 1160 90 1250 Z" 
+        fill="#1c140e" opacity="0.95"/>
+  <path d="M 90 1220 C 250 1130 550 1120 900 1170 C 800 1100 450 1090 90 1220 Z" 
+        fill="#5c3818" opacity="0.6"/>
+
+  <!-- Selo de Cera Vermelha Quebrada de Santo Berço -->
+  <g transform="translate(820, 160)">
+    <circle cx="0" cy="0" r="55" fill="#881337" stroke="#4c0519" stroke-width="3" opacity="0.92"/>
+    <circle cx="0" cy="0" r="46" fill="#9f1239" opacity="0.95"/>
+    <path d="M -25 -10 L 0 -35 L 25 -10 L 15 25 L -15 25 Z" fill="none" stroke="#ffe4e6" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="10" fill="#ffe4e6"/>
+    <!-- Rachaduras no selo de cera -->
+    <path d="M -15 -45 L -5 -20 L 12 -5 L 35 25" stroke="#4c0519" stroke-width="2" fill="none"/>
+    <text x="0" y="44" font-size="8" font-family="sans-serif" font-weight="bold" fill="#ffe4e6" text-anchor="middle" letter-spacing="1">SANTO BERÇO</text>
+  </g>
+
+  <!-- Manuscrito da Carta (Texto Caligráfico Desesperado) -->
+  <g transform="translate(110, 140)" fill="#1c1917" font-family="'Brush Script MT', 'Segoe Script', 'Great Vibes', cursive, serif">
+    <text x="0" y="30" font-size="28" font-weight="bold" fill="#3f2e1e">22 de Julho de 2020 — Carpazinha</text>
+
+    <text x="0" y="90" font-size="26" fill="#292017">Minha querida Elizabeth,</text>
+
+    <text x="0" y="150" font-size="25">Se estas páginas rasgadas chegarem até você,</text>
+    <text x="0" y="195" font-size="25">saiba que o vilarejo na montanha não é o que nos prometeram.</text>
+    
+    <text x="0" y="260" font-size="25" fill="#7f1d1d" font-weight="bold">NÃO BEBA DA ÁGUA DO POÇO CENTRAL.</text>
+    <text x="0" y="305" font-size="25">O povo de Santo Berço sorri o dia inteiro,</text>
+    <text x="0" y="350" font-size="25">mas os dentes deles estão caindo aos pedaços.</text>
+    <text x="0" y="395" font-size="25">Eles não dormem. À noite, ficam parados em volta do labirinto,</text>
+    <text x="0" y="440" font-size="25">apenas esperando pela bênção do Parasita.</text>
+
+    <text x="0" y="510" font-size="25">Quem morre aqui não descansa jamais: vira raiz sob a terra fria.</text>
+    <text x="0" y="555" font-size="25">A névoa está se fechando no sótão enquanto escrevo.</text>
+    <text x="0" y="600" font-size="25">Os sinos pararam de tocar, mas os ponteiros continuam</text>
+    <text x="0" y="645" font-size="25" fill="#7f1d1d">girando ao contrário sem parar...</text>
+
+    <text x="0" y="720" font-size="25">Eu encontrei o caderno de Fritz escondido na igreja.</text>
+    <text x="0" y="765" font-size="25">Ele tentou desconjurar a entidade, mas o símbolo foi partido em três.</text>
+    <text x="0" y="810" font-size="25">Se eles descobrirem que arranquei este pedaço...</text>
+
+    <text x="0" y="885" font-size="27" font-weight="bold" fill="#1c1917">Fujam de Carpazinha enquanto a passagem ainda existe.</text>
+
+    <!-- Assinatura Trêmula com Manchas de Sangue -->
+    <g transform="translate(480, 950)">
+      <text x="0" y="0" font-size="32" font-weight="bold" fill="#450a0a">T. F.</text>
+      <circle cx="80" cy="-10" r="14" fill="#881337" opacity="0.65"/>
+      <circle cx="105" cy="5" r="7" fill="#881337" opacity="0.5"/>
+      <circle cx="65" cy="15" r="9" fill="#881337" opacity="0.4"/>
+    </g>
+  </g>
+</svg>
