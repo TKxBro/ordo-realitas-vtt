@@ -14,6 +14,11 @@
 
 <img src="docs/screenshots/01-lobby-terminal.png" alt="Terminal de Recepção C.R.I.S. — Ordo Realitas VTT" width="100%" />
 
+<br />
+<br />
+
+[![Assistir Trailer Oficial](https://img.shields.io/badge/🎬_Assistir_Trailer_Oficial-1080p_MP4-f5c451?style=for-the-badge)](./docs/ordo-realitas-vtt-trailer.mp4)
+
 </div>
 
 ---
