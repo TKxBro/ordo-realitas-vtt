@@ -1369,6 +1369,13 @@
         renderAttacksPane();
       }
 
+      if (execRes.attackRoll && Array.isArray(execRes.attackBreakdown)) {
+        execRes.attackRoll.breakdown = execRes.attackBreakdown;
+      }
+      if (execRes.damageRoll && Array.isArray(execRes.damageBreakdown)) {
+        execRes.damageRoll.breakdown = execRes.damageBreakdown;
+      }
+
       showRollToast(title, buffNote, execRes.attackRoll, execRes.damageRoll, attack);
       broadcastRoll(title, execRes.attackRoll, buffNote, { damage: execRes.damageRoll, attack });
     } catch (e) {
@@ -1835,8 +1842,12 @@
       });
     }
 
-    // Fórmula e Total
-    setText("toast-math-line", rollResult.output || rollResult.notation || "");
+    // Fórmula e Total (com detalhamento auditável dos bônus de ataque)
+    const atkBd = Array.isArray(rollResult.breakdown) ? rollResult.breakdown : [];
+    const mathLineText = atkBd.length > 0
+      ? `Dado ${rollResult.naturalDie} ${atkBd.map(b => `${b.value >= 0 ? "+" : ""}${b.value} (${b.label})`).join(" ")} = ${rollResult.total}`
+      : (rollResult.output || rollResult.notation || "");
+    setText("toast-math-line", mathLineText);
     setText("toast-total-num", rollResult.total);
 
     // Bloco de dano (se for ataque)
@@ -1848,6 +1859,74 @@
           ? `(${damageResult.breakdownText})`
           : (attackObj ? (attackObj.damageType || "") : "");
         setText("toast-damage-formula", `Dano: ${damageResult.formula || ""} = ${damageResult.total} ${typeSuffix}`);
+
+        // Dados individuais rolados no dano (ex: 6d12 + 3d8)
+        const dmgDicesEl = document.getElementById("toast-damage-dices");
+        const dDetails = Array.isArray(damageResult.diceDetails) && damageResult.diceDetails.length > 0
+          ? damageResult.diceDetails
+          : (damageResult.diceRolls || []).map(v => ({ value: v, sides: 0 }));
+        if (dmgDicesEl) {
+          dmgDicesEl.innerHTML = dDetails.map(d => {
+            const isOne = d.value === 1;
+            const isMax = d.sides > 0 && d.value === d.sides;
+            const border = isOne ? "#c084fc" : (isMax ? "#f5c451" : "rgba(248,113,113,0.5)");
+            const bg = isOne ? "rgba(168,85,247,0.28)" : "rgba(127,29,29,0.35)";
+            const color = isOne ? "#f3e8ff" : (isMax ? "#fef08a" : "#fecaca");
+            const sidesTag = d.sides ? `<small style="font-size:9px;opacity:0.75;margin-left:2px;">d${d.sides}</small>` : "";
+            return `<span class="toast-dmg-die-chip" style="display:inline-flex;align-items:baseline;padding:2px 7px;border-radius:5px;border:1px solid ${border};background:${bg};color:${color};font-weight:700;font-size:12.5px;" title="${d.sides ? `d${d.sides}` : ""}">${d.value}${sidesTag}</span>`;
+          }).join("");
+        }
+
+        // Detalhamento auditável de cada bônus de dano (Força, Ataque Especial, Passivas...)
+        const dmgBdEl = document.getElementById("toast-damage-breakdown");
+        if (dmgBdEl) {
+          const diceSum = dDetails.reduce((s, d) => s + (Number(d.value) || 0), 0);
+          const bd = Array.isArray(damageResult.breakdown) ? damageResult.breakdown : [];
+          const modStr = bd.length > 0
+            ? bd.map(b => `${b.value >= 0 ? "+" : ""}${b.value} (${b.label})`).join(" ")
+            : ((damageResult.attrBonus || damageResult.staticBonus)
+              ? `+${(damageResult.attrBonus || 0) + (damageResult.staticBonus || 0)} (Mod)`
+              : "");
+          dmgBdEl.textContent = `Dados: ${diceSum}${modStr ? ` ${modStr}` : ""} = ${damageResult.total}`;
+        }
+
+        // Botão Afortunado (SOMENTE se o personagem tiver "Afortunado" na ficha e cair algum 1)
+        const rerollWrap = document.getElementById("toast-damage-reroll-wrap");
+        if (rerollWrap) {
+          rerollWrap.innerHTML = "";
+          const curChar = state.currentChar;
+          const hasAfortunado = Boolean(curChar && (
+            (window.PowerAutomations && typeof window.PowerAutomations.charHasPower === "function" && window.PowerAutomations.charHasPower(curChar, "afortunado")) ||
+            [...(curChar.abilities || []), ...(curChar.powers || [])].some(p => /afortunado/i.test(typeof p === "string" ? p : (p?.name || "")))
+          ));
+          const oneIdx = dDetails.findIndex(d => d.value === 1);
+          if (hasAfortunado && oneIdx !== -1) {
+            const sides = dDetails[oneIdx].sides || 6;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.style.cssText = "background:rgba(168,85,247,0.25);border:1px solid #c084fc;color:#f3e8ff;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;";
+            btn.textContent = `🎲 Re-rolar 1 (Afortunado • 1d${sides})`;
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const newVal = Math.floor(Math.random() * sides) + 1;
+              const delta = newVal - 1;
+              const newTotal = (Number(damageResult.total) || 0) + delta;
+              btn.disabled = true;
+              btn.textContent = `✦ Afortunado (1d${sides}): 1 → ${newVal} (Novo Total: ${newTotal})`;
+              setText("toast-damage-formula", `Dano: ${damageResult.formula || ""} = ${newTotal} ${typeSuffix}`);
+              const chips = dmgDicesEl?.querySelectorAll(".toast-dmg-die-chip");
+              if (chips && chips[oneIdx]) {
+                chips[oneIdx].style.borderColor = "#34d399";
+                chips[oneIdx].style.background = "rgba(16,185,129,0.28)";
+                chips[oneIdx].style.color = "#a7f3d0";
+                chips[oneIdx].innerHTML = `${newVal}<small style="font-size:9px;opacity:0.75;margin-left:2px;">d${sides}</small>`;
+              }
+              if (dmgBdEl) dmgBdEl.textContent += ` → Afortunado: ${newTotal}`;
+            });
+            rerollWrap.appendChild(btn);
+          }
+        }
+
         const critMultEl = document.getElementById("toast-damage-mult");
         if (critMultEl) {
           critMultEl.style.display = damageResult.isCritical ? "block" : "none";
@@ -1860,10 +1939,10 @@
 
     toast.style.display = "block";
 
-    // Auto dismiss após 6s
+    // Auto dismiss após 9s (com dano) ou 6.5s (perícia)
     state.toastTimer = setTimeout(() => {
       toast.style.display = "none";
-    }, 6500);
+    }, damageResult ? 9000 : 6500);
   }
 
   function showSimpleToast(title, sub) {
