@@ -2438,7 +2438,9 @@
         dom.btnOpenScenariosDrawer.style.cursor = 'pointer';
       }
       renderFolderCategory(state.activeDossierCategory || 'player');
-      selectDossier(state.activeDossierId || 'arthur_cervero');
+      if (state.activeDossierId && state.data?.characters?.[state.activeDossierId]) {
+        selectDossier(state.activeDossierId);
+      }
     }
   }
 
@@ -2542,7 +2544,17 @@
           }
         }
       });
-      // 3. Inclui os demais investigadores da campanha
+      // 3. Inclui os investigadores da campanha ativa primeiro, depois os demais
+      const activeCampObj = (state.data?.campaigns || []).find(c => c.id === state.activeCampaignId);
+      if (activeCampObj && Array.isArray(activeCampObj.players)) {
+        activeCampObj.players.forEach(pid => {
+          const ch = state.data.characters[pid];
+          if (ch && !seenIds.has(pid)) {
+            chars.push(ch);
+            seenIds.add(pid);
+          }
+        });
+      }
       Object.values(state.data.characters).forEach(c => {
         if (!seenIds.has(c.id) && (c.category === 'player' || (!c.category && isHumanPlayerCharacter(c)))) {
           chars.push(c);
@@ -7136,7 +7148,17 @@
     ];
 
     const saved = localStorage.getItem('ordem_vtt_campaigns_list');
-    state.campaigns = saved ? JSON.parse(saved) : defaultCampaigns;
+    const baseList = saved ? JSON.parse(saved) : defaultCampaigns;
+    const mergedMap = new Map();
+    (state.data?.campaigns || []).forEach(sc => {
+      if (sc && sc.id) mergedMap.set(sc.id, Object.assign({}, sc));
+    });
+    (Array.isArray(baseList) ? baseList : defaultCampaigns).forEach(lc => {
+      if (lc && lc.id) {
+        mergedMap.set(lc.id, Object.assign({}, lc, mergedMap.get(lc.id) || {}));
+      }
+    });
+    state.campaigns = Array.from(mergedMap.values());
 
     state.campaigns.forEach(c => {
       if (!c.game_mode) c.game_mode = 'comum';
@@ -7457,7 +7479,7 @@
         combinedTokens.push(p);
       });
       scenarioTokens.forEach(st => {
-        const key = st.character_id || st.id;
+        const key = st.type === 'player' ? (st.character_id || st.id) : (st.id || st.character_id);
         if (!seenTokenKeys.has(key)) {
           seenTokenKeys.add(key);
           combinedTokens.push(st);
