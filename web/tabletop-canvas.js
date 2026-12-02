@@ -846,14 +846,32 @@ class TabletopCanvas {
       // Reset total dos estados de arraste
       if (this.isMeasuring && this.measureStartWorld && this.measureEndWorld) {
         if (this.tacticalTool === 'aoe_circle' || this.tacticalTool === 'aoe_cone') {
-          this.pinnedTemplates.push({
+          const placedTpl = {
             type: this.tacticalTool === 'aoe_circle' ? 'circle' : 'cone',
             x: this.measureStartWorld.x,
             y: this.measureStartWorld.y,
             endX: this.measureEndWorld.x,
             endY: this.measureEndWorld.y,
             radiusMeters: this.aoeRadiusMeters || 6
-          });
+          };
+          if (typeof this.onAoEPlaced === 'function') {
+            const cb = this.onAoEPlaced;
+            this.onAoEPlaced = null;
+            this.pinnedTemplates = (this.pinnedTemplates || []).filter(t => !t.isGrenadePreview);
+            placedTpl.isGrenadePreview = true;
+            this.pinnedTemplates.push(placedTpl);
+            this.tacticalTool = 'none';
+            this.isMeasuring = false;
+            this.measureStartWorld = null;
+            this.measureEndWorld = null;
+            this.canvas.style.cursor = 'default';
+            this.requestRender();
+            setTimeout(() => cb(placedTpl), 40);
+          } else {
+            // Limita a 3 templates simultâneos para evitar poluição acidental no mapa
+            if (this.pinnedTemplates.length >= 3) this.pinnedTemplates.shift();
+            this.pinnedTemplates.push(placedTpl);
+          }
         }
         this.isMeasuring = false;
         if (this.tacticalTool !== 'ruler') {

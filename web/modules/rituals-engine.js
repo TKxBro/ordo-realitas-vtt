@@ -1031,22 +1031,100 @@
       diceLogContainer.prepend(entry);
     }
 
-    // 3. Toast de Rolagem Central C.R.I.S (showCrisRollToast)
-    if (window.tabletopApp && typeof window.tabletopApp.showCrisRollToast === 'function') {
+    // 3. Toast de Rolagem Central C.R.I.S (showCrisRollToast) + Feedback visual imediato na Mesa
+    const rollToastFn = (typeof window.showCrisRollToast === 'function' ? window.showCrisRollToast : null)
+      || (window.tabletopApp && typeof window.tabletopApp.showCrisRollToast === 'function' ? window.tabletopApp.showCrisRollToast : null);
+    if (rollToastFn) {
       try {
-        window.tabletopApp.showCrisRollToast({
+        rollToastFn({
           author: char.name,
           title: `${elemMeta.seal} ${char.name} • ${ritual.name} (${chosenVersion.name})`,
-          total: passedCusto ? `DT ${dtRes.dt}` : `-${sanLoss} SAN`,
-          dice: ocultismoRoll.dice,
-          naturalDie: ocultismoRoll.naturalDie,
-          isCritical: ocultismoRoll.isCritical,
-          isFumble: ocultismoRoll.isFumble,
-          bonus: ocultismoRoll.bonus,
-          damageRoll: damageRoll ? { total: damageRoll.total, formula: damageRoll.formula } : { total: `-${peCost} PE`, formula: elemMeta.name },
+          total: passedCusto ? `DT ${dtRes.dt}` : `-${sanLoss} ${char.isPdOn ? 'PD' : 'SAN'}`,
+          dice: ocultismoRoll.dice || [],
+          naturalDie: ocultismoRoll.naturalDie || 0,
+          isCritical: Boolean(ocultismoRoll.isCritical),
+          isFumble: Boolean(ocultismoRoll.isFumble),
+          bonus: ocultismoRoll.bonus || 0,
+          damageRoll: damageRoll
+            ? { total: damageRoll.total, formula: `${damageRoll.formula} (${elemMeta.name})` }
+            : { total: `-${peCost} ${resourceLabel}`, formula: `${elemMeta.name} • DT ${dtRes.dt}` },
           skipBattleLog: true
         });
       } catch (e) {}
+    }
+
+    if (typeof window.showToast === 'function') {
+      const dmgBit = damageRoll ? ` • 💥 <strong>${damageRoll.total}</strong> (${damageRoll.formula})` : '';
+      const custoBit = passedCusto ? `Ocultismo ${ocultismoRoll.total} ✓` : `Custo Falhou (-${sanLoss} ${char.isPdOn ? 'PD' : 'SAN'})`;
+      window.showToast(
+        `${elemMeta.seal} <strong>${ritual.name}</strong> (${chosenVersion.name}) — -${peCost} ${resourceLabel} • DT ${dtRes.dt}${dmgBit} • ${custoBit}`,
+        passedCusto ? 'success' : 'warning',
+        5500
+      );
+    }
+
+    // 3.5 Se o ritual rolou dano e existe um Alvo Marcado (🎯) no mapa, oferece aplicar Dano Cheio ou Metade (Passou na DT)!
+    const eng = window.state?.canvasEngine;
+    if (damageRoll && damageRoll.total > 0 && eng?.targetedTokenId) {
+      const tgtTok = eng.tokens.find(t => t.id === eng.targetedTokenId || t.character_id === eng.targetedTokenId);
+      const tgtChar = tgtTok?.character_id ? window.state?.data?.characters?.[tgtTok.character_id] : null;
+      if (tgtTok && (!tgtChar || tgtChar.id !== char.id)) {
+        let rModal = document.getElementById('ordo-ritual-dmg-modal');
+        if (!rModal) {
+          rModal = document.createElement('div');
+          rModal.id = 'ordo-ritual-dmg-modal';
+          rModal.className = 'enigma-modal-backdrop';
+          document.body.appendChild(rModal);
+          rModal.addEventListener('click', (e) => { if (e.target === rModal) rModal.classList.remove('is-open'); });
+        }
+        const fullDmg = damageRoll.total;
+        const halfDmg = Math.floor(fullDmg / 2);
+        rModal.innerHTML = `
+          <div class="enigma-modal-card" style="width:min(480px, 94vw);" role="dialog" aria-modal="true">
+            <div class="enigma-modal-header">
+              <div>
+                <div style="font-size:10px; letter-spacing:1.2px; color:${elemMeta.color}; text-transform:uppercase; font-weight:700;">
+                  ${elemMeta.seal} RITUAL DE ${elemMeta.name.toUpperCase()} // RESISTÊNCIA DT ${dtRes.dt}
+                </div>
+                <h3 style="margin:2px 0 0; font-family:Oswald,sans-serif; font-size:17px; color:#f8fafc;">
+                  ${ritual.name} → 🎯 ${tgtTok.name}
+                </h3>
+              </div>
+              <button type="button" class="enigma-modal-close" id="btn-close-rit-dmg">✕</button>
+            </div>
+            <div class="enigma-modal-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+              <div class="sah-status-strip">
+                Rolagem (${damageRoll.formula}): <strong>${fullDmg} de dano (${elemMeta.name})</strong> • Resistência do alvo: <strong>DT ${dtRes.dt}</strong>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn-sah-danger" id="btn-rit-dmg-full">💥 Falhou na DT (-${fullDmg} PV)</button>
+                <button type="button" class="btn-sah-gold" id="btn-rit-dmg-half">🛡️ Passou na DT (-${halfDmg} PV)</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const applyRitDmg = (amt, note) => {
+          if (tgtChar) {
+            const cur = Number(tgtChar.currentPv ?? tgtChar.hp ?? 0);
+            const next = Math.max(0, cur - amt);
+            tgtChar.currentPv = next;
+            tgtChar.hp = next;
+            tgtTok.hp = next;
+            if (typeof window.saveLocalChar === 'function') window.saveLocalChar(tgtChar.id, tgtChar);
+            if (typeof window.broadcastCharUpdate === 'function') window.broadcastCharUpdate(tgtChar.id, tgtChar);
+          } else {
+            tgtTok.hp = Math.max(0, (Number(tgtTok.hp) || 0) - amt);
+          }
+          eng.requestRender();
+          window.addBattleLogEntry?.(char.name, 'roll-ritual', `${elemMeta.seal} Dano de ${ritual.name} em ${tgtTok.name}`, `${note}: <strong>-${amt} PV</strong> em ${tgtTok.name}.`, `-${amt} PV`, false);
+          window.showToast?.(`${elemMeta.seal} -${amt} PV aplicados em ${tgtTok.name}!`, 'warning');
+          rModal.classList.remove('is-open');
+        };
+        rModal.querySelector('#btn-close-rit-dmg')?.addEventListener('click', () => rModal.classList.remove('is-open'));
+        rModal.querySelector('#btn-rit-dmg-full')?.addEventListener('click', () => applyRitDmg(fullDmg, `Falhou na DT ${dtRes.dt}`));
+        rModal.querySelector('#btn-rit-dmg-half')?.addEventListener('click', () => applyRitDmg(halfDmg, `Passou na DT ${dtRes.dt} (½ dano)`));
+        rModal.classList.add('is-open');
+      }
     }
 
     // 4. Broadcast via Sockets para a mesa

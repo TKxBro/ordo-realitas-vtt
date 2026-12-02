@@ -345,11 +345,14 @@
 
     // Regra Oficial Livro 1.3 p. 86/88: apenas 20 natural é sucesso automático; 1 natural é falha automática;
     // ameaça crítica (ex: 18–19) só acerta se o total igualar ou superar a Defesa!
+    // Criaturas/Ameaças NÃO possuem Reações Especiais de Agente (Esquiva/Bloqueio/Contra-Ataque).
+    const isAgentTarget = target.category === 'player'
+      || (!target.category && !target.vd && !target.is_boss && !/criatura|amea[cç]a|monstro|rel[ií]quia/i.test(String(target.class || target.className || '')));
     const hitsPassive = isFumble ? false : (isNatural20 || (attackTotal >= passiveDefense));
     const alreadyReacted = hasUsedReactionThisRound(target);
-    const canDodge = hitsPassive && !alreadyReacted && refl.trained && !condMods.autoFailReflexos && !condMods.cannotAct && condMods.speedMode !== '0m';
-    const canBlock = hitsPassive && !alreadyReacted && fort.trained && !condMods.cannotAct;
-    const canCounter = !hitsPassive && !alreadyReacted && luta.trained && !condMods.cannotAct;
+    const canDodge = isAgentTarget && hitsPassive && !alreadyReacted && refl.trained && !condMods.autoFailReflexos && !condMods.cannotAct && condMods.speedMode !== '0m';
+    const canBlock = isAgentTarget && hitsPassive && !alreadyReacted && fort.trained && !condMods.cannotAct;
+    const canCounter = isAgentTarget && !hitsPassive && !alreadyReacted && luta.trained && !condMods.cannotAct;
 
     const dodgeDefense = passiveDefense + refl.bonus;
     const blockRd = fort.bonus;
@@ -358,6 +361,7 @@
       attackerName: attacker?.name || 'Atacante',
       targetId: target.id,
       targetName: target.name || 'Alvo',
+      isAgentTarget,
       attackTotal,
       damageTotal: Math.max(0, Number(damageTotal) || 0),
       isCrit,
@@ -780,22 +784,32 @@
             <div>Ataque: <strong>${ev.attackTotal}</strong>${ev.isCrit ? ' <strong style="color:#f5c451;">(CRÍTICO!)</strong>' : ''} vs Defesa Passiva: <strong>${ev.passiveDefense}</strong> →
               <strong style="color:${ev.hitsPassive ? '#fca5a5' : '#6ee7b7'};">${ev.hitsPassive ? `ACERTOU (${ev.damageTotal} de dano)` : 'ERROU A DEFESA PASSIVA!'}</strong>
             </div>
-            ${ev.alreadyReacted ? '<div style="font-size:11px; color:#fb923c; margin-top:4px;">⚠️ Este alvo já gastou sua 1 Reação Especial nesta rodada!</div>' : ''}
+            ${ev.isAgentTarget && ev.alreadyReacted ? '<div style="font-size:11px; color:#fb923c; margin-top:4px;">⚠️ Este agente já gastou sua 1 Reação Especial nesta rodada!</div>' : ''}
+            ${!ev.isAgentTarget ? '<div style="font-size:11px; color:#94a3b8; margin-top:4px;">Criaturas e ameaças não utilizam Reações Especiais de Agente (Esquiva/Bloqueio/Contra-Ataque).</div>' : ''}
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" class="btn-sah-act" id="btn-react-dodge" ${ev.canDodge ? '' : 'disabled'}>
-              💨 Esquivar (Def → ${ev.dodgeDefense})
-            </button>
-            <button type="button" class="btn-sah-act" id="btn-react-block" ${ev.canBlock ? '' : 'disabled'}>
-              🛡️ Bloquear (RD ${ev.blockRd} → ${Math.max(0, ev.damageTotal - ev.blockRd)} dano)
-            </button>
-            <button type="button" class="btn-sah-gold" id="btn-react-counter" ${ev.canCounter && !ev.hitsPassive ? '' : 'disabled'}>
-              ⚔️ Contra-Atacar (se errou)
-            </button>
-            <button type="button" class="btn-sah-danger" id="btn-react-none">
-              ${ev.hitsPassive ? `🩸 Aceitar Dano (-${ev.damageTotal} PV)` : '✓ Encerrar (Sem Dano)'}
-            </button>
-          </div>
+          ${ev.isAgentTarget ? `
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn-sah-act" id="btn-react-dodge" ${ev.canDodge ? '' : 'disabled'}>
+                💨 Esquivar (Def → ${ev.dodgeDefense})
+              </button>
+              <button type="button" class="btn-sah-act" id="btn-react-block" ${ev.canBlock ? '' : 'disabled'}>
+                🛡️ Bloquear (RD ${ev.blockRd} → ${Math.max(0, ev.damageTotal - ev.blockRd)} dano)
+              </button>
+              <button type="button" class="btn-sah-gold" id="btn-react-counter" ${ev.canCounter && !ev.hitsPassive ? '' : 'disabled'}>
+                ⚔️ Contra-Atacar (se errou)
+              </button>
+              <button type="button" class="btn-sah-danger" id="btn-react-none">
+                ${ev.hitsPassive ? `🩸 Aceitar Dano (-${ev.damageTotal} PV)` : '✓ Encerrar (Sem Dano)'}
+              </button>
+            </div>
+          ` : `
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-sah-ghost" id="btn-cancel-react">Cancelar</button>
+              <button type="button" class="${ev.hitsPassive ? 'btn-sah-danger' : 'btn-sah-gold'}" id="btn-react-none">
+                ${ev.hitsPassive ? `🩸 Aplicar -${ev.damageTotal} PV em ${escapeHtml(ev.targetName)}` : '✓ Encerrar (Ataque Errou)'}
+              </button>
+            </div>
+          `}
         </div>
       </div>
     `;
@@ -814,6 +828,7 @@
     };
 
     backdrop.querySelector('#btn-close-react')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+    backdrop.querySelector('#btn-cancel-react')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
     backdrop.querySelector('#btn-react-dodge')?.addEventListener('click', () => finish('esquiva'));
     backdrop.querySelector('#btn-react-block')?.addEventListener('click', () => finish('bloqueio'));
     backdrop.querySelector('#btn-react-counter')?.addEventListener('click', () => finish('contra_ataque'));
@@ -1121,8 +1136,11 @@
         eng.tacticalTool = spec.shape === 'cone' ? 'aoe_cone' : 'aoe_circle';
         eng.aoeRadiusMeters = spec.radiusMeters || 6;
         eng.canvas.style.cursor = 'crosshair';
+        eng.onAoEPlaced = () => {
+          openGrenadeModal(thrower, item, invIndex, onConsumed);
+        };
         eng.requestRender();
-        window.showToast?.(`🎯 Arraste no mapa para posicionar a área de ${spec.radiusMeters}m e depois clique novamente em 💣 Arremessar!`, 'info');
+        window.showToast?.(`🎯 Clique e arraste 1 vez no mapa para posicionar a área de ${spec.radiusMeters}m — o modal reabrirá automaticamente com os alvos marcados!`, 'info');
       }
     });
 
@@ -1132,20 +1150,28 @@
       const ce = getCrisEngine();
       const baseDmg = spec.damage ? rollDiceFormula(spec.damage) : null;
 
-      // Posiciona um flash/template de 6m no centro dos alvos atingidos (se não houver um template já fixado)
+      // Posiciona um flash/template de 6m no centro dos alvos atingidos (e limpa automaticamente após 4s)
       const hitTokens = mapTokens.filter(t => checkedIds.includes(t.id));
-      if (eng && hitTokens.length > 0 && (!eng.pinnedTemplates || eng.pinnedTemplates.length === 0)) {
-        const avgX = hitTokens.reduce((s, t) => s + t.x, 0) / hitTokens.length;
-        const avgY = hitTokens.reduce((s, t) => s + t.y, 0) / hitTokens.length;
-        eng.pinnedTemplates.push({
-          type: spec.shape === 'cone' ? 'cone' : 'circle',
-          x: avgX,
-          y: avgY,
-          endX: avgX + g * 4,
-          endY: avgY,
-          radiusMeters: spec.radiusMeters || 6
-        });
-        eng.requestRender();
+      if (eng && hitTokens.length > 0) {
+        const hasPreview = (eng.pinnedTemplates || []).some(t => t.isGrenadePreview);
+        if (!hasPreview) {
+          const avgX = hitTokens.reduce((s, t) => s + t.x, 0) / hitTokens.length;
+          const avgY = hitTokens.reduce((s, t) => s + t.y, 0) / hitTokens.length;
+          eng.pinnedTemplates.push({
+            type: spec.shape === 'cone' ? 'cone' : 'circle',
+            x: avgX,
+            y: avgY,
+            endX: avgX + g * 4,
+            endY: avgY,
+            radiusMeters: spec.radiusMeters || 6,
+            isGrenadePreview: true
+          });
+          eng.requestRender();
+        }
+        setTimeout(() => {
+          eng.pinnedTemplates = (eng.pinnedTemplates || []).filter(t => !t.isGrenadePreview);
+          eng.requestRender();
+        }, 4000);
       }
 
       const lines = [];

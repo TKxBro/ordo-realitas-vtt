@@ -2174,3 +2174,15 @@ body.companion-4g-mode .meet-video-tile video {
     min-height: 44px !important;
   }
 }
+
+
+/* Botões desabilitados claramente esmaecidos nos modais táticos (Etapa 6/7) */
+.btn-sah-gold:disabled,
+.btn-sah-act:disabled,
+.btn-sah-danger:disabled,
+.btn-sah-ghost:disabled {
+  opacity: 0.30 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(0.75) !important;
+  pointer-events: none !important;
+}
