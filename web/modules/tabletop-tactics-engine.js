@@ -944,6 +944,286 @@
     backdrop.classList.add('is-open');
   }
 
+  // ==========================================================================
+  // 7. GRANADAS, EXPLOSIVOS & CONSUMÍVEIS TÁTICOS (LIVRO 1.3 p. 66 + SaH)
+  // ==========================================================================
+  function classifyUsableItem(item) {
+    if (!item) return null;
+    const id = String(item.id || '').toLowerCase();
+    const nm = String(item.name || '').toLowerCase();
+    const sub = String(item.subcategory || '').toLowerCase();
+
+    if (sub === 'explosivo' || /granada|mina antipessoal|explosiv|dinamite|molotov/i.test(`${id} ${nm}`)) {
+      if (/fragmenta/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: '8d6', damageType: 'Perfuração', saveSkill: 'Reflexos', dtAttr: 'AGI', halfOnPass: true, radiusMeters: 6, shape: 'circle' };
+      }
+      if (/incendi[aá]ria|molotov/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: '6d6', damageType: 'Fogo', saveSkill: 'Reflexos', dtAttr: 'AGI', halfOnPass: true, failCondition: 'em_chamas', radiusMeters: 6, shape: 'circle' };
+      }
+      if (/atordoamento/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: null, damageType: 'Atordoamento', saveSkill: 'Fortitude', dtAttr: 'AGI', failCondition: 'atordoado', passConditions: ['ofuscado', 'surdo'], radiusMeters: 6, shape: 'circle' };
+      }
+      if (/fuma[cç]a/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: null, damageType: 'Fumaça Espessa', saveSkill: null, dtAttr: 'AGI', autoCondition: 'cego', radiusMeters: 6, shape: 'circle' };
+      }
+      if (/son[ií]fero/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: null, damageType: 'Gás Sonífero', saveSkill: 'Fortitude', dtAttr: 'AGI', failCondition: 'inconsciente', passConditions: ['exausto'], radiusMeters: 6, shape: 'circle' };
+      }
+      if (/\bpem\b/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: '6d6', damageType: 'Energia (vs Criaturas de Energia / Eletrônicos)', saveSkill: 'Fortitude', dtAttr: 'AGI', halfOnPass: true, radiusMeters: 6, shape: 'circle' };
+      }
+      if (/mina/i.test(`${id} ${nm}`)) {
+        return { kind: 'explosive', damage: '12d6', damageType: 'Perfuração', saveSkill: 'Reflexos', dtAttr: 'INT', halfOnPass: true, radiusMeters: 6, shape: 'cone' };
+      }
+      return { kind: 'explosive', damage: '6d6', damageType: 'Impacto', saveSkill: 'Reflexos', dtAttr: 'AGI', halfOnPass: true, radiusMeters: 6, shape: 'circle' };
+    }
+
+    if (/cicatrizante/i.test(`${id} ${nm}`)) {
+      return { kind: 'heal', formula: '2d8+2', stat: 'pv', label: 'Cicatrizante (+2d8+2 PV)' };
+    }
+    return null;
+  }
+
+  function calcExplosiveDt(char, attrKey = 'AGI') {
+    const peTurn = getCharPeTurnLimit(char);
+    const attrs = char?.attributes || {};
+    const val = Number(
+      attrKey === 'INT'
+        ? (attrs.INT ?? attrs.int ?? 1)
+        : (attrs.AGI ?? attrs.agi ?? attrs.dex ?? 1)
+    ) || 0;
+    const hasExpert = Array.isArray(char?.abilities) && char.abilities.some(a => /perito em explosivos/i.test(a?.name || ''));
+    const bonus = hasExpert ? 2 : 0;
+    return {
+      dt: 10 + peTurn + val + bonus,
+      peTurn,
+      attrKey,
+      attrVal: val,
+      bonus
+    };
+  }
+
+  function addConditionIfPossible(targetChar, targetToken, condId) {
+    if (!condId) return;
+    const tc = getTokenConditions();
+    if (tc && typeof tc.toggleConditionOnEntity === 'function' && targetChar) {
+      if (!Array.isArray(targetChar.conditions) || !targetChar.conditions.includes(condId)) {
+        tc.toggleConditionOnEntity(targetChar, condId, true);
+      }
+    } else if (targetChar) {
+      targetChar.conditions = Array.isArray(targetChar.conditions) ? targetChar.conditions : [];
+      if (!targetChar.conditions.includes(condId)) targetChar.conditions.push(condId);
+    }
+    if (targetToken && targetChar && Array.isArray(targetChar.conditions)) {
+      targetToken.conditions = [...targetChar.conditions];
+    }
+  }
+
+  function openGrenadeModal(thrower, item, invIndex = -1, onConsumed = null) {
+    if (!isBrowser || !thrower || !item) return;
+    const spec = classifyUsableItem(item);
+    if (!spec) return;
+
+    if (spec.kind === 'heal') {
+      const roll = rollDiceFormula(spec.formula);
+      const maxPv = Number(thrower.maxPv ?? thrower.max_hp ?? 20);
+      const prev = Number(thrower.currentPv ?? thrower.hp ?? 0);
+      thrower.currentPv = Math.min(maxPv, prev + roll.total);
+      thrower.hp = thrower.currentPv;
+      if (invIndex >= 0 && Array.isArray(thrower.inventory) && thrower.inventory[invIndex] === item) {
+        thrower.inventory.splice(invIndex, 1);
+      }
+      syncCharUI(thrower);
+      if (typeof onConsumed === 'function') onConsumed();
+      const msg = `🩹 ${thrower.name} usou ${item.name} (${spec.formula}: [${roll.rolls.join(', ')}]) e recuperou +${thrower.currentPv - prev} PV!`;
+      window.addBattleLogEntry?.(thrower.name, 'roll-skill', `🩹 ${item.name}`, msg, `+${thrower.currentPv - prev} PV`, false);
+      window.showToast?.(msg, 'success');
+      return;
+    }
+
+    const dtInfo = calcExplosiveDt(thrower, spec.dtAttr);
+    const eng = window.state?.canvasEngine;
+    const g = eng?.gridSize || 60;
+    const mapTokens = (eng?.tokens || []).filter(t => t && t.type !== 'prop');
+
+    // Se já houver um template AoE fixado no mapa, pré-seleciona quem está dentro dele!
+    const lastTpl = eng?.pinnedTemplates?.length ? eng.pinnedTemplates[eng.pinnedTemplates.length - 1] : null;
+    const inBlastIds = new Set(
+      lastTpl
+        ? getTokensInAoE(mapTokens, lastTpl, g).map(t => t.id)
+        : mapTokens.filter(t => t.type !== 'player').map(t => t.id)
+    );
+
+    let backdrop = document.getElementById('ordo-grenade-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'ordo-grenade-modal';
+      backdrop.className = 'enigma-modal-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('is-open'); });
+    }
+
+    backdrop.innerHTML = `
+      <div class="enigma-modal-card" style="width:min(650px, 95vw);" role="dialog" aria-modal="true">
+        <div class="enigma-modal-header">
+          <div>
+            <div style="font-size:10px; letter-spacing:1.2px; color:#fb923c; text-transform:uppercase; font-weight:700;">
+              C.R.I.S // ARREMESSO DE EXPLOSIVO (RAIO ${spec.radiusMeters}m • LIVRO 1.3 p. 66)
+            </div>
+            <h3 style="margin:2px 0 0; font-family:Oswald,sans-serif; font-size:18px; color:#f8fafc;">
+              💣 ${escapeHtml(item.name)} — ${spec.saveSkill ? `${spec.saveSkill} DT ${dtInfo.dt}` : 'Efeito de Área Automático'} ${spec.damage ? `• ${spec.damage} (${spec.damageType})` : ''}
+            </h3>
+          </div>
+          <button type="button" class="enigma-modal-close" id="btn-close-grenade">✕</button>
+        </div>
+        <div class="enigma-modal-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+          <div class="sah-status-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span>
+              Fórmula DT: <strong>10 + Limite PE (${dtInfo.peTurn}) + ${dtInfo.attrKey} (${dtInfo.attrVal})${dtInfo.bonus ? ` + Perito (${dtInfo.bonus})` : ''} = DT ${dtInfo.dt}</strong>
+            </span>
+            <button type="button" class="btn-sah-ghost" id="btn-grenade-aim-map">🎯 Desenhar Esfera 6m no Mapa</button>
+          </div>
+          <div style="font-size:12px; color:#cbd5e1;">
+            Marque os alvos atingidos na explosão (${lastTpl ? 'pré-selecionados pelo template ativo no mapa' : 'inimigos no mapa pré-selecionados'}):
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">
+            ${mapTokens.length === 0 ? '<div class="sah-empty">Nenhum token no mapa atual.</div>' : mapTokens.map(t => `
+              <label class="sah-runner-row" style="cursor:pointer;">
+                <div class="sah-runner-info">
+                  <input type="checkbox" class="chk-grenade-target" value="${escapeHtml(t.id)}" ${inBlastIds.has(t.id) ? 'checked' : ''}>
+                  <strong>${escapeHtml(t.name)}</strong>
+                  <span class="sah-pill-cyan">PV ${t.hp ?? 0}/${t.max_hp ?? 1}</span>
+                </div>
+                <span style="font-size:11px; color:#94a3b8;">${t.type === 'player' ? 'Agente' : 'Ameaça'}</span>
+              </label>
+            `).join('')}
+          </div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#fde68a; cursor:pointer;">
+            <input type="checkbox" id="chk-grenade-consume" checked>
+            Consumir 1x <strong>${escapeHtml(item.name)}</strong> do inventário após detonar
+          </label>
+        </div>
+        <div class="enigma-modal-footer">
+          <button type="button" class="btn-sah-ghost" id="btn-cancel-grenade">Cancelar</button>
+          <button type="button" class="btn-sah-gold" id="btn-detonate-grenade">💥 Detonar ${escapeHtml(item.name)}</button>
+        </div>
+      </div>
+    `;
+
+    backdrop.querySelector('#btn-close-grenade')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+    backdrop.querySelector('#btn-cancel-grenade')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+
+    backdrop.querySelector('#btn-grenade-aim-map')?.addEventListener('click', () => {
+      backdrop.classList.remove('is-open');
+      if (eng) {
+        eng.tacticalTool = spec.shape === 'cone' ? 'aoe_cone' : 'aoe_circle';
+        eng.aoeRadiusMeters = spec.radiusMeters || 6;
+        eng.canvas.style.cursor = 'crosshair';
+        eng.requestRender();
+        window.showToast?.(`🎯 Arraste no mapa para posicionar a área de ${spec.radiusMeters}m e depois clique novamente em 💣 Arremessar!`, 'info');
+      }
+    });
+
+    backdrop.querySelector('#btn-detonate-grenade')?.addEventListener('click', () => {
+      const checkedIds = Array.from(backdrop.querySelectorAll('.chk-grenade-target:checked')).map(el => el.value);
+      const consume = Boolean(backdrop.querySelector('#chk-grenade-consume')?.checked);
+      const ce = getCrisEngine();
+      const baseDmg = spec.damage ? rollDiceFormula(spec.damage) : null;
+
+      // Posiciona um flash/template de 6m no centro dos alvos atingidos (se não houver um template já fixado)
+      const hitTokens = mapTokens.filter(t => checkedIds.includes(t.id));
+      if (eng && hitTokens.length > 0 && (!eng.pinnedTemplates || eng.pinnedTemplates.length === 0)) {
+        const avgX = hitTokens.reduce((s, t) => s + t.x, 0) / hitTokens.length;
+        const avgY = hitTokens.reduce((s, t) => s + t.y, 0) / hitTokens.length;
+        eng.pinnedTemplates.push({
+          type: spec.shape === 'cone' ? 'cone' : 'circle',
+          x: avgX,
+          y: avgY,
+          endX: avgX + g * 4,
+          endY: avgY,
+          radiusMeters: spec.radiusMeters || 6
+        });
+        eng.requestRender();
+      }
+
+      const lines = [];
+      hitTokens.forEach(tok => {
+        const tChar = (tok.character_id && window.state?.data?.characters?.[tok.character_id]) || null;
+        let passed = false;
+        let saveTotal = null;
+        if (spec.saveSkill) {
+          const r = (ce && tChar)
+            ? ce.rollSkill(tChar, spec.saveSkill, 0)
+            : { total: (Math.floor(Math.random() * 20) + 1) + 5 };
+          saveTotal = r.total;
+          passed = saveTotal >= dtInfo.dt;
+        }
+
+        let appliedDmg = 0;
+        if (baseDmg) {
+          appliedDmg = (passed && spec.halfOnPass) ? Math.floor(baseDmg.total / 2) : baseDmg.total;
+          if (tChar) {
+            applyHpDamage(tChar, appliedDmg);
+            tok.hp = tChar.currentPv ?? tChar.hp;
+          } else {
+            tok.hp = Math.max(0, (Number(tok.hp) || 0) - appliedDmg);
+          }
+        }
+
+        const condNotes = [];
+        if (spec.autoCondition) {
+          addConditionIfPossible(tChar, tok, spec.autoCondition);
+          condNotes.push(`+${spec.autoCondition}`);
+        } else if (!passed && spec.failCondition) {
+          addConditionIfPossible(tChar, tok, spec.failCondition);
+          condNotes.push(`+${spec.failCondition}`);
+        } else if (passed && Array.isArray(spec.passConditions)) {
+          spec.passConditions.forEach(c => {
+            addConditionIfPossible(tChar, tok, c);
+            condNotes.push(`+${c}`);
+          });
+        }
+
+        if (tChar) syncCharUI(tChar);
+        lines.push(
+          `• <strong>${escapeHtml(tok.name)}</strong>: ` +
+          (spec.saveSkill ? `${spec.saveSkill} ${saveTotal} vs DT ${dtInfo.dt} (${passed ? 'Passou' : 'Falhou'}) ` : '') +
+          (baseDmg ? `→ <strong>-${appliedDmg} PV</strong> ` : '') +
+          (condNotes.length ? `[${condNotes.join(', ')}]` : '')
+        );
+      });
+
+      if (consume && invIndex >= 0 && Array.isArray(thrower.inventory)) {
+        const idx = thrower.inventory.indexOf(item) !== -1 ? thrower.inventory.indexOf(item) : invIndex;
+        if (idx >= 0 && thrower.inventory[idx]) {
+          thrower.inventory.splice(idx, 1);
+          syncCharUI(thrower);
+          if (typeof onConsumed === 'function') onConsumed();
+        }
+      }
+
+      if (eng) eng.requestRender();
+      if (typeof window.tabletopApp?.spawnTokenOnActiveScenario === 'function') {
+        try { window.broadcastSocketAction?.({ type: 'MAP_TOKENS_SYNC', scenarioId: window.state?.activeScenarioId, tokens: eng?.tokens || [] }); } catch (_) {}
+      }
+
+      const dmgHeader = baseDmg ? `Rolagem ${spec.damage}: <strong>${baseDmg.total}</strong> [${baseDmg.rolls.join(', ')}] (${spec.damageType})<br>` : '';
+      const bodyHtml = `${dmgHeader}${lines.length ? lines.join('<br>') : '<em>Nenhum alvo marcado na área.</em>'}`;
+      window.addBattleLogEntry?.(
+        thrower.name,
+        'roll-attack',
+        `💥 ${thrower.name} detonou ${item.name} (DT ${dtInfo.dt})`,
+        bodyHtml,
+        baseDmg ? `${baseDmg.total} DANO` : `DT ${dtInfo.dt}`,
+        false
+      );
+      window.showToast?.(`💥 ${item.name} detonada (${hitTokens.length} alvo(s) na área)!`, 'warning');
+      backdrop.classList.remove('is-open');
+    });
+
+    backdrop.classList.add('is-open');
+  }
+
   return {
     ORDEM_RANGE_BANDS,
     SLEEP_CONDITIONS,
@@ -970,6 +1250,9 @@
     resetPeTurnAll,
     openDisturbingPresenceModal,
     openDefenseReactionModal,
-    openInterludeModal
+    openInterludeModal,
+    classifyUsableItem,
+    calcExplosiveDt,
+    openGrenadeModal
   };
 });

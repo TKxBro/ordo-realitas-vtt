@@ -3527,6 +3527,7 @@
       const defVal = item.defense_bonus ?? item.defenseBonus ?? 0;
       const slotStr = String(item.slots ?? 1).replace('.', ',');
       const canAtk = window.ArsenalEngine && window.ArsenalEngine.canItemGenerateAttack(item);
+      const usableSpec = window.TabletopTacticsEngine?.classifyUsableItem?.(item) || null;
       const descTxt = item.description || item.desc || '';
 
       card.innerHTML = `
@@ -3545,6 +3546,7 @@
             ${item.damage ? `• <span style="color:#f87171">${item.damage}${item.critRange ? ` (${item.critRange}/x${item.critMult || 2})` : ''}</span>` : ''}
           </span>
           <div class="inv-card-mini-actions">
+            ${usableSpec ? `<button type="button" class="btn-inv-mini btn-inv-use" style="background:rgba(249,115,22,0.2); border-color:#fb923c; color:#fed7aa; font-weight:700; padding:2px 7px;" title="${usableSpec.kind === 'explosive' ? 'Arremessar / Detonar Explosivo (Área 6m + Teste de Resistência)' : 'Usar Consumível'}">${usableSpec.kind === 'explosive' ? '💣 Arremessar' : '🩹 Usar'}</button>` : ''}
             <button type="button" class="btn-inv-mini btn-inv-bench" title="Bancada: Modificações & Maldições">⚙️</button>
             ${canAtk ? `<button type="button" class="btn-inv-mini btn-inv-atk" title="Sincronizar Ataque na Aba Combate">⚔️</button>` : ''}
             <button type="button" class="btn-inv-mini danger btn-inv-del" title="Remover do Inventário">🗑️</button>
@@ -3560,6 +3562,16 @@
           descEl.style.display = descEl.style.display === 'none' ? 'block' : 'none';
         });
       }
+
+      card.querySelector('.btn-inv-use')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.TabletopTacticsEngine?.openGrenadeModal) {
+          window.TabletopTacticsEngine.openGrenadeModal(char, item, originalIndex, () => {
+            renderCrisPage1(char);
+            renderCrisPage4(char);
+          });
+        }
+      });
 
       card.querySelector('.btn-inv-bench').addEventListener('click', (e) => {
         e.stopPropagation();
