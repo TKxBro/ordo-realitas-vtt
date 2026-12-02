@@ -1119,8 +1119,12 @@
           window.addBattleLogEntry?.(char.name, 'roll-ritual', `${elemMeta.seal} Dano de ${ritual.name} em ${tgtTok.name}`, `${note}: <strong>-${amt} PV</strong> em ${tgtTok.name}.`, `-${amt} PV`, false);
           window.showToast?.(`${elemMeta.seal} -${amt} PV aplicados em ${tgtTok.name}!`, 'warning');
           rModal.classList.remove('is-open');
+          window.TabletopTacticsEngine?.flushPendingAutoEndTurn?.();
         };
-        rModal.querySelector('#btn-close-rit-dmg')?.addEventListener('click', () => rModal.classList.remove('is-open'));
+        rModal.querySelector('#btn-close-rit-dmg')?.addEventListener('click', () => {
+          rModal.classList.remove('is-open');
+          window.TabletopTacticsEngine?.flushPendingAutoEndTurn?.();
+        });
         rModal.querySelector('#btn-rit-dmg-full')?.addEventListener('click', () => applyRitDmg(fullDmg, `Falhou na DT ${dtRes.dt}`));
         rModal.querySelector('#btn-rit-dmg-half')?.addEventListener('click', () => applyRitDmg(halfDmg, `Passou na DT ${dtRes.dt} (½ dano)`));
         rModal.classList.add('is-open');
@@ -1161,6 +1165,13 @@
           timestamp: Date.now()
         });
       } catch (e) {}
+    }
+
+    // Contabiliza Ação Padrão / Completa do turno em combate ativo
+    if (window.TabletopTacticsEngine && typeof window.TabletopTacticsEngine.consumeTurnAction === 'function') {
+      const execStr = String(ritual.execution || ritual.execucao || '').toLowerCase();
+      const actionKind = execStr.includes('completa') ? 'full' : (execStr.includes('movimento') ? 'move' : 'standard');
+      window.TabletopTacticsEngine.consumeTurnAction(char.id, actionKind);
     }
 
     return {

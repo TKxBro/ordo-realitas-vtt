@@ -288,6 +288,7 @@
     const tState = getTabletopState();
     if (window.TabletopTacticsEngine && tState.data?.characters) {
       window.TabletopTacticsEngine.resetPeTurnAll(tState.data.characters);
+      window.TabletopTacticsEngine.resetTurnActionsAll?.(tState.data.characters);
       Object.values(tState.data.characters).forEach(ch => { if (ch) delete ch._reactionUsedRound; });
       if (tState.canvasEngine?.tokens) {
         window.TabletopTacticsEngine.resetMovementForAllTokens(tState.canvasEngine.tokens);
@@ -374,6 +375,7 @@
       const activeChar = current.characterId ? tState.data?.characters?.[current.characterId] : null;
       if (activeChar && window.TabletopTacticsEngine) {
         window.TabletopTacticsEngine.resetPeTurnForChar(activeChar);
+        window.TabletopTacticsEngine.resetTurnActionsForChar?.(activeChar);
         const activeTok = tState.canvasEngine?.tokens?.find(t => t.id === current.tokenId || t.character_id === current.characterId);
         if (activeTok) window.TabletopTacticsEngine.resetMovementForToken(activeTok);
         if (tState.activeDossierId === activeChar.id) {

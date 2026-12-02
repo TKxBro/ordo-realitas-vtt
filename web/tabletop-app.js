@@ -4766,6 +4766,9 @@
           );
         }
       }
+      if (window.TabletopTacticsEngine && typeof window.TabletopTacticsEngine.consumeTurnAction === 'function') {
+        window.TabletopTacticsEngine.consumeTurnAction(char.id, 'standard');
+      }
       return;
     }
 

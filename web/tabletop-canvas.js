@@ -383,6 +383,8 @@ class TabletopCanvas {
               window.showToast?.(`⚡ ${tok.name} gastou a 2ª Ação de Movimento (${totalAfter}m) — passando turno automaticamente!`, 'info');
               setTimeout(() => { if (window.CombatTracker?.state?.isActive) window.CombatTracker.nextTurn(); }, 650);
             }
+          } else if (tok.character_id && typeof tactics.consumeTurnAction === 'function') {
+            tactics.consumeTurnAction(tok.character_id, 'move');
           }
         }
         this.tapMovePreview = null;
@@ -884,6 +886,8 @@ class TabletopCanvas {
               tok._movedMetersThisTurn = totalAfter;
               if (totalAfter > budget.maxPerAction) {
                 usedSecondMoveAction = true;
+              } else if (tok.character_id && typeof tactics.consumeTurnAction === 'function') {
+                tactics.consumeTurnAction(tok.character_id, 'move');
               }
             }
           }

@@ -821,6 +821,7 @@
         window.addBattleLogEntry?.(target.name, 'roll-attack', `🛡️ Resolução vs ${ev.attackerName}`, res.summary, res.appliedDmg > 0 ? `-${res.appliedDmg} PV` : '0 DANO', false);
         window.showToast?.(res.summary, res.appliedDmg > 0 ? 'warning' : 'success');
         backdrop.classList.remove('is-open');
+        flushPendingAutoEndTurn();
         if (res.triggerCounter && typeof onCounterCallback === 'function') {
           onCounterCallback(target, attacker);
         }
@@ -1247,6 +1248,7 @@
       );
       window.showToast?.(`💥 ${item.name} detonada (${hitTokens.length} alvo(s) na área)!`, 'warning');
       backdrop.classList.remove('is-open');
+      consumeTurnAction(thrower.id, 'standard');
     });
 
     backdrop.classList.add('is-open');
@@ -1355,6 +1357,75 @@
     };
   }
 
+  let _pendingAutoEndTurnCharId = null;
+
+  function isActiveCombatant(charId) {
+    if (!isBrowser || !charId || !window.CombatTracker?.state?.isActive) return false;
+    const list = window.CombatTracker.state.combatants || [];
+    const cur = list[window.CombatTracker.state.activeIndex];
+    if (!cur) return false;
+    return cur.characterId === charId || cur.id === charId || cur.tokenId === 'tok_' + charId;
+  }
+
+  function hasOpenCombatResolutionModal() {
+    if (!isBrowser) return false;
+    return Boolean(
+      document.getElementById('ordo-reaction-modal')?.classList.contains('is-open') ||
+      document.getElementById('ordo-ritual-dmg-modal')?.classList.contains('is-open') ||
+      document.getElementById('ordo-grenade-modal')?.classList.contains('is-open')
+    );
+  }
+
+  function flushPendingAutoEndTurn() {
+    if (!_pendingAutoEndTurnCharId) return;
+    const charId = _pendingAutoEndTurnCharId;
+    if (!isActiveCombatant(charId) || hasOpenCombatResolutionModal()) return;
+    _pendingAutoEndTurnCharId = null;
+    const ch = window.state?.data?.characters?.[charId];
+    window.showToast?.(`✓ Turno de <strong>${ch?.name || 'Combatente'}</strong> concluído (Movimento + Ação Padrão) — passando turno!`, 'info');
+    setTimeout(() => {
+      if (isActiveCombatant(charId) && !hasOpenCombatResolutionModal()) {
+        window.CombatTracker.nextTurn();
+      }
+    }, 650);
+  }
+
+  function consumeTurnAction(charId, actionKind = 'standard') {
+    if (!isBrowser || !charId || !isActiveCombatant(charId)) return;
+    const ch = window.state?.data?.characters?.[charId];
+    if (!ch) return;
+    if (actionKind === 'standard') ch._turnStandardUsed = true;
+    else if (actionKind === 'move') ch._turnMoveUsed = true;
+    else if (actionKind === 'full') {
+      ch._turnStandardUsed = true;
+      ch._turnMoveUsed = true;
+    }
+
+    if (ch._turnStandardUsed && ch._turnMoveUsed) {
+      _pendingAutoEndTurnCharId = charId;
+      // Aguarda 120ms para ver se abriu modal de reação/dano antes de passar o turno
+      setTimeout(() => flushPendingAutoEndTurn(), 120);
+    }
+  }
+
+  function resetTurnActionsForChar(char) {
+    if (!char) return;
+    char._turnStandardUsed = false;
+    char._turnMoveUsed = false;
+    if (_pendingAutoEndTurnCharId === char.id) _pendingAutoEndTurnCharId = null;
+  }
+
+  function resetTurnActionsAll(charactersMap) {
+    _pendingAutoEndTurnCharId = null;
+    if (!charactersMap) return;
+    Object.values(charactersMap).forEach(ch => {
+      if (ch) {
+        ch._turnStandardUsed = false;
+        ch._turnMoveUsed = false;
+      }
+    });
+  }
+
   return {
     ORDEM_RANGE_BANDS,
     SLEEP_CONDITIONS,
@@ -1389,6 +1460,10 @@
     resetMovementForToken,
     resetMovementForAllTokens,
     resolveAttackMaxRangeMeters,
-    checkAttackDistance
+    checkAttackDistance,
+    consumeTurnAction,
+    flushPendingAutoEndTurn,
+    resetTurnActionsForChar,
+    resetTurnActionsAll
   };
 });
