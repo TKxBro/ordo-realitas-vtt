@@ -694,6 +694,90 @@ const server = Bun.serve({
       });
     }
 
+    // POST /api/cris/fetch-url (Puxa ficha pública do crisordemparanormal.com via Firestore REST API)
+    if (pathname === "/api/cris/fetch-url" && req.method === "POST") {
+      return req.json().then(async body => {
+        const input = String(body?.urlOrId || "").trim();
+        if (!input) {
+          return Response.json({ success: false, error: "Informe o link ou ID da ficha do C.R.I.S." }, { status: 400, headers: corsHeaders });
+        }
+
+        // Extrai ID de URLs como https://crisordemparanormal.com/agente/<ID> ou /agente/stream/<ID>
+        let docId = input;
+        const urlMatch = input.match(/\/agente\/(?:[^/]+\/)*([A-Za-z0-9_-]{6,})/);
+        if (urlMatch && urlMatch[1]) {
+          docId = urlMatch[1];
+        } else if (input.includes("/")) {
+          const parts = input.split(/[/?#]/).filter(Boolean);
+          docId = parts[parts.length - 1] || input;
+        }
+        docId = docId.replace(/[^A-Za-z0-9_-]/g, "");
+
+        if (!docId || docId.length < 6) {
+          return Response.json({ success: false, error: "ID de agente inválido. Use um link como https://crisordemparanormal.com/agente/..." }, { status: 400, headers: corsHeaders });
+        }
+
+        const firestoreUrl = `https://firestore.googleapis.com/v1/projects/cris-ordem-paranormal/databases/(default)/documents/characters/${encodeURIComponent(docId)}`;
+        const fsResp = await fetch(firestoreUrl, {
+          headers: { "Accept": "application/json" }
+        });
+
+        if (fsResp.status === 403 || fsResp.status === 401) {
+          return Response.json({
+            success: false,
+            requiresBookmarklet: true,
+            error: "Esta ficha no C.R.I.S é privada ou exige sessão autenticada. Use o Bookmarklet de 1 clique na aba do C.R.I.S para exportar o JSON!"
+          }, { status: 403, headers: corsHeaders });
+        }
+
+        if (fsResp.status === 404) {
+          return Response.json({
+            success: false,
+            error: "Ficha não encontrada no C.R.I.S. Verifique se o link ou ID está correto."
+          }, { status: 404, headers: corsHeaders });
+        }
+
+        if (!fsResp.ok) {
+          return Response.json({
+            success: false,
+            error: `Erro ao consultar o C.R.I.S (HTTP ${fsResp.status}). Tente exportar via Bookmarklet.`
+          }, { status: 502, headers: corsHeaders });
+        }
+
+        const fsDoc = await fsResp.json();
+        const parseFsVal = (val) => {
+          if (!val || typeof val !== "object") return null;
+          if ("nullValue" in val) return null;
+          if ("booleanValue" in val) return Boolean(val.booleanValue);
+          if ("integerValue" in val) return parseInt(val.integerValue, 10);
+          if ("doubleValue" in val) return Number(val.doubleValue);
+          if ("stringValue" in val) return String(val.stringValue);
+          if ("timestampValue" in val) return String(val.timestampValue);
+          if ("arrayValue" in val) {
+            const arr = val.arrayValue?.values || [];
+            return arr.map(parseFsVal);
+          }
+          if ("mapValue" in val) {
+            const out = {};
+            const fields = val.mapValue?.fields || {};
+            for (const [k, v] of Object.entries(fields)) {
+              out[k] = parseFsVal(v);
+            }
+            return out;
+          }
+          return null;
+        };
+
+        const rawCharacter = parseFsVal({ mapValue: { fields: fsDoc.fields || {} } }) || {};
+        rawCharacter.id = rawCharacter.id || docId;
+        rawCharacter.crisOriginalId = docId;
+
+        return Response.json({ success: true, rawCharacter }, { headers: corsHeaders });
+      }).catch(err => {
+        return Response.json({ success: false, error: `Falha ao importar do C.R.I.S: ${err.message || err}` }, { status: 500, headers: corsHeaders });
+      });
+    }
+
     // POST /api/delete_campaign
     if (pathname === "/api/delete_campaign" && req.method === "POST") {
       return req.json().then(body => {
@@ -864,6 +948,8 @@ const server = Bun.serve({
             const icon = String(formData.get("icon") || "🔊").trim();
             const hotkey = String(formData.get("hotkey") || "").trim().toUpperCase();
             const volume = parseFloat(formData.get("volume") || "1.0");
+            const listenMode = String(formData.get("listenMode") || "general").trim() === "listen" ? "listen" : "general";
+            const listenDt = Math.max(1, Math.min(99, parseInt(formData.get("listenDt") || "15", 10) || 15));
 
             if (!audioFile || typeof audioFile.arrayBuffer !== "function") {
               return Response.json({ success: false, error: "Arquivo de áudio não enviado." }, { status: 400, headers: corsHeaders });
@@ -890,6 +976,8 @@ const server = Bun.serve({
               icon,
               hotkey,
               volume: isNaN(volume) ? 1.0 : volume,
+              listenMode,
+              listenDt,
               url: `/data/sfx/${fileName}`,
               fileName,
               createdAt: Date.now()
@@ -922,6 +1010,9 @@ const server = Bun.serve({
             }
             if (!soundName) soundName = "Novo SFX";
 
+            const listenMode = body.listenMode === "listen" ? "listen" : "general";
+            const listenDt = Math.max(1, Math.min(99, parseInt(body.listenDt ?? 15, 10) || 15));
+
             item = {
               id,
               name: soundName,
@@ -929,6 +1020,8 @@ const server = Bun.serve({
               icon: body.icon || "🔊",
               hotkey: (body.hotkey || "").toUpperCase(),
               volume: typeof body.volume === "number" ? body.volume : 1.0,
+              listenMode,
+              listenDt,
               url: resolved.localUrl,
               fileName: resolved.fileName || null,
               createdAt: Date.now()
@@ -969,6 +1062,8 @@ const server = Bun.serve({
           let icon = "";
           let hotkey = "";
           let volume = 1.0;
+          let listenMode = null;
+          let listenDt = null;
           let newUrl = "";
           let audioFile = null;
 
@@ -980,6 +1075,12 @@ const server = Bun.serve({
             icon = String(formData.get("icon") || "").trim();
             hotkey = String(formData.get("hotkey") || "").trim().toUpperCase();
             volume = parseFloat(formData.get("volume") || "1.0");
+            if (formData.has("listenMode")) {
+              listenMode = String(formData.get("listenMode") || "").trim() === "listen" ? "listen" : "general";
+            }
+            if (formData.has("listenDt")) {
+              listenDt = Math.max(1, Math.min(99, parseInt(formData.get("listenDt") || "15", 10) || 15));
+            }
             audioFile = formData.get("audio");
           } else {
             const body = await req.json();
@@ -989,6 +1090,12 @@ const server = Bun.serve({
             icon = String(body.icon || "").trim();
             hotkey = String(body.hotkey || "").trim().toUpperCase();
             volume = typeof body.volume === "number" ? body.volume : 1.0;
+            if (body.listenMode !== undefined) {
+              listenMode = body.listenMode === "listen" ? "listen" : "general";
+            }
+            if (body.listenDt !== undefined) {
+              listenDt = Math.max(1, Math.min(99, parseInt(body.listenDt, 10) || 15));
+            }
             newUrl = String(body.url || "").trim();
           }
 
@@ -1007,6 +1114,8 @@ const server = Bun.serve({
           if (icon) target.icon = icon;
           target.hotkey = hotkey;
           if (!isNaN(volume)) target.volume = volume;
+          if (listenMode !== null) target.listenMode = listenMode;
+          if (listenDt !== null) target.listenDt = listenDt;
 
           // Se enviou novo arquivo de áudio substituto
           if (audioFile && typeof audioFile.arrayBuffer === "function") {
@@ -1525,17 +1634,175 @@ const server = Bun.serve({
         return;
       }
 
-      // Disparo de Efeito Sonoro (SFX) pelo Mestre com sincronização imediata
+      // Disparo de Efeito Sonoro (SFX) pelo Mestre — Suporta Modo Geral ou Teste de Escutar (Percepção) + Ducking
       if (msg.type === "SFX_TRIGGER") {
-        server.publish("campaign_" + campId, JSON.stringify({
-          type: "SFX_TRIGGER",
+        const sfxVol = (typeof msg.volume === "number") ? msg.volume : 1.0;
+        const sfxDur = Number(msg.duration) || 2.0;
+        const sfxDucking = msg.ducking !== false;
+        const listenMode = msg.listenMode === "listen" ? "listen" : "general";
+        const listenDt = Math.max(1, Math.min(99, parseInt(msg.listenDt ?? 15, 10) || 15));
+
+        if (listenMode !== "listen") {
+          server.publish("campaign_" + campId, JSON.stringify({
+            type: "SFX_TRIGGER",
+            sfxId: msg.sfxId,
+            name: msg.name,
+            url: msg.url,
+            volume: sfxVol,
+            duration: sfxDur,
+            ducking: sfxDucking,
+            listenMode: "general",
+            sender: { clientId: client.id, isGM: true, userName: client.userName }
+          }));
+          return;
+        }
+
+        // Modo "Escutar": roda Teste de Escutar (Percepção / PRE) para todos os players presentes na sala
+        const room = roomMembers.get(campId);
+        const data = getCampaignsData();
+        const camp = (data.campaigns || []).find(c => c.id === campId);
+        const activeScen = camp?.scenarios?.find(s => s.id === camp.active_scenario_id) || camp?.scenarios?.[0];
+        const scenTokens = Array.isArray(activeScen?.tokens) ? activeScen.tokens : [];
+
+        // Agrupa conexões não-GM por jogador/personagem único (evita dupla rolagem se tiver 2 abas abertas)
+        const playerGroups = new Map();
+        const gmConnections = [];
+        if (room) {
+          for (const m of room.values()) {
+            if (m.isGM) {
+              gmConnections.push(m);
+            } else {
+              const key = m.characterId || m.baseUserId || m.userId || m.id;
+              if (!playerGroups.has(key)) playerGroups.set(key, []);
+              playerGroups.get(key).push(m);
+            }
+          }
+        }
+
+        const results = [];
+        for (const [groupKey, members] of playerGroups.entries()) {
+          const rep = members[0];
+          const charId = rep.characterId;
+          const liveChar = (charId && data.characters?.[charId]) ? data.characters[charId] : (rep.character || null);
+          const charName = liveChar?.name || rep.userName || "Investigador";
+
+          // Verifica condição Surdo (falha automática em testes de Percepção para ouvir — OPRPG Apêndice)
+          const tok = charId ? scenTokens.find(t => t && t.character_id === charId) : null;
+          const conds = [
+            ...(Array.isArray(tok?.conditions) ? tok.conditions : []),
+            ...(Array.isArray(liveChar?.conditions) ? liveChar.conditions : [])
+          ].map(c => (typeof c === "string" ? c : (c?.id || c?.name || "")).toLowerCase());
+          const isDeaf = conds.some(c => c.includes("surdo"));
+
+          let rollEntry;
+          if (isDeaf) {
+            rollEntry = {
+              playerKey: groupKey,
+              characterId: charId || null,
+              playerName: rep.userName || charName,
+              characterName: charName,
+              skillName: "Escutar (Percepção)",
+              attrVal: 0,
+              dice: [],
+              naturalDie: 0,
+              bonus: 0,
+              total: 0,
+              dt: listenDt,
+              isDeaf: true,
+              passed: false,
+              formulaText: "Surdo (Falha Automática)"
+            };
+          } else {
+            const preRaw = liveChar?.attributes?.pre ?? liveChar?.attributes?.PRE ?? 1;
+            const attrVal = parseInt(preRaw, 10);
+            const safePre = isNaN(attrVal) ? 1 : attrVal;
+            const diceCount = safePre > 0 ? safePre : Math.abs(safePre) + 2;
+
+            const skills = Array.isArray(liveChar?.skills) ? liveChar.skills : [];
+            const sk = skills.find(s => (s.name || "").toLowerCase() === "escutar")
+                    || skills.find(s => {
+                      const nm = (s.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                      return nm === "percepcao";
+                    });
+            const bonus = sk
+              ? ((parseInt(sk.bonus ?? sk.trainingDegree ?? 0, 10) || 0) + (parseInt(sk.otherBonus ?? sk.other ?? 0, 10) || 0))
+              : 0;
+
+            const rolls = [];
+            for (let i = 0; i < diceCount; i++) {
+              rolls.push(Math.floor(Math.random() * 20) + 1);
+            }
+            const naturalDie = safePre > 0 ? Math.max(...rolls) : Math.min(...rolls);
+            const total = naturalDie + bonus;
+            const passed = total >= listenDt;
+            const bonusStr = bonus === 0 ? "" : (bonus > 0 ? ` + ${bonus}` : ` - ${Math.abs(bonus)}`);
+
+            rollEntry = {
+              playerKey: groupKey,
+              characterId: charId || null,
+              playerName: rep.userName || charName,
+              characterName: charName,
+              skillName: sk?.name || "Percepção",
+              attrVal: safePre,
+              dice: rolls,
+              naturalDie,
+              bonus,
+              total,
+              dt: listenDt,
+              isDeaf: false,
+              passed,
+              formulaText: `[${rolls.join(", ")}]${bonusStr} = ${total}`
+            };
+          }
+
+          results.push(rollEntry);
+
+          // Entrega seletiva: APENAS quem passou recebe o áudio SFX_TRIGGER!
+          for (const m of members) {
+            if (!m.ws) continue;
+            try {
+              if (rollEntry.passed) {
+                m.ws.send(JSON.stringify({
+                  type: "SFX_TRIGGER",
+                  sfxId: msg.sfxId,
+                  name: msg.name,
+                  url: msg.url,
+                  volume: sfxVol,
+                  duration: sfxDur,
+                  ducking: sfxDucking,
+                  listenMode: "listen",
+                  listenDt,
+                  personalListenRoll: rollEntry,
+                  sender: { clientId: client.id, isGM: true, userName: client.userName }
+                }));
+              } else {
+                // Quem falhou NÃO recebe a URL nem o disparo do áudio — apenas o resultado do próprio teste de Escutar!
+                m.ws.send(JSON.stringify({
+                  type: "SFX_LISTEN_SELF_RESULT",
+                  listenDt,
+                  personalListenRoll: rollEntry,
+                  sender: { clientId: client.id, isGM: true, userName: client.userName }
+                }));
+              }
+            } catch (_) {}
+          }
+        }
+
+        // Envia relatório completo para todos os Mestres conectados na sala
+        const reportPayload = JSON.stringify({
+          type: "SFX_LISTEN_REPORT",
           sfxId: msg.sfxId,
           name: msg.name,
-          url: msg.url,
-          volume: (typeof msg.volume === "number") ? msg.volume : 1.0,
-          duration: Number(msg.duration) || 2.0,
-          sender: { clientId: client.id, isGM: true, userName: client.userName }
-        }));
+          listenDt,
+          results,
+          passedCount: results.filter(r => r.passed).length,
+          totalPlayers: results.length
+        });
+        for (const gm of gmConnections) {
+          if (gm.ws) {
+            try { gm.ws.send(reportPayload); } catch (_) {}
+          }
+        }
         return;
       }
 

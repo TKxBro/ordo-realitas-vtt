@@ -376,6 +376,11 @@
       state.data = getFallbackData();
     }
 
+    // Hidratação canônica das 99 Ameaças Oficiais (Livro 1.3 + Sobrevivendo ao Horror)
+    if (state.data && state.data.characters && window.BestiaryEngine) {
+      window.BestiaryEngine.hydrateThreatsIntoCharactersMap(state.data.characters);
+    }
+
     // Hidratação persistente de fichas modificadas externamente ou no C.R.I.S (localStorage)
     if (state.data && state.data.characters) {
       Object.keys(state.data.characters).forEach(id => {
@@ -578,6 +583,7 @@
     // Inicializa Suporte Mobile VTT (WebSocket JOIN_ROOM já é disparado no ws.onopen em setupWebSocketSync)
     initMobileTabletopExperience();
     updateMobileQuickHeader();
+    initEtapa7MobileAndPolish();
     console.log('INIT COMPLETED 100%!');
   } catch (err) {
     console.error('CRITICAL ERROR IN TABLETOP INIT:', err);
@@ -790,6 +796,62 @@
       openCampaignsModal();
     });
 
+    function syncFogBrushFloatingBar() {
+      const isFog = Boolean(state.mode === 'gm' && state.canvasEngine && state.canvasEngine.activeLayer === 'fog');
+      if (dom.btnFogBrush) {
+        dom.btnFogBrush.classList.toggle('active', isFog);
+      }
+      let bar = document.getElementById('fog-brush-floating-bar');
+      if (!isFog) {
+        if (bar) bar.style.display = 'none';
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'fog-brush-floating-bar';
+        bar.className = 'fog-brush-floating-bar';
+        const host = dom.canvas ? dom.canvas.parentElement : document.body;
+        host.appendChild(bar);
+      }
+      const mode = state.canvasEngine.fogBrushMode || 'reveal';
+      const radius = state.canvasEngine.fogBrushSize || 90;
+      bar.style.display = 'flex';
+      bar.innerHTML = `
+        <span class="fog-bar-kicker">☁️ PINCEL DE NÉVOA</span>
+        <button type="button" class="fog-mode-btn ${mode === 'reveal' ? 'active-reveal' : ''}" data-fmode="reveal" title="Clique esquerdo revela a névoa">☀️ Revelar</button>
+        <button type="button" class="fog-mode-btn ${mode === 'hide' ? 'active-hide' : ''}" data-fmode="hide" title="Clique esquerdo (ou botão direito) cobre com névoa">🌑 Cobrir</button>
+        <label class="fog-size-wrap" title="Dica: Alt + Scroll do mouse também ajusta o raio">
+          <span>Raio <strong id="fog-radius-lbl">${radius}px</strong></span>
+          <input type="range" id="fog-radius-slider" min="25" max="260" step="5" value="${radius}">
+        </label>
+        <button type="button" class="fog-exit-btn" id="btn-exit-fog-brush" title="Voltar para mover Tokens">✓ Concluir</button>
+      `;
+      bar.querySelectorAll('.fog-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.canvasEngine.fogBrushMode = b.getAttribute('data-fmode') || 'reveal';
+          state.canvasEngine.render();
+          syncFogBrushFloatingBar();
+        });
+      });
+      bar.querySelector('#fog-radius-slider')?.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10) || 90;
+        state.canvasEngine.fogBrushSize = val;
+        const lbl = bar.querySelector('#fog-radius-lbl');
+        if (lbl) lbl.textContent = `${val}px`;
+        state.canvasEngine.render();
+      });
+      bar.querySelector('#btn-exit-fog-brush')?.addEventListener('click', () => {
+        const tokBtn = document.querySelector('.btn-layer[data-layer="tokens"]');
+        if (tokBtn) tokBtn.click();
+      });
+      state.canvasEngine.onFogBrushChanged = (newSize) => {
+        const sl = bar.querySelector('#fog-radius-slider');
+        const lbl = bar.querySelector('#fog-radius-lbl');
+        if (sl) sl.value = String(newSize);
+        if (lbl) lbl.textContent = `${newSize}px`;
+      };
+    }
+
     // GM Layer Buttons
     document.querySelectorAll('.btn-layer[data-layer]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -797,6 +859,8 @@
         btn.classList.add('active');
         const layer = btn.getAttribute('data-layer');
         state.canvasEngine.activeLayer = layer;
+        state.canvasEngine.canvas.style.cursor = (layer === 'fog' && state.mode === 'gm') ? 'crosshair' : 'default';
+        syncFogBrushFloatingBar();
         state.canvasEngine.render();
       });
     });
@@ -1182,13 +1246,57 @@
       });
     }
 
-    // Quick Add Items by Category Pills
+    // Quick Add Items by Category Pills -> Abre o Arsenal Oficial pré-filtrado na categoria (com opção Manual dentro do modal)
     dom.btnCatAddPills.forEach(pill => {
       pill.addEventListener('click', () => {
         const catType = pill.getAttribute('data-type');
-        openCrisCreatorModal('item', catType);
+        if (window.ArsenalEngine && typeof window.ArsenalEngine.openArsenalModal === 'function') {
+          window.ArsenalEngine.openArsenalModal(catType);
+        } else {
+          openCrisCreatorModal('item', catType);
+        }
       });
     });
+
+    const btnOpenArsenal = document.getElementById('btn-open-arsenal');
+    if (btnOpenArsenal) {
+      btnOpenArsenal.addEventListener('click', () => {
+        if (window.ArsenalEngine) window.ArsenalEngine.openArsenalModal('weapons');
+      });
+    }
+    const btnCombatOpenArsenal = document.getElementById('btn-combat-open-arsenal');
+    if (btnCombatOpenArsenal) {
+      btnCombatOpenArsenal.addEventListener('click', () => {
+        if (window.ArsenalEngine) window.ArsenalEngine.openArsenalModal('weapons');
+      });
+    }
+    const invPatentSelect = document.getElementById('inv-patent-select');
+    if (invPatentSelect) {
+      invPatentSelect.addEventListener('change', (e) => {
+        const char = state.data.characters[state.activeDossierId];
+        if (!char) return;
+        const newPatent = e.target.value;
+        char.patent = newPatent;
+        const pInfo = window.CrisEngine && window.CrisEngine.getPatentData ? window.CrisEngine.getPatentData(newPatent) : null;
+        if (pInfo) {
+          char.prestigePoints = pInfo.prestige;
+          char.creditsLimit = pInfo.credits;
+          if (!char.inventory_meta) char.inventory_meta = {};
+          char.inventory_meta.patent = newPatent;
+          char.inventory_meta.prestige_points = pInfo.prestige;
+          char.inventory_meta.credit_limit = pInfo.credits;
+          char.inventory_meta.category_limits = {
+            "1": pInfo.itemsLimit.I,
+            "2": pInfo.itemsLimit.II,
+            "3": pInfo.itemsLimit.III,
+            "4": pInfo.itemsLimit.IV
+          };
+        }
+        renderInventoryStats(char);
+        saveLocalChar(char.id, char);
+        broadcastCharUpdate(char.id, char);
+      });
+    }
 
     // New Element Buttons
     if (dom.btnNewAttack) dom.btnNewAttack.addEventListener('click', () => openCrisCreatorModal('attack'));
@@ -1225,8 +1333,128 @@
     });
 
     dom.btnFogBrush.addEventListener('click', () => {
-      const fogLayerBtn = document.querySelector('.btn-layer[data-layer="fog"]');
-      if (fogLayerBtn) fogLayerBtn.click();
+      if (state.canvasEngine.tacticalTool !== 'none') {
+        state.canvasEngine.tacticalTool = 'none';
+        syncTacticalRulerFloatingBar();
+      }
+      const targetLayer = state.canvasEngine.activeLayer === 'fog' ? 'tokens' : 'fog';
+      const targetBtn = document.querySelector(`.btn-layer[data-layer="${targetLayer}"]`);
+      if (targetBtn) targetBtn.click();
+    });
+
+    // Etapa 6: Régua Oficial de Alcances (Adjacente/Curto/Médio/Longo/Extremo) & Templates AoE
+    function syncTacticalRulerFloatingBar() {
+      const tool = state.canvasEngine ? state.canvasEngine.tacticalTool : 'none';
+      const isOn = Boolean(tool && tool !== 'none');
+      const rulerBtn = document.getElementById('btn-tactical-ruler');
+      if (rulerBtn) rulerBtn.classList.toggle('active', isOn);
+
+      let bar = document.getElementById('tactical-ruler-floating-bar');
+      if (!isOn) {
+        if (bar) bar.style.display = 'none';
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'tactical-ruler-floating-bar';
+        bar.className = 'fog-brush-floating-bar';
+        const host = dom.canvas ? dom.canvas.parentElement : document.body;
+        host.appendChild(bar);
+      }
+      const rad = state.canvasEngine.aoeRadiusMeters || 6;
+      const pinnedCount = (state.canvasEngine.pinnedTemplates || []).length;
+      bar.style.display = 'flex';
+      bar.innerHTML = `
+        <span class="fog-bar-kicker">📏 RÉGUA & ÁREAS</span>
+        <button type="button" class="fog-mode-btn ${tool === 'ruler' ? 'active-reveal' : ''}" data-ttool="ruler">📏 Alcance</button>
+        <button type="button" class="fog-mode-btn ${tool === 'aoe_circle' ? 'active-hide' : ''}" data-ttool="aoe_circle">💥 Esfera</button>
+        <button type="button" class="fog-mode-btn ${tool === 'aoe_cone' ? 'active-hide' : ''}" data-ttool="aoe_cone">🔺 Cone</button>
+        <select id="sel-aoe-radius" class="sah-select" style="padding:3px 6px; font-size:11px;">
+          ${[3, 6, 9, 12, 18].map(m => `<option value="${m}" ${m === rad ? 'selected' : ''}>${m}m (${Math.round(m / 1.5)}q)</option>`).join('')}
+        </select>
+        ${pinnedCount > 0 ? `<button type="button" class="fog-mode-btn" id="btn-clear-aoe">🗑️ Limpar (${pinnedCount})</button>` : ''}
+        <button type="button" class="fog-exit-btn" id="btn-exit-ruler">✓ Sair</button>
+      `;
+      bar.querySelectorAll('[data-ttool]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.canvasEngine.tacticalTool = b.getAttribute('data-ttool');
+          state.canvasEngine.canvas.style.cursor = 'crosshair';
+          state.canvasEngine.render();
+          syncTacticalRulerFloatingBar();
+        });
+      });
+      bar.querySelector('#sel-aoe-radius')?.addEventListener('change', (e) => {
+        state.canvasEngine.aoeRadiusMeters = parseInt(e.target.value, 10) || 6;
+        state.canvasEngine.render();
+      });
+      bar.querySelector('#btn-clear-aoe')?.addEventListener('click', () => {
+        state.canvasEngine.pinnedTemplates = [];
+        state.canvasEngine.measureStartWorld = null;
+        state.canvasEngine.measureEndWorld = null;
+        state.canvasEngine.render();
+        syncTacticalRulerFloatingBar();
+      });
+      bar.querySelector('#btn-exit-ruler')?.addEventListener('click', () => {
+        state.canvasEngine.tacticalTool = 'none';
+        state.canvasEngine.isMeasuring = false;
+        state.canvasEngine.measureStartWorld = null;
+        state.canvasEngine.measureEndWorld = null;
+        state.canvasEngine.canvas.style.cursor = 'default';
+        state.canvasEngine.render();
+        syncTacticalRulerFloatingBar();
+      });
+    }
+
+    document.getElementById('btn-tactical-ruler')?.addEventListener('click', () => {
+      if (!state.canvasEngine) return;
+      if (state.canvasEngine.activeLayer === 'fog') {
+        const tokBtn = document.querySelector('.btn-layer[data-layer="tokens"]');
+        if (tokBtn) tokBtn.click();
+      }
+      state.canvasEngine.tacticalTool = state.canvasEngine.tacticalTool === 'none' ? 'ruler' : 'none';
+      state.canvasEngine.canvas.style.cursor = state.canvasEngine.tacticalTool !== 'none' ? 'crosshair' : 'default';
+      if (state.canvasEngine.tacticalTool === 'none') {
+        state.canvasEngine.measureStartWorld = null;
+        state.canvasEngine.measureEndWorld = null;
+      }
+      syncTacticalRulerFloatingBar();
+      state.canvasEngine.render();
+    });
+
+    document.getElementById('btn-open-interlude')?.addEventListener('click', () => {
+      if (window.TabletopTacticsEngine) {
+        const activeChar = state.data?.characters?.[state.activeDossierId];
+        window.TabletopTacticsEngine.openInterludeModal(activeChar);
+      }
+    });
+
+    function toggleMarkTokenTarget(tok) {
+      if (!tok || !state.canvasEngine) return;
+      const tid = tok.id || tok.character_id;
+      if (state.canvasEngine.targetedTokenId === tid) {
+        state.canvasEngine.targetedTokenId = null;
+        showToast(`🎯 Alvo removido.`, 'info');
+      } else {
+        state.canvasEngine.targetedTokenId = tid;
+        showToast(`🎯 Alvo de ataque marcado: <strong>${tok.name}</strong> (Ataques agora comparam com a Defesa + Reações Especiais!).`, 'success');
+      }
+      state.canvasEngine.render();
+    }
+
+    document.getElementById('tf-btn-target')?.addEventListener('click', () => {
+      if (state.canvasEngine?.selectedToken) toggleMarkTokenTarget(state.canvasEngine.selectedToken);
+    });
+    document.getElementById('tcm-mark-target')?.addEventListener('click', () => {
+      if (state.canvasEngine?.selectedToken) toggleMarkTokenTarget(state.canvasEngine.selectedToken);
+      if (dom.tokenContextMenu) dom.tokenContextMenu.style.display = 'none';
+    });
+    document.getElementById('tcm-disturbing-presence')?.addEventListener('click', () => {
+      const tok = state.canvasEngine?.selectedToken;
+      const ch = tok && state.data?.characters?.[tok.character_id];
+      if (ch && window.TabletopTacticsEngine) {
+        window.TabletopTacticsEngine.openDisturbingPresenceModal(ch);
+      }
+      if (dom.tokenContextMenu) dom.tokenContextMenu.style.display = 'none';
     });
 
     // Point 2: "o botão revelar tudo não revela tudo" -> Sincronizado via WebSocket para todos!
@@ -1732,7 +1960,8 @@
   }
 
   function broadcastCharUpdate(charId, char) {
-    if (state.crisBroadcastChannel && charId && char) {
+    if (!charId || !char) return;
+    if (state.crisBroadcastChannel) {
       try {
         state.crisBroadcastChannel.postMessage({
           type: 'CRIS_UPDATE_CHAR',
@@ -1741,6 +1970,11 @@
         });
       } catch (e) {}
     }
+    broadcastSocketAction({
+      type: 'UPDATE_CHARACTER',
+      charId: charId,
+      character: char
+    });
   }
 
   function mergeCrisCharacterData(target, src) {
@@ -1829,10 +2063,39 @@
       target.isInsane = (mCount >= 3 || Boolean(src.isInsane));
       if (mCount > 0) target.madnessMode = true;
     }
+    if (src.track !== undefined) target.track = src.track;
+    if (src.affinity !== undefined) target.affinity = src.affinity;
+    if (Array.isArray(src.conditions)) target.conditions = [...src.conditions];
+    if (src.isPdOn !== undefined) target.isPdOn = Boolean(src.isPdOn);
+    if (src.currentPd !== undefined) { target.currentPd = src.currentPd; target.pd = src.currentPd; }
+    if (src.maxPd !== undefined) target.maxPd = src.maxPd;
+    if (src.useExperienceLevel !== undefined) target.useExperienceLevel = Boolean(src.useExperienceLevel);
+    if (src.experienceLevel !== undefined) target.experienceLevel = src.experienceLevel;
+    if (src.exposureNex !== undefined) target.exposureNex = src.exposureNex;
+    if (src.sceneFearCount !== undefined) target.sceneFearCount = src.sceneFearCount;
+    if (src.sceneCalmCount !== undefined) target.sceneCalmCount = src.sceneCalmCount;
+    if (Array.isArray(src.activeFearEffects)) target.activeFearEffects = [...src.activeFearEffects];
+    if (src.surrenderedToFearSession !== undefined) target.surrenderedToFearSession = Boolean(src.surrenderedToFearSession);
+    if (src.activeComplexCast !== undefined) target.activeComplexCast = src.activeComplexCast;
+
     if (src.deathMode !== undefined) target.deathMode = src.deathMode;
     if (src.madnessMode !== undefined) target.madnessMode = src.madnessMode;
     if (src.isDead !== undefined) target.isDead = Boolean(src.isDead);
     if (src.isInsane !== undefined) target.isInsane = Boolean(src.isInsane);
+
+    // Sincronização do Enigma de Medo & Buffs da Ameaça
+    if (src.immunitiesText !== undefined) target.immunitiesText = src.immunitiesText;
+    if (src.resistancesText !== undefined) {
+      target.resistancesText = src.resistancesText;
+      target.resistances = src.resistancesText;
+    }
+    if (src.vulnerabilitiesText !== undefined) target.vulnerabilitiesText = src.vulnerabilitiesText;
+    if (src.enigmaOfFear !== undefined) target.enigmaOfFear = src.enigmaOfFear;
+    if (src.enigmaConfig !== undefined) target.enigmaConfig = src.enigmaConfig;
+    if (src.enigmaSolved !== undefined) target.enigmaSolved = Boolean(src.enigmaSolved);
+    if (window.BestiaryEngine && window.BestiaryEngine.isThreatEntity(target) && (src.enigmaConfig !== undefined || src.enigmaSolved !== undefined)) {
+      window.BestiaryEngine.applyEnigmaState(target);
+    }
   }
 
   // ----------------------------------------------------
@@ -2051,7 +2314,7 @@
           x: spawn.x + (playerCount % 4) * grid,
           y: spawn.y + Math.floor(playerCount / 4) * grid,
           size: 60,
-          image: cObj.image || cObj.sheetPictureURL || 'assets/thumbnails/arthur_cervero.webp',
+          image: cObj.image || cObj.sheetPictureURL || 'assets/thumbnails/elemento_medo.webp',
           hp: cObj.currentPv ?? cObj.hp ?? 20,
           max_hp: cObj.maxPv ?? cObj.max_hp ?? 20,
           san: cObj.currentSan ?? cObj.san ?? 20,
@@ -2182,11 +2445,13 @@
   // ----------------------------------------------------
   function renderFolderCategory(cat) {
     state.activeDossierCategory = cat;
+    const threatFilterBar = document.getElementById('roster-threat-filter-bar');
     if (cat === 'notes') {
       if (state.mode !== 'gm') {
         alert('As anotações confidenciais de campo são acessíveis apenas pelo Mestre!');
         return;
       }
+      if (threatFilterBar) threatFilterBar.style.display = 'none';
       dom.dossierCard.style.display = 'none';
       dom.rosterPills.style.display = 'none';
       dom.fieldNotesView.style.display = 'flex';
@@ -2198,6 +2463,44 @@
     dom.dossierCard.style.display = 'flex';
     dom.rosterPills.style.display = 'flex';
     dom.rosterPills.innerHTML = '';
+
+    const isThreatTab = (cat === 'enemy' || cat === 'boss');
+    const activeSystemBook = window.BestiaryEngine ? window.BestiaryEngine.getActiveSystemBook(state) : 'ordem_1_3';
+
+    if (threatFilterBar) {
+      threatFilterBar.style.display = isThreatTab ? 'flex' : 'none';
+      const sahChip = document.getElementById('roster-chip-sah');
+      if (sahChip) {
+        sahChip.style.display = (activeSystemBook === 'sobrevivendo_ao_horror') ? 'inline-flex' : 'none';
+      }
+      if (activeSystemBook !== 'sobrevivendo_ao_horror' && state.rosterThreatElem === 'sah') {
+        state.rosterThreatElem = 'all';
+      }
+      const searchIn = document.getElementById('roster-threat-search');
+      if (searchIn && !searchIn.dataset.bound) {
+        searchIn.dataset.bound = '1';
+        searchIn.addEventListener('input', () => {
+          state.rosterThreatSearch = searchIn.value || '';
+          renderFolderCategory(state.activeDossierCategory);
+        });
+      }
+      const chipsWrap = document.getElementById('roster-threat-chips');
+      if (chipsWrap) {
+        if (!chipsWrap.dataset.bound) {
+          chipsWrap.dataset.bound = '1';
+          chipsWrap.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('.roster-elem-chip');
+            if (!btn) return;
+            state.rosterThreatElem = btn.getAttribute('data-elem') || 'all';
+            renderFolderCategory(state.activeDossierCategory);
+          });
+        }
+        const curElem = state.rosterThreatElem || 'all';
+        chipsWrap.querySelectorAll('.roster-elem-chip').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-elem') === curElem);
+        });
+      }
+    }
 
     let chars = [];
     if (cat === 'player') {
@@ -2219,8 +2522,8 @@
             defense: 14,
             attributes: { dex: 2, str: 1, int: 3, pre: 2, con: 2 },
             attributesMap: { AGI: 2, FOR: 1, INT: 3, PRE: 2, VIG: 2 },
-            image: 'assets/thumbnails/arthur_cervero.webp',
-            sheetPictureURL: 'assets/thumbnails/arthur_cervero.webp'
+            image: 'assets/thumbnails/elemento_medo.webp',
+            sheetPictureURL: 'assets/thumbnails/elemento_medo.webp'
           };
           state.data.characters[state.mode] = myChar;
         }
@@ -2244,6 +2547,23 @@
           seenIds.add(c.id);
         }
       });
+    } else if (window.BestiaryEngine && (cat === 'enemy' || cat === 'boss')) {
+      const subElem = state.rosterThreatElem || 'all';
+      const baseList = window.BestiaryEngine.getFilteredThreats(state.data.characters, {
+        state,
+        systemBook: activeSystemBook,
+        filter: cat,
+        search: state.rosterThreatSearch || ''
+      });
+      chars = baseList.filter(m => {
+        if (!subElem || subElem === 'all') return true;
+        if (subElem === 'sah') return m.sourceBook === 'sobrevivendo_ao_horror';
+        if (subElem === 'realidade') return m.element === 'Realidade' || m.threatGroup === 'realidade' || m.threatGroup === 'animal';
+        if (subElem.startsWith('elem:')) {
+          return (m.element || '').toLowerCase() === subElem.slice(5).toLowerCase();
+        }
+        return true;
+      });
     } else {
       chars = Object.values(state.data.characters).filter(c => c.category === cat);
     }
@@ -2252,14 +2572,19 @@
     chars.forEach(c => {
       const pill = document.createElement('button');
       const isMe = isPlayerMode && (c.id === state.mode);
+      const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(c) : (c.category === 'enemy' || c.category === 'boss');
+      const fallbackThumb = isThreat ? 'assets/thumbnails/elemento_medo.webp' : 'assets/thumbnails/elemento_medo.webp';
       pill.className = `roster-pill-btn ${c.id === state.activeDossierId ? 'active' : ''}`;
       pill.setAttribute('data-char-id', c.id);
       const labelText = isPlayerMode
         ? (isMe ? `⭐ Minha Ficha (${c.name})` : `📝 ${c.name}`)
         : c.name;
+      const sahPillBadge = (isThreat && c.sourceBook === 'sobrevivendo_ao_horror')
+        ? ' <em class="bestiary-sah-badge">SaH</em>'
+        : '';
       pill.innerHTML = `
-        <img src="${c.image || 'assets/thumbnails/arthur_cervero.webp'}" alt="${c.name}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'">
-        <span>${labelText}</span>
+        <img src="${c.image || fallbackThumb}" alt="${c.name}" onerror="this.src='${fallbackThumb}'">
+        <span>${labelText}${sahPillBadge}</span>
       `;
       pill.addEventListener('click', () => {
         selectDossier(c.id);
@@ -2376,9 +2701,8 @@
 
   function renderPillsActiveState() {
     document.querySelectorAll('.roster-pill-btn').forEach(pill => {
-      const name = pill.querySelector('span')?.textContent;
-      const char = state.data.characters[state.activeDossierId];
-      if (char && char.name === name) {
+      const pid = pill.getAttribute('data-char-id');
+      if (pid && pid === state.activeDossierId) {
         pill.classList.add('active');
       } else {
         pill.classList.remove('active');
@@ -2395,13 +2719,35 @@
     if (!char) return;
 
     // Header bar
+    const isThreatDossier = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
     if (dom.dossierCharName) dom.dossierCharName.textContent = char.name;
     if (dom.dossierCharClass) {
-      dom.dossierCharClass.textContent = `${char.class || 'Agente'} (${char.track || 'Geral'}) • NEX ${char.nex || '0%'}`;
+      if (isThreatDossier) {
+        const sahTag = char.sourceBook === 'sobrevivendo_ao_horror' ? ' • [SaH]' : '';
+        dom.dossierCharClass.textContent = `${char.class || 'Ameaça'} (${char.size || 'Médio'}) • ${char.threat || ('VD ' + (char.vd ?? 0))}${sahTag}`;
+        dom.dossierCharClass.style.cursor = '';
+        dom.dossierCharClass.onclick = null;
+      } else {
+        const resolvedCls = char.class || char.className || 'Combatente';
+        const resolvedTrk = char.track || char.trackName || 'Sem Trilha';
+        dom.dossierCharClass.textContent = `${resolvedCls} (${resolvedTrk}) • NEX ${char.nex || '5%'}`;
+        dom.dossierCharClass.title = 'Clique para escolher Classe, Trilha e Poderes';
+        dom.dossierCharClass.style.cursor = 'pointer';
+        dom.dossierCharClass.onclick = () => {
+          if (window.ProgressionEngine) {
+            window.ProgressionEngine.openProgressionModal(char, 'trilhas', (updated) => {
+              recalculateCharacterDefenses(updated);
+              saveLocalChar(updated.id, updated);
+              broadcastCharUpdate(updated.id, updated);
+              renderDossier(updated.id);
+            });
+          }
+        };
+      }
     }
     if (dom.folderBadge) {
-      dom.folderBadge.textContent = char.category === 'boss' ? 'PERIGO IMINENTE' : 
-                                   char.category === 'enemy' ? 'AMEAÇA PARANORMAL' : 'CONFIDENCIAL // ORDO';
+      dom.folderBadge.textContent = char.category === 'boss' ? 'PERIGO IMINENTE // RELÍQUIA' : 
+                                   isThreatDossier ? 'AMEAÇA CATALOGADA // BESTIÁRIO' : 'CONFIDENCIAL // ORDO';
     }
 
     // Ensure defenses are calculated
@@ -2462,20 +2808,27 @@
 
   function renderCrisPage1(char) {
     // 1. Reactive Portrait Machine (C.R.I.S 5 States + Dead + Insane)
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
     const deathCount = (char.deathMarks || []).filter(Boolean).length;
     const isDead = deathCount >= 3 || Boolean(char.isDead);
     const curPv = Number(char.currentPv !== undefined ? char.currentPv : char.hp) || 0;
     const maxPv = Number(char.maxPv || char.max_hp) || 1;
     const isDying = isDead || Boolean(char.deathMode) || deathCount > 0 || curPv <= 0;
 
+    const maxSanNum = Number(char.maxSan || char.max_san) || 0;
+    const hasSanityPool = !isThreat && maxSanNum > 0;
     const madCount = (char.madnessMarks || []).filter(Boolean).length;
-    const isInsane = madCount >= 3 || Boolean(char.isInsane);
+    const isInsane = hasSanityPool && (madCount >= 3 || Boolean(char.isInsane));
     const curSan = Number(char.currentSan !== undefined ? char.currentSan : char.san) || 0;
-    const maxSan = Number(char.maxSan || char.max_san) || 1;
-    const isCrazy = isInsane || Boolean(char.madnessMode) || madCount > 0 || curSan <= 0;
+    const maxSan = maxSanNum || 1;
+    const isCrazy = hasSanityPool && (isInsane || Boolean(char.madnessMode) || madCount > 0 || curSan <= 0);
 
-    const portraitUrl = window.CrisEngine ? window.CrisEngine.getActivePortraitURL(char) : (char.image || 'assets/thumbnails/arthur_cervero.webp');
-    if (dom.dossierPhotoImg) dom.dossierPhotoImg.src = portraitUrl;
+    const fallbackThumb = isThreat ? 'assets/thumbnails/elemento_medo.webp' : 'assets/thumbnails/elemento_medo.webp';
+    const portraitUrl = window.CrisEngine ? window.CrisEngine.getActivePortraitURL(char) : (char.image || fallbackThumb);
+    if (dom.dossierPhotoImg) {
+      dom.dossierPhotoImg.src = portraitUrl;
+      dom.dossierPhotoImg.onerror = () => { dom.dossierPhotoImg.src = fallbackThumb; };
+    }
 
     const pfpBox = document.querySelector('.cris-pfp-box');
     const badgeEl = document.getElementById('cris-page-reactive-badge');
@@ -2484,7 +2837,21 @@
       let badgeText = 'NORMAL';
       let badgeClass = 'badge-normal';
 
-      if (isDead) {
+      if (isThreat) {
+        if (curPv <= 0 || isDead) {
+          pfpBox.classList.add('state-dead');
+          badgeText = '💀 DERROTADO';
+          badgeClass = 'badge-dead';
+        } else if (curPv / maxPv <= 0.5) {
+          pfpBox.classList.add('state-hurt');
+          badgeText = 'MACHUCADO (<=50%)';
+          badgeClass = 'badge-hurt';
+        } else {
+          pfpBox.classList.add('state-normal');
+          badgeText = 'NORMAL';
+          badgeClass = 'badge-normal';
+        }
+      } else if (isDead) {
         pfpBox.classList.add('state-dead');
         badgeText = '💀 MORTO';
         badgeClass = 'badge-dead';
@@ -2504,7 +2871,7 @@
         pfpBox.classList.add('state-hurt');
         badgeText = 'FERIDO (<=50%)';
         badgeClass = 'badge-hurt';
-      } else if (curSan / maxSan <= 0.5) {
+      } else if (hasSanityPool && curSan / maxSan <= 0.5) {
         pfpBox.classList.add('state-disturbed');
         badgeText = 'PERTURBADO (<=50%)';
         badgeClass = 'badge-disturbed';
@@ -2551,47 +2918,163 @@
       dom.btnToggleMadnessMode.classList.toggle('active', Boolean(char.madnessMode));
     }
 
-    // 5. Quick Metrics (Regra Oficial Ordem 1.3: Limite PE/Turno = NEX / 5; Sobrevivente = 1)
-    if (dom.metricNex) dom.metricNex.textContent = char.nex || '50%';
+    // 5. Quick Metrics (Regra Oficial Ordem 1.3: Limite PE/Turno = NEX / 5; Sobrevivente = 1; SaH Nível & NEX separados)
+    const isHorrorSheet = (state.activeGameMode === 'sobrevivendo_ao_horror');
+    if (dom.metricNex) {
+      if (isHorrorSheet && char.useExperienceLevel && window.SahSubsystemsEngine) {
+        const effLvl = window.SahSubsystemsEngine.getEffectiveLevel(char);
+        const expNex = window.SahSubsystemsEngine.getExposureNexPercent(char);
+        dom.metricNex.textContent = `Nv.${effLvl} / ${expNex}%`;
+        dom.metricNex.title = `Nível de Experiência ${effLvl} • Exposição Paranormal NEX ${expNex}%`;
+      } else {
+        dom.metricNex.textContent = char.nex || '50%';
+        dom.metricNex.title = '';
+      }
+    }
     const nexInt = parseInt(char.nex, 10);
     const officialPeTurn = (char.class === 'Sobrevivente' || char.className === 'Sobrevivente')
       ? 1
-      : Math.max(1, Math.floor((isNaN(nexInt) ? 5 : nexInt) / 5));
-    if (dom.metricPeTurno) dom.metricPeTurno.textContent = char.peTurn ?? char.pe_per_turn ?? officialPeTurn;
-    const m = char.movement !== undefined ? parseFloat(char.movement) : (parseFloat(char.speed) || 9);
-    char.movement = m;
-    char.speed = `${m} m / ${Math.round(m / 1.5)} q`;
+      : (isHorrorSheet && char.useExperienceLevel && window.SahSubsystemsEngine
+          ? window.SahSubsystemsEngine.getEffectiveLevel(char)
+          : Math.max(1, Math.floor((isNaN(nexInt) ? 5 : nexInt) / 5)));
+    if (dom.metricPeTurno) {
+      const peLimitVal = char.peTurn ?? char.pe_per_turn ?? officialPeTurn;
+      if (!isThreat && window.TabletopTacticsEngine) {
+        const stPe = window.TabletopTacticsEngine.getPeTurnStatus(char);
+        dom.metricPeTurno.textContent = stPe.spent > 0 ? `${stPe.spent}/${peLimitVal}` : `${peLimitVal}`;
+        dom.metricPeTurno.style.color = stPe.exceeded ? '#f87171' : (stPe.spent >= peLimitVal ? '#f5c451' : '');
+        dom.metricPeTurno.title = `Limite por Turno: ${peLimitVal} PE • Gasto neste turno: ${stPe.spent} PE (clique para iniciar Novo Turno)`;
+        dom.metricPeTurno.style.cursor = 'pointer';
+        dom.metricPeTurno.onclick = () => {
+          window.TabletopTacticsEngine.resetPeTurnForChar(char);
+          renderCrisPage1(char);
+          showToast(`↺ Limite de PE/Turno de <strong>${char.name}</strong> resetado (0/${peLimitVal}).`, 'info');
+        };
+      } else {
+        dom.metricPeTurno.textContent = peLimitVal;
+        dom.metricPeTurno.style.color = '';
+        dom.metricPeTurno.onclick = null;
+      }
+    }
+    const rawMoveStr = String(char.movement !== undefined ? char.movement : (char.speed !== undefined ? char.speed : '9'));
+    const moveMatch = rawMoveStr.match(/(\d+(?:[.,]\d+)?)/);
+    if (/im[oó]vel/i.test(rawMoveStr) && !moveMatch) {
+      char.speed = '0 m / 0 q (Imóvel)';
+    } else {
+      const m = moveMatch ? parseFloat(moveMatch[1].replace(',', '.')) : (isThreat ? 0 : 9);
+      char.movement = m;
+      char.speed = `${m} m / ${Math.round(m / 1.5)} q`;
+    }
     if (dom.metricSpeed) dom.metricSpeed.textContent = char.speed;
 
-    // 6. Vitals Interactive Bars
+    // 6. Vitals Interactive Bars (+ Barra Unificada PD e Central SaH)
     updateCrisVitalsDisplay(char);
-
-    // 7. Defesas (Regra Oficial Ordem 1.3 p. 88: Bloqueio exige treinado em Fortitude; Esquiva exige treinado em Reflexos)
-    const fortSkill = (char.skills || []).find(s => s.name === 'Fortitude');
-    const reflSkill = (char.skills || []).find(s => s.name === 'Reflexos');
-    const fortBonus = (fortSkill && (fortSkill.bonus || 0) >= 5) ? ((fortSkill.bonus || 0) + (fortSkill.otherBonus || 0)) : 0;
-    const reflBonus = (reflSkill && (reflSkill.bonus || 0) >= 5) ? ((reflSkill.bonus || 0) + (reflSkill.otherBonus || 0)) : 0;
-
-    if (window.CrisEngine) {
-      const defObj = window.CrisEngine.calcDefenses(
-        agiVal,
-        char.protectionDefense || char.equip_defense_bonus || 0,
-        char.bonusDefense || 0,
-        fortBonus,
-        reflBonus
-      );
-      char.defense = defObj.defense;
-      char.block = defObj.block;
-      char.dodge = defObj.evade;
+    const horrorWrapEl = document.getElementById('cris-horror-mechanics-wrap');
+    if (horrorWrapEl && window.SahSubsystemsEngine && typeof window.SahSubsystemsEngine.renderSheetHorrorToolbar === 'function') {
+      window.SahSubsystemsEngine.renderSheetHorrorToolbar(char, horrorWrapEl, (updatedChar) => {
+        recalculateCharacterDefenses(updatedChar);
+        renderDossier(updatedChar.id);
+      });
     }
 
+    // 7. Defesas Unificadas (Equipamento + Sobrecarga + 38 Condições Oficiais + Poderes + Enigma)
+    recalculateCharacterDefenses(char);
     if (dom.crisDefVal) dom.crisDefVal.textContent = char.defense ?? 10;
     if (dom.crisDefCalc) {
-      const equipBonus = char.protectionDefense || char.equip_defense_bonus || 0;
-      dom.crisDefCalc.textContent = `= 10 + AGI ${agiVal} + Equip ${equipBonus}`;
+      dom.crisDefCalc.textContent = char._defCalcLabel || `= 10 + AGI ${agiVal}`;
     }
-    if (dom.crisBlockVal) dom.crisBlockVal.textContent = char.block ?? fortBonus;
-    if (dom.crisDodgeVal) dom.crisDodgeVal.textContent = char.dodge ?? (char.defense + reflBonus);
+    if (dom.crisBlockVal) dom.crisBlockVal.textContent = char.block ?? 0;
+    if (dom.crisDodgeVal) dom.crisDodgeVal.textContent = char.dodge ?? (char.defense ?? 10);
+
+    // 7.5 Faixa de 38 Condições Oficiais & Automação na Ficha
+    const condStripEl = document.getElementById('cris-sheet-conditions-strip');
+    if (condStripEl && window.TokenConditionsModule && typeof window.TokenConditionsModule.renderSheetConditionsStrip === 'function') {
+      window.TokenConditionsModule.renderSheetConditionsStrip(char, condStripEl, () => {
+        renderDossier(char.id);
+      });
+    }
+
+    // 8. Painel de Enigma de Medo & Presença Perturbadora em 1 Clique (Página 1 — Perfil)
+    const enigmaBoxP1 = document.getElementById('cris-enigma-widget-p1');
+    if (enigmaBoxP1 && window.BestiaryEngine) {
+      window.BestiaryEngine.renderEnigmaWidget(char, enigmaBoxP1, {
+        isGM: state.mode === 'gm',
+        onUpdate: handleEnigmaUpdatedOnTabletop
+      });
+    }
+    const existingDpBtn = document.getElementById('btn-dossier-disturbing-presence');
+    if (existingDpBtn) existingDpBtn.remove();
+    if (isThreat && state.mode === 'gm' && window.TabletopTacticsEngine) {
+      const dpObj = window.TabletopTacticsEngine.parseDisturbingPresence(char);
+      if (dpObj && enigmaBoxP1 && enigmaBoxP1.parentElement) {
+        const dpBtn = document.createElement('button');
+        dpBtn.id = 'btn-dossier-disturbing-presence';
+        dpBtn.type = 'button';
+        dpBtn.className = 'btn-sah-danger';
+        dpBtn.style.cssText = 'width:100%; margin:8px 0 2px; padding:7px 10px; font-size:11.5px;';
+        dpBtn.innerHTML = `😱 Exigir Presença Perturbadora (DT ${dpObj.dt} • ${dpObj.damage} Mental)`;
+        dpBtn.addEventListener('click', () => {
+          window.TabletopTacticsEngine.openDisturbingPresenceModal(char);
+        });
+        enigmaBoxP1.parentElement.insertBefore(dpBtn, enigmaBoxP1);
+      }
+    }
+  }
+
+  function handleEnigmaUpdatedOnTabletop(char, meta = {}) {
+    if (!char) return;
+    saveLocalChar(char.id, char);
+    broadcastCharUpdate(char.id, char);
+
+    if (state.canvasEngine && Array.isArray(state.canvasEngine.tokens)) {
+      let tokenTouched = false;
+      const hasEnigma = window.BestiaryEngine ? window.BestiaryEngine.hasActiveEnigmaConfig(char) : Boolean(char.enigmaOfFear);
+      state.canvasEngine.tokens.forEach(tok => {
+        if (tok.character_id === char.id) {
+          tok.enigmaActive = hasEnigma;
+          tok.enigmaSolved = Boolean(char.enigmaSolved);
+          tokenTouched = true;
+        }
+      });
+      if (tokenTouched) {
+        state.canvasEngine.render();
+        syncMapTokensToServer();
+      }
+    }
+
+    if (state.activeDossierId === char.id) {
+      renderDossier(char.id);
+    }
+
+    if (meta.toggledSolved) {
+      const pills = window.BestiaryEngine ? window.BestiaryEngine.getEnigmaBuffPills(char) : [];
+      const buffsTxt = pills.length > 0 ? ` (${pills.join(' • ')})` : '';
+      if (char.enigmaSolved) {
+        addBattleLogEntry(
+          'Mestre',
+          'roll-ritual',
+          `🔓 ENIGMA DE MEDO RESOLVIDO!`,
+          `O vínculo paranormal de <strong>${char.name}</strong> foi rompido! Buffs desativados${buffsTxt}.`,
+          'RESOLVIDO',
+          true
+        );
+        showToast(`🔓 Enigma de Medo de <strong>${char.name}</strong> resolvido! Buffs desativados.`, 'success');
+      } else {
+        addBattleLogEntry(
+          'Mestre',
+          'roll-ritual',
+          `🔒 Enigma de Medo Reativado`,
+          `Os buffs paranormais de <strong>${char.name}</strong> voltaram a ficar ativos${buffsTxt}.`,
+          'ATIVO',
+          false
+        );
+        showToast(`🔒 Enigma de Medo de <strong>${char.name}</strong> reativado.`, 'info');
+      }
+    } else if (meta.savedConfig) {
+      showToast(`💾 Enigma de Medo atualizado em <strong>${char.name}</strong>.`, 'success');
+    } else if (meta.removedEnigma) {
+      showToast(`🗑️ Enigma de Medo removido de <strong>${char.name}</strong>.`, 'info');
+    }
   }
 
   function renderCrisPage2(char) {
@@ -2635,11 +3118,18 @@
 
       const attrMap = { FOR: 'str', AGI: 'dex', INT: 'int', VIG: 'con', PRE: 'pre' };
       const attrKey = attrMap[sk.attribute] || sk.attribute?.toLowerCase();
-      const attrVal = (char.attributes && char.attributes[attrKey] !== undefined)
+      const baseAttrVal = (char.attributes && char.attributes[attrKey] !== undefined)
         ? char.attributes[attrKey]
         : ((char.attributes && char.attributes[sk.attribute] !== undefined) ? char.attributes[sk.attribute] : 1);
+      const condMods = window.TokenConditionsModule ? window.TokenConditionsModule.getModifiersForCharacter(char) : null;
+      const condSkillDelta = condMods ? (condMods.getSkillDiceMod(sk.attribute, sk.name).diceMod || 0) : 0;
+      const enigmaDelta = parseInt(sk.enigmaDicePenalty, 10) || 0;
+      const attrVal = baseAttrVal + condSkillDelta + enigmaDelta;
 
-      const diceNotation = attrVal > 0 ? `${attrVal}d20` : `${Math.abs(attrVal) + 2}d20 kl1`;
+      const rawDiceStr = attrVal > 0 ? `${attrVal}d20` : `${Math.abs(attrVal) + 2}d20 kl1`;
+      const diceNotation = (condSkillDelta < 0 || enigmaDelta < 0)
+        ? `<span style="color:#f87171;" title="Modificador de Condição/Enigma (${condSkillDelta + enigmaDelta}d20)">${rawDiceStr}</span>`
+        : rawDiceStr;
       let totalBonus = (parseInt(trainingDegree, 10) || 0) + (sk.otherBonus || sk.other || 0);
       if (sk.loadPenalty && isOverloaded) {
         totalBonus -= 5;
@@ -2783,6 +3273,30 @@
   }
 
   function renderAbilitiesList(char) {
+    const progBtn = document.getElementById('btn-open-progression-modal');
+    if (progBtn) {
+      const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
+      progBtn.style.display = isThreat ? 'none' : 'inline-flex';
+      progBtn.onclick = () => {
+        if (window.ProgressionEngine) {
+          window.ProgressionEngine.openProgressionModal(char, 'trilhas', (updated) => {
+            recalculateCharacterDefenses(updated);
+            saveLocalChar(updated.id, updated);
+            broadcastCharUpdate(updated.id, updated);
+            renderDossier(updated.id);
+          });
+        }
+      };
+    }
+
+    const enigmaBoxP3 = document.getElementById('cris-enigma-widget-p3');
+    if (enigmaBoxP3 && window.BestiaryEngine) {
+      window.BestiaryEngine.renderEnigmaWidget(char, enigmaBoxP3, {
+        isGM: state.mode === 'gm',
+        onUpdate: handleEnigmaUpdatedOnTabletop
+      });
+    }
+
     if (!dom.crisAbilitiesList) return;
     dom.crisAbilitiesList.innerHTML = '';
     const query = state.crisFilters.abilities || '';
@@ -2802,7 +3316,7 @@
 
     abilities.forEach((ab) => {
       const item = document.createElement('div');
-      item.className = 'cris-accordion-card open';
+      item.className = `cris-accordion-card open${ab.disabledByEnigma ? ' is-enigma-disabled' : ''}`;
       const descText = ab.desc || ab.description || '';
       const costText = ab.cost || 'Passiva';
       item.innerHTML = `
@@ -2816,7 +3330,7 @@
         <div class="acc-body">
           <p class="acc-desc-text">${descText}</p>
           <div class="acc-actions">
-            <button class="btn-use-power">⚡ Usar Habilidade</button>
+            <button class="btn-use-power">${ab.disabledByEnigma ? '🚫 Desativada (Enigma Resolvido)' : '⚡ Usar Habilidade'}</button>
           </div>
         </div>
       `;
@@ -2923,65 +3437,64 @@
   }
 
   function renderInventoryStats(char) {
-    const patentName = char.patent || 'Oficial de Operações';
-    const patentObj = (window.CrisEngine && window.CrisEngine.PATENTS_LIMITS && window.CrisEngine.PATENTS_LIMITS[patentName]) || null;
+    const summary = (window.ArsenalEngine && typeof window.ArsenalEngine.computeInventorySummary === 'function')
+      ? window.ArsenalEngine.computeInventorySummary(char)
+      : null;
 
-    const meta = char.inventory_meta || {
-      prestige_points: patentObj ? patentObj.prestige : 15,
-      patent: patentName,
-      credit_limit: patentObj ? patentObj.credits : 'Médio',
-      category_limits: patentObj ? {
-        "1": patentObj.itemsLimit["I"],
-        "2": patentObj.itemsLimit["II"],
-        "3": patentObj.itemsLimit["III"],
-        "4": patentObj.itemsLimit["IV"]
-      } : { "1": 3, "2": 2, "3": 1, "4": 0 }
-    };
+    const patentLabel = summary ? summary.patentLabel : (char.patent || 'Recruta');
+    const prestigeVal = summary ? summary.prestige : (char.prestigePoints ?? 0);
+    const creditVal = summary ? summary.credits : (char.creditsLimit || 'Baixo');
+    const lims = summary ? summary.limits : { I: 2, II: 0, III: 0, IV: 0 };
+    const counts = summary ? summary.counts : { I: 0, II: 0, III: 0, IV: 0 };
 
-    if (dom.invPrestigeVal) dom.invPrestigeVal.textContent = meta.prestige_points ?? (patentObj ? patentObj.prestige : 15);
-    if (dom.invPatentVal) dom.invPatentVal.textContent = meta.patent || patentName;
-    if (dom.invCreditVal) dom.invCreditVal.textContent = meta.credit_limit || (patentObj ? patentObj.credits : 'Médio');
+    if (dom.invPrestigeVal) dom.invPrestigeVal.textContent = prestigeVal;
+    const patentSelect = document.getElementById('inv-patent-select');
+    if (patentSelect) {
+      const opt = Array.from(patentSelect.options).find(o => o.value.toLowerCase() === String(patentLabel).split('(')[0].trim().toLowerCase());
+      if (opt) patentSelect.value = opt.value;
+    } else if (dom.invPatentVal) {
+      dom.invPatentVal.textContent = patentLabel;
+    }
+    if (dom.invCreditVal) dom.invCreditVal.textContent = creditVal;
 
-    const lims = meta.category_limits || (patentObj ? {
-      "1": patentObj.itemsLimit["I"],
-      "2": patentObj.itemsLimit["II"],
-      "3": patentObj.itemsLimit["III"],
-      "4": patentObj.itemsLimit["IV"]
-    } : { "1": 3, "2": 2, "3": 1, "4": 0 });
+    if (dom.limCat1) dom.limCat1.textContent = lims.I ?? 0;
+    if (dom.limCat2) dom.limCat2.textContent = lims.II ?? 0;
+    if (dom.limCat3) dom.limCat3.textContent = lims.III ?? 0;
+    if (dom.limCat4) dom.limCat4.textContent = lims.IV ?? 0;
 
-    if (dom.limCat1) dom.limCat1.textContent = lims["1"] ?? 3;
-    if (dom.limCat2) dom.limCat2.textContent = lims["2"] ?? 2;
-    if (dom.limCat3) dom.limCat3.textContent = lims["3"] ?? 1;
-    if (dom.limCat4) dom.limCat4.textContent = lims["4"] ?? 0;
+    if (dom.curCat1) {
+      dom.curCat1.textContent = counts.I || 0;
+      dom.curCat1.classList.toggle('over-limit', (counts.I || 0) > (lims.I ?? 0));
+    }
+    if (dom.curCat2) {
+      dom.curCat2.textContent = counts.II || 0;
+      dom.curCat2.classList.toggle('over-limit', (counts.II || 0) > (lims.II ?? 0));
+    }
+    if (dom.curCat3) {
+      dom.curCat3.textContent = counts.III || 0;
+      dom.curCat3.classList.toggle('over-limit', (counts.III || 0) > (lims.III ?? 0));
+    }
+    if (dom.curCat4) {
+      dom.curCat4.textContent = counts.IV || 0;
+      dom.curCat4.classList.toggle('over-limit', (counts.IV || 0) > (lims.IV ?? 0));
+    }
 
-    const counts = { "I": 0, "II": 0, "III": 0, "IV": 0 };
-    let currentSlots = 0;
-    (char.inventory || []).forEach(item => {
-      currentSlots += (item.slots || 1);
-      const cat = item.category ? String(item.category).toUpperCase() : 'I';
-      if (counts[cat] !== undefined) counts[cat]++;
-    });
-
-    if (dom.curCat1) dom.curCat1.textContent = counts["I"] || 0;
-    if (dom.curCat2) dom.curCat2.textContent = counts["II"] || 0;
-    if (dom.curCat3) dom.curCat3.textContent = counts["III"] || 0;
-    if (dom.curCat4) dom.curCat4.textContent = counts["IV"] || 0;
-
-    const forVal = char.attributes?.str ?? char.attributes?.FOR ?? 1;
-    const hasMochila = (char.inventory || []).some(i => i.name && i.name.toLowerCase().includes('mochila militar'));
-    const maxCap = window.CrisEngine 
-      ? window.CrisEngine.calcMaxLoad(forVal, hasMochila ? (meta.capacity_bonus || 2) : (meta.capacity_bonus || 0))
-      : (forVal * 5 + (meta.capacity_bonus || 0));
+    const currentSlots = summary ? summary.currentLoad : (char.inventory || []).reduce((s, i) => s + Number(i.slots ?? 1), 0);
+    const maxCap = summary ? summary.maxLoad : (window.CrisEngine ? window.CrisEngine.calcMaxLoad(char) : 5);
 
     char.currentLoad = currentSlots;
     char.maxLoad = maxCap;
 
-    if (dom.invLoadCur) dom.invLoadCur.textContent = currentSlots;
+    const fmtSlots = (v) => String(v).replace('.', ',');
+    if (dom.invLoadCur) dom.invLoadCur.textContent = fmtSlots(currentSlots);
     if (dom.invLoadMax) dom.invLoadMax.textContent = maxCap;
 
     const loadBox = dom.invLoadCur ? dom.invLoadCur.closest('.inv-stat-dual-box') : null;
     if (loadBox) {
       loadBox.classList.toggle('overloaded', currentSlots > maxCap);
+      loadBox.title = currentSlots > maxCap
+        ? `SOBRECARREGADO (${fmtSlots(currentSlots)}/${maxCap} esp. — Limite Absoluto: ${maxCap * 2}): -5 Defesa, -5 em Acrobacia/Crime/Furtividade e -3m deslocamento`
+        : `Carga Normal (${fmtSlots(currentSlots)}/${maxCap} espaços)`;
     }
   }
 
@@ -2990,34 +3503,95 @@
     dom.crisInventoryItems.innerHTML = '';
     const query = state.crisFilters.inventory || '';
 
-    const items = (char.inventory || []).filter(item => {
-      if (!query) return true;
-      return item.name.toLowerCase().includes(query) || (item.desc && item.desc.toLowerCase().includes(query));
-    });
+    const fullInventory = char.inventory || [];
+    const entries = fullInventory
+      .map((item, originalIndex) => ({ item, originalIndex }))
+      .filter(({ item }) => {
+        if (!query) return true;
+        const descTxt = item.description || item.desc || '';
+        return (item.name || '').toLowerCase().includes(query) || descTxt.toLowerCase().includes(query);
+      });
 
-    if (items.length === 0) {
-      dom.crisInventoryItems.innerHTML = '<div class="cris-empty-msg">Nenhum item no inventário.</div>';
+    if (entries.length === 0) {
+      dom.crisInventoryItems.innerHTML = '<div class="cris-empty-msg">Nenhum item no inventário. Clique em "🛡️ Arsenal" para requisitar equipamentos oficiais.</div>';
       return;
     }
 
-    items.forEach((item, originalIndex) => {
+    entries.forEach(({ item, originalIndex }) => {
       const card = document.createElement('div');
       card.className = 'inv-card';
-      if (item.equipped) card.style.borderColor = '#9333ea';
+      if (item.equipped) card.style.borderColor = '#f5c451';
+
+      const defVal = item.defense_bonus ?? item.defenseBonus ?? 0;
+      const slotStr = String(item.slots ?? 1).replace('.', ',');
+      const canAtk = window.ArsenalEngine && window.ArsenalEngine.canItemGenerateAttack(item);
+      const descTxt = item.description || item.desc || '';
 
       card.innerHTML = `
-        <div class="inv-card-left">
-          <span class="inv-card-title">${item.name}</span>
-          <span class="inv-card-sub">
-            Cat. ${item.category || 'I'} • ${item.slots || 1} esp. 
-            ${item.defense_bonus ? `• <span style="color:#60a5fa">+${item.defense_bonus} Def</span>` : ''}
-            ${item.damage ? `• <span style="color:#f87171">${item.damage}</span>` : ''}
-          </span>
+        <div class="inv-card-top-line">
+          <div class="inv-card-left" style="flex:1; min-width:0; cursor:${descTxt ? 'pointer' : 'default'};">
+            <span class="inv-card-title">${item.name}${item.sourceBook === 'sobrevivendo_ao_horror' ? ' <span class="arsenal-badge-sah">SaH</span>' : ''}</span>
+          </div>
+          <label class="inv-card-check" title="${item.equipped ? 'Item Equipado (Clique para Desequipar)' : 'Clique para Equipar'}">
+            <input type="checkbox" class="inv-checkbox" ${item.equipped ? 'checked' : ''}>
+          </label>
         </div>
-        <label class="inv-card-check" title="${item.equipped ? 'Item Equipado (Clique para Desequipar)' : 'Clique para Equipar'}">
-          <input type="checkbox" class="inv-checkbox" ${item.equipped ? 'checked' : ''}>
-        </label>
+        <div class="inv-card-bottom-line">
+          <span class="inv-card-sub">
+            Cat. ${item.category ?? '0'} • ${slotStr} esp.
+            ${defVal ? `• <span style="color:#60a5fa">+${defVal} Def</span>` : ''}
+            ${item.damage ? `• <span style="color:#f87171">${item.damage}${item.critRange ? ` (${item.critRange}/x${item.critMult || 2})` : ''}</span>` : ''}
+          </span>
+          <div class="inv-card-mini-actions">
+            <button type="button" class="btn-inv-mini btn-inv-bench" title="Bancada: Modificações & Maldições">⚙️</button>
+            ${canAtk ? `<button type="button" class="btn-inv-mini btn-inv-atk" title="Sincronizar Ataque na Aba Combate">⚔️</button>` : ''}
+            <button type="button" class="btn-inv-mini danger btn-inv-del" title="Remover do Inventário">🗑️</button>
+          </div>
+        </div>
+        ${descTxt ? `<div class="inv-card-desc-expand" style="display:none; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.08); font-size:10.5px; color:#9ca3af; white-space:pre-line;"></div>` : ''}
       `;
+
+      const descEl = card.querySelector('.inv-card-desc-expand');
+      if (descEl) {
+        descEl.textContent = descTxt;
+        card.querySelector('.inv-card-left').addEventListener('click', () => {
+          descEl.style.display = descEl.style.display === 'none' ? 'block' : 'none';
+        });
+      }
+
+      card.querySelector('.btn-inv-bench').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.ArsenalEngine) {
+          window.ArsenalEngine.openWorkbenchForInventoryItem(char, originalIndex);
+        }
+      });
+
+      const atkBtn = card.querySelector('.btn-inv-atk');
+      if (atkBtn) {
+        atkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.ArsenalEngine) {
+            window.ArsenalEngine.upsertLinkedAttackOnCharacter(char, item);
+            renderAttacksList(char);
+            saveLocalChar(char.id, char);
+            broadcastCharUpdate(char.id, char);
+          }
+        });
+      }
+
+      card.querySelector('.btn-inv-del').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const removed = char.inventory.splice(originalIndex, 1)[0];
+        if (removed && removed.id && Array.isArray(char.attacks)) {
+          char.attacks = char.attacks.filter(a => a.linkedItemId !== removed.id);
+          renderAttacksList(char);
+        }
+        recalculateCharacterDefenses(char);
+        renderCrisPage1(char);
+        renderCrisPage4(char);
+        saveLocalChar(char.id, char);
+        broadcastCharUpdate(char.id, char);
+      });
 
       const chk = card.querySelector('.inv-checkbox');
       chk.addEventListener('change', (e) => {
@@ -3070,7 +3644,9 @@
 
     recalculateCharacterDefenses(char);
     renderCrisPage1(char);
-    renderInventoryList(char);
+    renderCrisPage4(char);
+    saveLocalChar(char.id, char);
+    broadcastCharUpdate(char.id, char);
 
     if (state.canvasEngine) {
       const tok = state.canvasEngine.tokens.find(t => t.character_id === char.id);
@@ -3081,55 +3657,113 @@
   }
 
   function recalculateCharacterDefenses(char) {
+    if (window.ProgressionEngine && typeof window.ProgressionEngine.applyPassivePowerBonuses === 'function') {
+      window.ProgressionEngine.applyPassivePowerBonuses(char);
+    }
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
     const agiVal = char.attributes?.dex ?? char.attributes?.AGI ?? 1;
+    const fortSkill = (char.skills || []).find(s => s.name.toLowerCase() === 'fortitude');
+    const fortBonus = (fortSkill && (fortSkill.bonus || 0) >= 5) ? ((fortSkill.bonus || 0) + (fortSkill.otherBonus || 0)) : 0;
+    const reflSkill = (char.skills || []).find(s => s.name.toLowerCase() === 'reflexos');
+    const reflBonus = (reflSkill && (reflSkill.bonus || 0) >= 5) ? ((reflSkill.bonus || 0) + (reflSkill.otherBonus || 0)) : 0;
+
+    const condMods = window.TokenConditionsModule ? window.TokenConditionsModule.getModifiersForCharacter(char) : null;
+    const condDefPenalty = condMods ? (condMods.defenseMod || 0) : 0;
+
+    if (isThreat) {
+      // Se BestiaryEngine estiver presente, re-aplica o estado de Enigma para pegar a Defesa fixa canônica limpa antes de somar condição
+      if (window.BestiaryEngine && typeof window.BestiaryEngine.applyEnigmaState === 'function') {
+        window.BestiaryEngine.applyEnigmaState(char);
+      }
+      const fixedThreatDef = Number(char.defense) || (10 + agiVal);
+      char.defense = Math.max(0, fixedThreatDef + condDefPenalty);
+      char.block = fortBonus;
+      char.dodge = condMods?.autoFailReflexos ? char.defense : (char.defense + reflBonus);
+      const dpBadge = window.BestiaryEngine ? window.BestiaryEngine.formatDisturbingPresenceBadge(char) : null;
+      const condSuffix = condDefPenalty ? ` • Cond. ${condDefPenalty} (${condMods.defenseSource})` : '';
+      char._defCalcLabel = dpBadge && dpBadge.hasPresence
+        ? `Defesa Fixa • Presença ${dpBadge.label} (${dpBadge.damage})${condSuffix}`
+        : `Defesa Fixa (${char.threat || 'Realidade'})${condSuffix}`;
+      return;
+    }
+
     let equipDefBonus = 0;
     let equipBlockBonus = 0;
 
     (char.inventory || []).forEach(item => {
       if (item.equipped) {
-        if (item.defense_bonus) equipDefBonus += item.defense_bonus;
+        const dBonus = parseInt(item.defense_bonus ?? item.defenseBonus ?? 0, 10) || 0;
+        equipDefBonus += dBonus;
         if (item.block_bonus) equipBlockBonus += item.block_bonus;
+        if (item.catalogId === 'bracadeira_reforcada') equipBlockBonus += 2;
       }
     });
 
-    const fortSkill = (char.skills || []).find(s => s.name.toLowerCase() === 'fortitude');
-    const fortBonus = fortSkill ? (fortSkill.bonus || 0) : 0;
-    const reflSkill = (char.skills || []).find(s => s.name.toLowerCase() === 'reflexos');
-    const reflBonus = reflSkill ? (reflSkill.bonus || 0) : 0;
+    // Regra de Sobrecarga (OPRPG p. 51): -5 na Defesa quando currentLoad > maxLoad
+    const invSum = window.ArsenalEngine ? window.ArsenalEngine.computeInventorySummary(char) : null;
+    const overloadPenalty = (invSum ? invSum.isOverloaded : ((char.currentLoad || 0) > (char.maxLoad || 5))) ? -5 : 0;
+    const powerDefBonus = Number(char._powerBonusDefense) || 0;
+    const totalExtraDef = (char.bonusDefense || 0) + powerDefBonus + overloadPenalty + condDefPenalty;
 
     if (window.CrisEngine) {
       const defObj = window.CrisEngine.calcDefenses(
         agiVal,
         equipDefBonus,
-        char.bonusDefense || 0,
+        totalExtraDef,
         fortBonus + equipBlockBonus,
-        reflBonus
+        condMods?.autoFailReflexos ? 0 : reflBonus
       );
       char.defense = defObj.defense;
       char.block = defObj.block;
       char.dodge = defObj.evade;
       char.equip_defense_bonus = equipDefBonus;
     } else {
-      const baseDef = 10 + agiVal + equipDefBonus;
+      const baseDef = 10 + agiVal + equipDefBonus + totalExtraDef;
       char.defense = baseDef;
       char.equip_defense_bonus = equipDefBonus;
-      char.dodge = baseDef + reflBonus;
+      char.dodge = baseDef + (condMods?.autoFailReflexos ? 0 : reflBonus);
       char.block = fortBonus + equipBlockBonus;
     }
+
+    const parts = [`10 + AGI ${agiVal}`, `Equip ${equipDefBonus}`];
+    if (powerDefBonus) parts.push(`Poderes +${powerDefBonus}`);
+    if (overloadPenalty) parts.push(`Carga ${overloadPenalty}`);
+    if (condDefPenalty) parts.push(`${condMods.defenseSource} ${condDefPenalty}`);
+    char._defCalcLabel = `= ${parts.join(' + ').replace(/\+ -/g, '- ')}`;
   }
 
   function updateCrisVitalsDisplay(char) {
     if (!char) return;
-    const maxHp = char.max_hp || 1;
-    const maxSan = char.max_san || 1;
-    const maxPe = char.max_pe || 1;
+    const isHorror = (state.activeGameMode === 'sobrevivendo_ao_horror');
+    const usePdOnly = Boolean(isHorror && char.isPdOn);
 
-    const curHp = Math.max(0, char.hp ?? 0);
-    const curSan = Math.max(0, char.san ?? 0);
-    const curPe = Math.max(0, char.pe ?? 0);
+    const sanLabel = document.querySelector('.metric-lbl-san, .cris-bar-group:nth-child(2) .cris-bar-title');
+    const sanBarBox = document.querySelector('.cris-bar-group:nth-child(2) .cris-vital-bar');
+    const peGroup = document.querySelector('.cris-bar-group:nth-child(3)');
+    if (sanLabel) sanLabel.textContent = usePdOnly ? '💠 DETERMINAÇÃO (PD)' : 'SANIDADE';
+    if (sanBarBox) sanBarBox.classList.toggle('bar-pd', usePdOnly);
+    if (peGroup) peGroup.style.display = usePdOnly ? 'none' : '';
 
+    const maxHp = char.max_hp || char.maxPv || 1;
+    const curHp = Math.max(0, char.hp ?? char.currentPv ?? 0);
     if (dom.fillVida) dom.fillVida.style.width = `${Math.min(100, Math.max(0, (curHp / maxHp) * 100))}%`;
     if (dom.textVida) dom.textVida.textContent = `${curHp} / ${maxHp}`;
+
+    if (usePdOnly) {
+      const maxPd = char.maxPd || (window.SahSubsystemsEngine ? window.SahSubsystemsEngine.calcMaxPd(char) : 8);
+      char.maxPd = maxPd;
+      const curPd = Math.max(0, char.currentPd ?? char.pd ?? maxPd);
+      char.currentPd = curPd;
+      char.pd = curPd;
+      if (dom.fillSan) dom.fillSan.style.width = `${Math.min(100, Math.max(0, (curPd / maxPd) * 100))}%`;
+      if (dom.textSan) dom.textSan.textContent = `${curPd} / ${maxPd}`;
+      return;
+    }
+
+    const maxSan = char.max_san || char.maxSan || 1;
+    const maxPe = char.max_pe || char.maxPe || 1;
+    const curSan = Math.max(0, char.san ?? char.currentSan ?? 0);
+    const curPe = Math.max(0, char.pe ?? char.currentPe ?? 0);
 
     if (dom.fillSan) dom.fillSan.style.width = `${Math.min(100, Math.max(0, (curSan / maxSan) * 100))}%`;
     if (dom.textSan) dom.textSan.textContent = `${curSan} / ${maxSan}`;
@@ -3166,18 +3800,39 @@
         char.deathMode = false;
         char.isDead = false;
       }
+    } else if (state.activeGameMode === 'sobrevivendo_ao_horror' && char.isPdOn && (stat === 'san' || stat === 'pe' || stat === 'pd')) {
+      const maxPd = char.maxPd || (window.SahSubsystemsEngine ? window.SahSubsystemsEngine.calcMaxPd(char) : 8);
+      char.maxPd = maxPd;
+      const prevPd = char.currentPd ?? char.pd ?? maxPd;
+      char.currentPd = Math.max(0, Math.min(maxPd, prevPd + delta));
+      char.pd = char.currentPd;
+      if (char.currentPd === 0 && delta < 0 && stat === 'san' && window.SahSubsystemsEngine) {
+        const fx = window.SahSubsystemsEngine.rollFearEffect2d10(char);
+        if (fx) {
+          addBattleLogEntry(char.name, 'roll-ritual', `😱 EFEITO DE MEDO (2d10 = ${fx.effectiveRoll}): ${fx.effect.name}`, `${fx.effect.desc}`, `2d10=${fx.effectiveRoll}`, false);
+          showToast(`😱 <strong>${char.name}</strong> chegou a 0 PD! Efeito de Medo: <strong>${fx.effect.name}</strong>`, 'warning');
+        }
+      }
     } else if (stat === 'san') {
       const maxSan = char.max_san || char.maxSan || 1;
       char.san = Math.max(0, Math.min(maxSan, (char.san ?? 0) + delta));
       char.currentSan = char.san;
       if (char.san === 0 && delta < 0) {
-        char.madnessMarks = char.madnessMarks || [false, false, false];
-        const nextIdx = char.madnessMarks.indexOf(false);
-        if (nextIdx !== -1) {
-          char.madnessMarks[nextIdx] = true;
-        }
-        if (char.madnessMarks.every(m => m)) {
-          char.madnessMode = true;
+        if (state.activeGameMode === 'sobrevivendo_ao_horror' && window.SahSubsystemsEngine) {
+          const fx = window.SahSubsystemsEngine.rollFearEffect2d10(char);
+          if (fx) {
+            addBattleLogEntry(char.name, 'roll-ritual', `😱 EFEITO DE MEDO (2d10 = ${fx.effectiveRoll}): ${fx.effect.name}`, `${fx.effect.desc}`, `2d10=${fx.effectiveRoll}`, false);
+            showToast(`😱 <strong>${char.name}</strong> chegou a 0 SAN! Efeito de Medo: <strong>${fx.effect.name}</strong>`, 'warning');
+          }
+        } else {
+          char.madnessMarks = char.madnessMarks || [false, false, false];
+          const nextIdx = char.madnessMarks.indexOf(false);
+          if (nextIdx !== -1) {
+            char.madnessMarks[nextIdx] = true;
+          }
+          if (char.madnessMarks.every(m => m)) {
+            char.madnessMode = true;
+          }
         }
       }
     } else if (stat === 'pe') {
@@ -3978,6 +4633,29 @@
       });
 
       logDiceMessage(formatCrisAttackRollHtml(res, char, atk));
+
+      // Etapa 6: Ataque vs. Defesa + Reações Especiais contra o Token Alvo marcado no mapa!
+      if (window.TabletopTacticsEngine && state.canvasEngine?.targetedTokenId) {
+        const tgtTok = state.canvasEngine.tokens.find(t =>
+          t.id === state.canvasEngine.targetedTokenId || t.character_id === state.canvasEngine.targetedTokenId
+        );
+        const tgtChar = tgtTok ? state.data?.characters?.[tgtTok.character_id] : null;
+        if (tgtChar && tgtChar.id !== char.id) {
+          recalculateCharacterDefenses(tgtChar);
+          const dmgTotal = res.damageRoll ? (Number(res.damageRoll.total) || 0) : 0;
+          window.TabletopTacticsEngine.openDefenseReactionModal(
+            char,
+            tgtChar,
+            res.totalAttack,
+            dmgTotal,
+            Boolean(res.isCritical),
+            (counterChar) => {
+              const meleeAtk = (counterChar.attacks || []).find(a => /luta|corpo/i.test(`${a.skillUsed || a.skill || ''} ${a.type || ''}`)) || counterChar.attacks?.[0];
+              if (meleeAtk) rollAttackAction(counterChar, meleeAtk);
+            }
+          );
+        }
+      }
       return;
     }
 
@@ -4064,27 +4742,78 @@
   }
 
   function handleUseAbility(char, ability) {
-    const costMatch = (ability.cost || '0 PE').match(/(\d+)\s*PE/i);
-    const peCost = costMatch ? parseInt(costMatch[1], 10) : 0;
-    const curPe = (char.currentPe !== undefined ? Number(char.currentPe) : Number(char.pe)) || 0;
-
-    if (peCost > 0 && curPe < peCost) {
-      alert(`Pontos de Esforço insuficientes! ${char.name} possui ${curPe} PE, mas "${ability.name}" exige ${peCost} PE.`);
+    if (ability && ability.disabledByEnigma) {
+      showToast(`🚫 A habilidade <strong>${ability.name.replace(/^🚫\s*/, '')}</strong> foi desativada porque o Enigma de Medo de ${char.name} foi resolvido!`, 'warning');
       return;
     }
 
-    const newPe = Math.max(0, curPe - peCost);
-    char.pe = newPe;
-    char.currentPe = newPe;
-    updateCrisVitalsDisplay(char);
-    saveLocalChar(char.id, char);
-    broadcastCharUpdate(char.id, char);
-
-    // C.R.I.S Automation hooks (Sangue de Ferro, Calejado, Potencial Aprimorado, Mobilidade Acrobática, etc.)
+    const condMods = window.TokenConditionsModule ? window.TokenConditionsModule.getModifiersForCharacter(char) : { extraPeCost: 0 };
+    const usePdPool = Boolean(state.activeGameMode === 'sobrevivendo_ao_horror' && char.isPdOn);
+    const resLabel = usePdPool ? 'PD' : 'PE';
+    let peCost = 0;
     let autoMessage = '';
-    const abId = (ability.name || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
-    if (window.CrisEngine && window.CrisEngine.AUTOMATIONS_MAP && window.CrisEngine.AUTOMATIONS_MAP[abId]) {
-      autoMessage = `<br><span style="color:#60a5fa; font-size:11px;">⚙️ Automação C.R.I.S ativa para "${ability.name}"</span>`;
+
+    // Paridade completa com o motor PowerAutomations (arma Ataque Especial, Mão Pesada, Perito, etc. também na Mesa!)
+    if (window.PowerAutomations && typeof window.PowerAutomations.activatePower === 'function') {
+      const outcome = window.PowerAutomations.activatePower(char, ability, condMods, {
+        alertFn: (m) => alert(m),
+        renderVitals: () => { updateCrisVitalsDisplay(char); renderCrisPage1(char); },
+        renderDefenses: () => { recalculateCharacterDefenses(char); renderCrisPage1(char); },
+        renderAttacks: () => renderAttacksList(char),
+        renderSkills: () => renderSkillsRows(char),
+        broadcastVitals: () => broadcastCharUpdate(char.id, char),
+        saveChar: () => saveLocalChar(char.id, char),
+        showToast: (t, s) => showToast(`<strong>${t}</strong>${s ? ' — ' + s : ''}`, 'info')
+      });
+      if (!outcome || !outcome.handled) return;
+      if (outcome.modalOpened) return;
+      peCost = outcome.spentPe || 0;
+      if (outcome.toastSub) {
+        autoMessage = `<br><span style="color:#60a5fa; font-size:11px;">⚙️ ${outcome.toastSub}</span>`;
+      }
+      // Se estiver em modo PD, espelha o desconto de PE para PD
+      if (usePdPool && peCost > 0) {
+        char.currentPe = Math.min(char.maxPe || 999, (Number(char.currentPe ?? char.pe) || 0) + peCost);
+        char.pe = char.currentPe;
+        char.currentPd = Math.max(0, (Number(char.currentPd ?? char.pd) || 0) - peCost);
+        char.pd = char.currentPd;
+        updateCrisVitalsDisplay(char);
+        saveLocalChar(char.id, char);
+        broadcastCharUpdate(char.id, char);
+      }
+    } else {
+      const costMatch = (ability.cost || '0 PE').match(/(\d+)\s*PE/i);
+      peCost = costMatch ? parseInt(costMatch[1], 10) : 0;
+      if (peCost > 0 && condMods && condMods.extraPeCost > 0) peCost += condMods.extraPeCost;
+      const curPe = usePdPool
+        ? (Number(char.currentPd ?? char.pd ?? 0) || 0)
+        : ((char.currentPe !== undefined ? Number(char.currentPe) : Number(char.pe)) || 0);
+
+      if (peCost > 0 && curPe < peCost) {
+        alert(`Pontos de ${usePdPool ? 'Determinação' : 'Esforço'} insuficientes! ${char.name} possui ${curPe} ${resLabel}, mas "${ability.name}" exige ${peCost} ${resLabel}.`);
+        return;
+      }
+
+      const newPe = Math.max(0, curPe - peCost);
+      if (usePdPool) {
+        char.currentPd = newPe;
+        char.pd = newPe;
+      } else {
+        char.pe = newPe;
+        char.currentPe = newPe;
+      }
+      updateCrisVitalsDisplay(char);
+      saveLocalChar(char.id, char);
+      broadcastCharUpdate(char.id, char);
+    }
+
+    // Etapa 6: Rastreador Automático de Limite de PE por Turno (peTurn)
+    if (peCost > 0 && window.TabletopTacticsEngine) {
+      const peSt = window.TabletopTacticsEngine.recordPeTurnSpend(char, peCost);
+      if (peSt && peSt.exceeded) {
+        showToast(`⚠️ <strong>Limite de PE/Turno excedido</strong> por ${char.name}: <strong>${peSt.spent}/${peSt.limit} ${resLabel}</strong> neste turno!`, 'warning');
+      }
+      renderCrisPage1(char);
     }
 
     if (state.canvasEngine) {
@@ -4095,7 +4824,7 @@
     renderDynamicCams();
 
     const title = `⚡ [${char.name}] ativou ${ability.name}`;
-    const costLabel = peCost > 0 ? `-${peCost} PE` : (ability.cost || 'Passiva');
+    const costLabel = peCost > 0 ? `-${peCost} ${resLabel}` : (ability.cost || 'Passiva');
     const descText = ability.desc || ability.description || '';
     const body = `Custo: <strong>${costLabel}</strong>${autoMessage}<br><em>${descText}</em>`;
 
@@ -4497,7 +5226,7 @@
       if (!char.inventory) char.inventory = [];
       const itemType = document.getElementById('cris-creator-itemtype')?.value || 'Geral';
       const category = document.getElementById('cris-creator-category')?.value || 'I';
-      const slots = parseInt(document.getElementById('cris-creator-slots')?.value, 10) || 1;
+      const slots = parseFloat(document.getElementById('cris-creator-slots')?.value ?? '1');
       const defBonus = parseInt(document.getElementById('cris-creator-defbonus')?.value, 10) || 0;
       const desc = document.getElementById('cris-creator-desc')?.value || '';
 
@@ -4506,14 +5235,18 @@
         name,
         type: itemType,
         category,
-        slots,
+        slots: isNaN(slots) ? 1 : slots,
         defense_bonus: defBonus,
+        defenseBonus: defBonus,
         equipped: false,
-        desc
+        desc,
+        description: desc
       });
-      renderInventoryList(char);
+      renderCrisPage4(char);
     }
 
+    saveLocalChar(char.id, char);
+    broadcastCharUpdate(char.id, char);
     closeCrisCreatorModal();
   }
   // ----------------------------------------------------
@@ -4697,7 +5430,7 @@
 
       const avatarSrc = m.isGM 
         ? 'assets/thumbnails/senhor_verissimo.webp' 
-        : (m.character?.image || m.character?.portrait || 'assets/thumbnails/arthur_cervero.webp');
+        : (m.character?.image || m.character?.portrait || 'assets/thumbnails/elemento_medo.webp');
       
       const roleBadge = m.isGM 
         ? '<span class="peer-role-pill role-gm">👑 MESTRE</span>' 
@@ -4725,7 +5458,7 @@
 
       row.innerHTML = `
         <div class="peer-avatar-wrap">
-          <img class="peer-avatar-img" src="${avatarSrc}" alt="${m.userName}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'" />
+          <img class="peer-avatar-img" src="${avatarSrc}" alt="${m.userName}" onerror="this.src='assets/thumbnails/elemento_medo.webp'" />
           <span class="peer-online-dot"></span>
         </div>
         <div class="peer-info-col">
@@ -4807,7 +5540,7 @@
         const playerObj = Object.assign({
           id: m.characterId || ('peer_' + m.clientId),
           name: charFromStore.name || m.userName || 'Investigador',
-          image: charFromStore.image || charFromStore.sheetPictureURL || 'assets/thumbnails/arthur_cervero.webp',
+          image: charFromStore.image || charFromStore.sheetPictureURL || 'assets/thumbnails/elemento_medo.webp',
           hp: charFromStore.hp ?? charFromStore.currentPv ?? 20,
           max_hp: charFromStore.max_hp ?? charFromStore.maxPv ?? 20,
           san: charFromStore.san ?? charFromStore.currentSan ?? 20,
@@ -4985,7 +5718,7 @@
       const isThisMe = (m.clientId === state.myClientId);
       const char = isMaster ? null : (state.data.characters[m.characterId] || m.character);
       const name = isMaster ? 'Mestre' : (char?.name || m.userName || 'Agente');
-      const avatar = isMaster ? 'assets/thumbnails/senhor_verissimo.webp' : (char?.image || char?.sheetPictureURL || 'assets/thumbnails/arthur_cervero.webp');
+      const avatar = isMaster ? 'assets/thumbnails/senhor_verissimo.webp' : (char?.image || char?.sheetPictureURL || 'assets/thumbnails/elemento_medo.webp');
       const playerId = isMaster ? 'master' : (m.characterId || m.clientId);
 
       const isMuted = isThisMe
@@ -4998,7 +5731,7 @@
       chip.setAttribute('data-player-id', playerId);
       chip.title = `${name} (${isMuted ? 'Mudo' : 'Falando'}) - Toque para abrir chamada de câmeras`;
       chip.innerHTML = `
-        <img class="m-cams-chip-avatar" src="${avatar}" alt="${name}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'">
+        <img class="m-cams-chip-avatar" src="${avatar}" alt="${name}" onerror="this.src='assets/thumbnails/elemento_medo.webp'">
         <span class="m-cams-chip-name">${name.split(' ')[0]}</span>
         <span class="m-cams-chip-mic">${isMuted ? '🔇' : '🎙️'}</span>
       `;
@@ -5113,7 +5846,7 @@
           ${hasActiveVideo ? `
             <video class="meet-tile-video-feed" autoplay playsinline muted></video>
           ` : `
-            <img class="meet-tile-avatar-backdrop" src="${player.image || 'assets/thumbnails/arthur_cervero.webp'}" alt="${player.name}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'">
+            <img class="meet-tile-avatar-backdrop" src="${player.image || 'assets/thumbnails/elemento_medo.webp'}" alt="${player.name}" onerror="this.src='assets/thumbnails/elemento_medo.webp'">
           `}
         </div>
 
@@ -5325,8 +6058,14 @@
     const query = (dom.spawnTokenSearch.value || '').toLowerCase().trim();
     const activeCatBtn = document.querySelector('.spawn-cat-btn.active');
     const selectedCat = activeCatBtn ? activeCatBtn.getAttribute('data-cat') : 'all';
+    const activeSystemBook = window.BestiaryEngine ? window.BestiaryEngine.getActiveSystemBook(state) : 'ordem_1_3';
 
     const list = Object.values(state.data.characters).filter(c => {
+      if (c.hiddenFromBestiary) return false;
+      // Isolamento Estrito de Sistema (Ordem 1.3 vs Sobrevivendo ao Horror)
+      if (window.BestiaryEngine && !window.BestiaryEngine.isThreatAllowedInSystem(c, activeSystemBook)) {
+        return false;
+      }
       // Category filter
       if (selectedCat !== 'all') {
         const charCat = c.category || 'player';
@@ -5338,7 +6077,8 @@
       }
       // Query search
       if (query) {
-        const txt = `${c.name} ${c.class || ''} ${c.patent || ''} ${c.origin || ''} ${c.track || ''}`.toLowerCase();
+        const sahTag = c.sourceBook === 'sobrevivendo_ao_horror' ? 'sah sobrevivendo ao horror' : '';
+        const txt = `${c.name} ${c.class || ''} ${c.patent || ''} ${c.threat || ''} vd ${c.vd ?? ''} ${c.element || ''} ${c.size || ''} ${c.origin || ''} ${c.track || ''} ${sahTag}`.toLowerCase();
         if (!txt.includes(query)) return false;
       }
       return true;
@@ -5352,11 +6092,17 @@
     list.forEach(c => {
       const card = document.createElement('div');
       card.className = 'spawn-token-card';
+      const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(c) : (c.category === 'enemy' || c.category === 'boss');
+      const fallbackThumb = isThreat ? 'assets/thumbnails/elemento_medo.webp' : 'assets/thumbnails/elemento_medo.webp';
+      const sahBadge = (isThreat && c.sourceBook === 'sobrevivendo_ao_horror') ? ' <span class="bestiary-sah-badge">SaH</span>' : '';
+      const subLine = isThreat
+        ? `${c.element || 'Ameaça'} • ${c.threat || ('VD ' + (c.vd ?? 0))} • ${c.size || 'Médio'}`
+        : `${c.class || 'Token'} • ${c.patent || ''}`;
       card.innerHTML = `
-        <img class="spawn-card-avatar" src="${c.image || 'assets/thumbnails/arthur_cervero.webp'}" alt="${c.name}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'">
-        <span class="spawn-card-name">${c.name}</span>
-        <span class="spawn-card-sub">${c.class || 'Token'} • ${c.patent || ''}</span>
-        <span class="spawn-card-stats">PV: ${c.hp ?? 0}/${c.max_hp ?? 0} • DEF: ${c.defense ?? 10}</span>
+        <img class="spawn-card-avatar" src="${c.image || fallbackThumb}" alt="${c.name}" onerror="this.src='${fallbackThumb}'">
+        <span class="spawn-card-name">${c.name}${sahBadge}</span>
+        <span class="spawn-card-sub">${subLine}</span>
+        <span class="spawn-card-stats">PV: ${c.hp ?? c.currentPv ?? 0}/${c.max_hp ?? c.maxPv ?? 0} • DEF: ${c.defense ?? 10}</span>
         <button class="spawn-btn-act">➕ Inserir no Mapa</button>
       `;
 
@@ -5385,14 +6131,11 @@
       posY = state.canvasEngine.snapToGrid(center.y + offset);
     }
 
-    const isBoss = (char.category === 'boss' || char.subtype === 'boss' || char.is_boss);
-    const isProp = (char.category === 'prop');
-    let size = 60;
-    if (isBoss) {
-      size = (char.size === 'Enorme' ? 180 : 120);
-    } else if (isProp) {
-      size = char.size || 60;
-    }
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
+    const fallbackThumb = isThreat ? 'assets/thumbnails/elemento_medo.webp' : 'assets/thumbnails/elemento_medo.webp';
+    const size = window.BestiaryEngine
+      ? window.BestiaryEngine.resolveTokenSizePx(char)
+      : ((char.category === 'boss' || char.is_boss) ? 120 : 60);
 
     const newToken = {
       id: `token_${char.id}_${Date.now()}`,
@@ -5404,13 +6147,16 @@
       x: posX,
       y: posY,
       size: size,
-      image: char.image || 'assets/thumbnails/arthur_cervero.webp',
+      image: char.image || fallbackThumb,
       hp: char.hp !== undefined ? char.hp : (char.currentPv || 50),
       max_hp: char.max_hp !== undefined ? char.max_hp : (char.maxPv || 50),
       san: char.san !== undefined ? char.san : (char.currentSan || 0),
       max_san: char.max_san !== undefined ? char.max_san : (char.maxSan || 0),
       pe: char.pe !== undefined ? char.pe : (char.currentPe || 0),
-      max_pe: char.max_pe !== undefined ? char.max_pe : (char.maxPe || 0)
+      max_pe: char.max_pe !== undefined ? char.max_pe : (char.maxPe || 0),
+      enigmaActive: Boolean(window.BestiaryEngine && window.BestiaryEngine.hasActiveEnigmaConfig(char)),
+      enigmaSolved: Boolean(char.enigmaSolved),
+      conditions: Array.isArray(char.conditions) ? [...char.conditions] : []
     };
 
     state.canvasEngine.tokens.push(newToken);
@@ -5436,6 +6182,11 @@
     const snapY = state.canvasEngine.snapToGrid(center.y);
 
     const isHiddenLayer = state.canvasEngine.activeLayer === 'gm_hidden';
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(char) : (char.category === 'enemy' || char.category === 'boss');
+    const fallbackThumb = isThreat ? 'assets/thumbnails/elemento_medo.webp' : 'assets/thumbnails/elemento_medo.webp';
+    const resolvedSize = window.BestiaryEngine
+      ? window.BestiaryEngine.resolveTokenSizePx(char)
+      : ((char.category === 'boss') ? 120 : 60);
 
     const newToken = {
       id: `token_${char.id}_${Date.now()}`,
@@ -5446,14 +6197,17 @@
       visible_to_players: !isHiddenLayer,
       x: snapX,
       y: snapY,
-      size: (char.category === 'boss') ? 80 : 60,
-      image: char.image || 'assets/thumbnails/arthur_cervero.webp',
-      hp: char.hp,
-      max_hp: char.max_hp,
-      san: char.san,
-      max_san: char.max_san,
-      pe: char.pe,
-      max_pe: char.max_pe
+      size: resolvedSize,
+      image: char.image || fallbackThumb,
+      hp: char.hp ?? char.currentPv ?? 0,
+      max_hp: char.max_hp ?? char.maxPv ?? 0,
+      san: char.san ?? char.currentSan ?? 0,
+      max_san: char.max_san ?? char.maxSan ?? 0,
+      pe: char.pe ?? char.currentPe ?? 0,
+      max_pe: char.max_pe ?? char.maxPe ?? 0,
+      enigmaActive: Boolean(window.BestiaryEngine && window.BestiaryEngine.hasActiveEnigmaConfig(char)),
+      enigmaSolved: Boolean(char.enigmaSolved),
+      conditions: Array.isArray(char.conditions) ? [...char.conditions] : []
     };
 
     state.canvasEngine.tokens.push(newToken);
@@ -6410,6 +7164,10 @@
     loadActiveScenario(true);
     const modeName = state.activeGameMode === 'sobrevivendo_ao_horror' ? 'Sobrevivendo ao Horror' : 'Modo Comum';
     logDiceMessage(`📂 Campanha alterada para: <strong>${camp ? camp.name : campaignId}</strong> (${modeName})`);
+    renderFolderCategory(state.activeDossierCategory || 'player');
+    if (dom.modalSpawnToken && dom.modalSpawnToken.classList.contains('active')) {
+      renderSpawnTokenGrid();
+    }
     if (state.crisBroadcastChannel) {
       state.crisBroadcastChannel.postMessage({
         type: 'CAMPAIGN_CHANGED',
@@ -7040,6 +7798,12 @@
 
     dom.tcmHeaderName.textContent = `${token.name} (${token.hp}/${token.max_hp} PV)`;
     dom.tcmVisText.textContent = token.visible_to_players ? 'Ocultar dos Jogadores' : 'Revelar para Jogadores';
+    const dpBtn = document.getElementById('tcm-disturbing-presence');
+    if (dpBtn) {
+      const ch = state.data?.characters?.[token.character_id];
+      const hasDp = Boolean(state.mode === 'gm' && ch && window.TabletopTacticsEngine?.parseDisturbingPresence(ch));
+      dpBtn.style.display = hasDp ? 'flex' : 'none';
+    }
     syncTokenShapeButtons(token);
   }
 
@@ -7857,7 +8621,7 @@
                 class: 'Especialista',
                 origin: 'Investigador',
                 hp: 20, max_hp: 20, san: 20, max_san: 20, pe: 5, max_pe: 5, defense: 12,
-                image: 'assets/thumbnails/arthur_cervero.webp'
+                image: 'assets/thumbnails/elemento_medo.webp'
               };
             }
             // Spawna o token do jogador conectado no canvas se ainda não estiver no mapa
@@ -7876,7 +8640,7 @@
                   x: spawn.x + (Math.random() * 40 - 20),
                   y: spawn.y + (Math.random() * 40 - 20),
                   size: 64,
-                  image: c.image || c.sheetPictureURL || 'assets/thumbnails/arthur_cervero.webp',
+                  image: c.image || c.sheetPictureURL || 'assets/thumbnails/elemento_medo.webp',
                   hp: c.hp || c.currentPv || 20,
                   max_hp: c.max_hp || c.maxPv || 20,
                   san: c.san || c.currentSan || 20,
@@ -7997,6 +8761,14 @@
         await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
       } catch (err) {
         console.warn('Erro ao adicionar ICE Candidate:', err);
+      }
+      return;
+    }
+
+    // Etapa 7: Sincronização do Estado Dinâmico da Membrana
+    if (msg.type === 'MEMBRANE_STATE_UPDATE' && msg.membraneState) {
+      if (typeof setMembraneState === 'function') {
+        setMembraneState(msg.membraneState, false);
       }
       return;
     }
@@ -8246,6 +9018,32 @@
       return;
     }
 
+    // 8.5 Sincronização em tempo real de ficha atualizada (Inventário, Enigma de Medo, Ataques, etc.)
+    if (msg.type === 'UPDATE_CHARACTER' && msg.charId && msg.character) {
+      if (state.data && state.data.characters) {
+        if (!state.data.characters[msg.charId]) {
+          state.data.characters[msg.charId] = msg.character;
+        } else {
+          mergeCrisCharacterData(state.data.characters[msg.charId], msg.character);
+        }
+        const updatedChar = state.data.characters[msg.charId];
+        if (state.canvasEngine && Array.isArray(state.canvasEngine.tokens)) {
+          const hasEnigma = window.BestiaryEngine ? window.BestiaryEngine.hasActiveEnigmaConfig(updatedChar) : Boolean(updatedChar.enigmaOfFear);
+          state.canvasEngine.tokens.forEach(tok => {
+            if (tok.character_id === msg.charId) {
+              tok.enigmaActive = hasEnigma;
+              tok.enigmaSolved = Boolean(updatedChar.enigmaSolved);
+            }
+          });
+          state.canvasEngine.render();
+        }
+        if (state.activeDossierId === msg.charId) {
+          renderDossier(msg.charId);
+        }
+      }
+      return;
+    }
+
     // 9. Modular extensions dispatch hook
     if (Array.isArray(window.TabletopMessageHandlers)) {
       window.TabletopMessageHandlers.forEach(handler => {
@@ -8472,6 +9270,155 @@
     });
   }
 
+  // ----------------------------------------------------
+  // ETAPA 7: MODO COMPANION 4G, TAP-TO-MOVE, MEMBRANA & AURAS
+  // ----------------------------------------------------
+  function setCompanion4gMode(enabled, switchToSheetOnMobile = true) {
+    const on = Boolean(enabled);
+    state.companion4gMode = on;
+    document.body.classList.toggle('companion-4g-mode', on);
+    try { localStorage.setItem('ordo_companion_4g_mode', on ? '1' : '0'); } catch (_) {}
+
+    const btn = document.getElementById('btn-companion-mode');
+    if (btn) btn.classList.toggle('active', on);
+
+    if (state.canvasEngine && typeof state.canvasEngine.setCompanion4gMode === 'function') {
+      state.canvasEngine.setCompanion4gMode(on);
+    }
+
+    // Desliga track de vídeo local para economizar banda 4G (mantém microfone/áudio intactos)
+    if (on && state.mediaStream) {
+      state.mediaStream.getVideoTracks().forEach(t => { t.enabled = false; });
+      state.isCamActive = false;
+    }
+
+    if (on && switchToSheetOnMobile && window.innerWidth <= 960 && typeof state.setMobileTab === 'function') {
+      state.setMobileTab('sheet');
+    }
+  }
+
+  function setTapToMoveMode(enabled) {
+    const on = Boolean(enabled);
+    state.tapToMoveEnabled = on;
+    try { localStorage.setItem('ordo_tap_to_move_mode', on ? '1' : '0'); } catch (_) {}
+
+    const btn = document.getElementById('btn-tap-to-move');
+    if (btn) btn.classList.toggle('active', on);
+
+    if (state.canvasEngine && typeof state.canvasEngine.setTapToMoveMode === 'function') {
+      state.canvasEngine.setTapToMoveMode(on);
+    }
+  }
+
+  function setMembraneState(membraneKey, broadcast = true) {
+    const polish = window.OrdoMobilePolish;
+    const key = (polish && polish.MEMBRANE_STATES[membraneKey]) ? membraneKey : 'estavel';
+    state.membraneState = key;
+    if (state.data) state.data.membrane_state = key;
+    try { localStorage.setItem('ordo_membrane_state', key); } catch (_) {}
+
+    const meta = polish ? polish.applyMembraneStateDOM(key) : { label: key, icon: '🌀', desc: '' };
+
+    if (broadcast) {
+      broadcastSocketAction({
+        type: 'MEMBRANE_STATE_UPDATE',
+        membraneState: key
+      });
+      if (typeof addBattleLogEntry === 'function') {
+        addBattleLogEntry(
+          'MEMBRANA',
+          'system',
+          `${meta.icon} Estado da Membrana: ${meta.label}`,
+          meta.desc || '',
+          null,
+          false,
+          true,
+          false
+        );
+      }
+    }
+  }
+
+  function syncTokenElementalAuras() {
+    if (!state.canvasEngine || !state.data || !state.data.characters) return;
+    let changed = false;
+    state.canvasEngine.tokens.forEach(tok => {
+      const ch = tok.character_id ? state.data.characters[tok.character_id] : null;
+      const affinity = ch?.affinity || ch?.afinidade || tok.affinity || null;
+      const sustained = ch?.sustainedElement || tok.sustainedElement || null;
+      if (tok.affinity !== affinity) {
+        tok.affinity = affinity;
+        changed = true;
+      }
+      if (tok.sustainedElement !== sustained) {
+        tok.sustainedElement = sustained;
+        changed = true;
+      }
+    });
+    if (changed) state.canvasEngine.requestRender();
+  }
+
+  function initEtapa7MobileAndPolish() {
+    // 1. Modo Companion 4G
+    const btn4g = document.getElementById('btn-companion-mode');
+    if (btn4g) {
+      btn4g.addEventListener('click', () => {
+        const next = !state.companion4gMode;
+        setCompanion4gMode(next, true);
+        if (typeof showToast === 'function') {
+          showToast(
+            next
+              ? '📶 Modo Companion 4G ativo: texturas do mapa e câmeras de vídeo pausadas.'
+              : '🗺️ Modo Completo restaurado: texturas de mapa e câmeras reativadas.',
+            'info'
+          );
+        }
+      });
+    }
+    try {
+      const saved4g = localStorage.getItem('ordo_companion_4g_mode') === '1';
+      if (saved4g) setCompanion4gMode(true, false);
+    } catch (_) {}
+
+    // 2. Tap-to-Move (Movimento por Toque Duplo)
+    const btnTap = document.getElementById('btn-tap-to-move');
+    if (btnTap) {
+      btnTap.addEventListener('click', () => {
+        const next = !state.tapToMoveEnabled;
+        setTapToMoveMode(next);
+        if (typeof showToast === 'function') {
+          showToast(
+            next
+              ? '👆 Movimento por Toque ativo: selecione um token e toque na célula de destino (2x para confirmar).'
+              : '✋ Movimento por Toque desativado (arraste livre).',
+            'info'
+          );
+        }
+      });
+    }
+    try {
+      const savedTap = localStorage.getItem('ordo_tap_to_move_mode') === '1';
+      if (savedTap) setTapToMoveMode(true);
+    } catch (_) {}
+
+    // 3. Estado Dinâmico da Membrana
+    const memSel = document.getElementById('membrane-state-select');
+    if (memSel) {
+      memSel.addEventListener('change', () => {
+        setMembraneState(memSel.value, true);
+      });
+    }
+    let initialMembrane = state.data?.membrane_state || 'estavel';
+    try {
+      const savedMem = localStorage.getItem('ordo_membrane_state');
+      if (savedMem) initialMembrane = savedMem;
+    } catch (_) {}
+    setMembraneState(initialMembrane, false);
+
+    // 4. Auras Elementais nos Tokens
+    syncTokenElementalAuras();
+  }
+
   // Expose for debugging, C.R.I.S automation, and automated verification
   window.tabletopApp = {
     state,
@@ -8493,7 +9440,11 @@
     setCallPreset,
     toggleCallMember,
     getActiveCallMembers,
-    isHumanPlayerCharacter
+    isHumanPlayerCharacter,
+    setCompanion4gMode,
+    setTapToMoveMode,
+    setMembraneState,
+    syncTokenElementalAuras
   };
 
   window.state = state;
@@ -8505,6 +9456,33 @@
   window.rollDebilitatingInjury = rollDebilitatingInjury;
   window.switchCampaign = switchCampaign;
   window.broadcastSocketAction = broadcastSocketAction;
+
+  // Ponte oficial para o módulo ArsenalEngine (Etapa 2)
+  window.ArsenalHostBridge = {
+    getCharacter() {
+      return state.data && state.data.characters ? state.data.characters[state.activeDossierId] : null;
+    },
+    onCharacterUpdated(char) {
+      if (!char) return;
+      recalculateCharacterDefenses(char);
+      renderCrisPage1(char);
+      renderCrisPage4(char);
+      renderAttacksList(char);
+      saveLocalChar(char.id, char);
+      broadcastCharUpdate(char.id, char);
+      if (state.canvasEngine) {
+        const tok = state.canvasEngine.tokens.find(t => t.character_id === char.id);
+        if (tok) tok.defense = char.defense;
+        state.canvasEngine.render();
+      }
+    },
+    openManualItemModal() {
+      openCrisCreatorModal('item');
+    },
+    showFeedback(msg) {
+      logDiceMessage(`<div class="log-system-note" style="color:#f5c451; font-size:11.5px;">${msg}</div>`);
+    }
+  };
   window.addBattleLogEntry = addBattleLogEntry;
   window.showToast = showToast;
   window.changeCharacterVital = changeCharacterVital;
@@ -8512,6 +9490,17 @@
   window.showCrisRollToast = showCrisRollToast;
   window.rollAttackAction = rollAttackAction;
   window.isGM = () => Boolean(state.isAuthorizedGM && state.mode === 'gm');
+  window.refreshActiveDossierConditions = function (charId) {
+    if (!state.data || !state.data.characters) return;
+    const targetId = charId || state.activeDossierId;
+    const ch = state.data.characters[targetId];
+    if (!ch) return;
+    recalculateCharacterDefenses(ch);
+    if (state.activeDossierId === targetId) {
+      renderCrisPage1(ch);
+      renderSkillsRows(ch);
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

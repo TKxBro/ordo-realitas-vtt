@@ -168,7 +168,11 @@
               <span class="section-sub">Dossiês biométricos, rituais conhecidos e estabilidade da membrana por agente.</span>
             </div>
           </div>
-          <div class="section-actions">
+          <div class="section-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="btn-open-cris-import-modal" class="btn-ordo-secondary" style="border-color:rgba(163,71,255,0.45);color:#d7a8ff;" title="Puxar ficha do crisordemparanormal.com">
+              <span class="material-symbols-outlined">cloud_download</span>
+              <span>Importar do C.R.I.S</span>
+            </button>
             <button id="btn-open-creator-modal" class="btn-ordo-secondary stitch-btn-recruit">
               <span class="material-symbols-outlined">person_add</span>
               <span>+ Recrutar Novo Agente / Criar Ficha</span>
@@ -349,9 +353,14 @@
               Carregue um arquivo <code>.ordo-profile.json</code> exportado anteriormente para restaurar seu perfil, fichas completas e operações diretamente no servidor.
             </p>
             <input type="file" id="welcome-import-backup-file" accept=".json,application/json" style="display:none;">
-            <button type="button" id="btn-welcome-import-backup" class="btn-ordo-primary" style="padding:10px 20px;">
-              <span class="material-symbols-outlined" style="font-size:18px;">folder_open</span> Selecionar Arquivo de Backup (.json)
-            </button>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" id="btn-welcome-import-backup" class="btn-ordo-primary" style="padding:10px 20px;">
+                <span class="material-symbols-outlined" style="font-size:18px;">folder_open</span> Selecionar Arquivo de Backup (.json)
+              </button>
+              <button type="button" id="btn-vault-open-cris-import" class="btn-ordo-secondary" style="padding:10px 18px;border-color:rgba(163,71,255,0.45);color:#d7a8ff;">
+                <span class="material-symbols-outlined" style="font-size:18px;">cloud_download</span> Importar Ficha do C.R.I.S
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1041,7 +1050,15 @@
         <!-- Renderizado dinamicamente via JS -->
       </div>
 
-      <div class="modal-footer-bar">
+      <div class="modal-footer-bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-dossier-edit-portraits" class="btn-ordo-secondary" style="border-color:rgba(236,194,70,0.45);color:#ecc246;">
+            <span class="material-symbols-outlined" style="font-size:16px;">photo_camera</span> Alterar Retratos (Estados)
+          </button>
+          <button type="button" id="btn-dossier-open-sheet" class="btn-ordo-primary">
+            <span class="material-symbols-outlined" style="font-size:16px;">assignment</span> Abrir Ficha Completa
+          </button>
+        </div>
         <button type="button" id="btn-close-dossier-footer" class="btn-ordo-secondary">Fechar Dossiê</button>
       </div>
     </div>
@@ -1252,6 +1269,196 @@
       <div class="modal-footer-bar">
         <button type="button" id="btn-close-tunnel-dialog" class="btn-ordo-secondary">Fechar</button>
         <button type="button" id="btn-save-tunnel" class="btn-ordo-primary">Salvar Configuração</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 7: IMPORTADOR DE FICHAS DO C.R.I.S (crisordemparanormal.com)
+       ======================================================================== -->
+  <div id="modal-cris-import" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 680px;">
+      <div class="modal-header-bar">
+        <div class="modal-title-group">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined" style="color:#d7a8ff;">cloud_download</span>
+            <h2 class="modal-title">IMPORTADOR C.R.I.S // ORDO REALITAS</h2>
+          </div>
+          <span class="modal-sub">PUXAR FICHA OFICIAL DO CRISORDEMPARANORMAL.COM PARA O NOSSO VTT</span>
+        </div>
+        <button id="btn-close-cris-import" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div class="stitch-vault-tabs" style="margin-bottom:16px;">
+          <button type="button" class="stitch-vault-tab active" data-cris-tab="url" id="tab-cris-url">
+            <span class="material-symbols-outlined" style="font-size:16px;">link</span> 1. Puxar por Link Público
+          </button>
+          <button type="button" class="stitch-vault-tab" data-cris-tab="bookmarklet" id="tab-cris-bookmarklet">
+            <span class="material-symbols-outlined" style="font-size:16px;">bolt</span> 2. Bookmarklet (1 Clique) &amp; JSON
+          </button>
+        </div>
+
+        <!-- PANE 1: URL PÚBLICA -->
+        <div id="cris-pane-url" class="stitch-vault-pane active">
+          <p style="font-size:12.5px;color:#9ba3b5;line-height:1.5;margin:0 0 12px;">
+            Cole o link completo da ficha no C.R.I.S (ex: <code>https://crisordemparanormal.com/agente/AbCdEf...</code>) ou apenas o ID do agente. Se a ficha for privada, use a aba <strong>Bookmarklet &amp; JSON</strong>.
+          </p>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="cris-import-url-input">LINK OU ID DA FICHA NO C.R.I.S</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="cris-import-url-input" class="form-input-text" placeholder="https://crisordemparanormal.com/agente/..." style="flex:1;">
+              <button type="button" id="btn-cris-fetch-url" class="btn-ordo-primary" style="white-space:nowrap;">
+                <span class="material-symbols-outlined" style="font-size:16px;">search</span> Buscar Ficha
+              </button>
+            </div>
+          </div>
+          <div id="cris-url-status" style="display:none;padding:10px 12px;border-radius:6px;font-size:12px;line-height:1.45;margin-top:8px;"></div>
+        </div>
+
+        <!-- PANE 2: BOOKMARKLET & JSON -->
+        <div id="cris-pane-bookmarklet" class="stitch-vault-pane">
+          <div style="background:rgba(163,71,255,0.08);border:1px solid rgba(163,71,255,0.28);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:700;color:#e3c4ff;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+              <span class="material-symbols-outlined" style="font-size:16px;">star</span>
+              EXPORTADOR DE 1 CLIQUE (FUNCIONA ATÉ EM FICHAS PRIVADAS)
+            </div>
+            <p style="font-size:12px;color:#b8c0d2;line-height:1.45;margin:0 0 10px;">
+              Arraste o botão roxo abaixo para a <strong>barra de favoritos</strong> do seu navegador. Depois, abra qualquer ficha no <code>crisordemparanormal.com</code> e clique no favorito para baixar o <code>.cris.json</code> e copiar o JSON automaticamente!
+            </p>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <a id="cris-bookmarklet-link" href="#" draggable="true" class="btn-ordo-primary" style="background:linear-gradient(135deg,#8b2fe6,#641bb5);border-color:#a347ff;text-decoration:none;cursor:grab;font-size:12px;padding:7px 14px;">
+                ⚡ Exportar C.R.I.S
+              </a>
+              <button type="button" id="btn-copy-cris-bookmarklet" class="btn-ordo-secondary" style="font-size:12px;padding:7px 12px;">
+                <span class="material-symbols-outlined" style="font-size:15px;">content_copy</span> Copiar Script (Console F12)
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label class="form-label" for="cris-import-json-textarea" style="margin:0;">COLAR JSON EXPORTADO DO C.R.I.S</label>
+              <div>
+                <input type="file" id="cris-import-json-file" accept=".json,application/json" style="display:none;">
+                <button type="button" id="btn-cris-pick-json-file" class="btn-ordo-secondary" style="font-size:11px;padding:4px 10px;">
+                  <span class="material-symbols-outlined" style="font-size:14px;">upload_file</span> Carregar .cris.json
+                </button>
+              </div>
+            </div>
+            <textarea id="cris-import-json-textarea" class="form-input-text" rows="6" placeholder='{"name": "Arthur Cervero", "attributes": {...}, ...}' style="font-family:var(--font-mono);font-size:11.5px;resize:vertical;min-height:110px;"></textarea>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" id="btn-cris-import-json-submit" class="btn-ordo-primary">
+              <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span> Importar Ficha para Meus Agentes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-close-cris-import-footer" class="btn-ordo-secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 8: EDITOR DE RETRATOS DO AGENTE (PADRÃO + ESTADOS GERAIS)
+       ======================================================================== -->
+  <div id="modal-agent-portraits" class="lobby-modal-backdrop">
+    <div class="lobby-modal-window" style="max-width: 680px;">
+      <div class="modal-header-bar">
+        <div class="modal-title-group">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined" style="color:#ecc246;">photo_camera</span>
+            <h2 class="modal-title" id="agent-portraits-title">RETRATOS DO AGENTE</h2>
+          </div>
+          <span class="modal-sub">IMAGEM PADRÃO E ESTADOS REATIVOS (FERIDO, MORRENDO, PERTURBADO, ENLOUQUECENDO)</span>
+        </div>
+        <button id="btn-close-agent-portraits" class="btn-close-modal" title="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <input type="file" id="lobby-portrait-file-picker" accept="image/*" style="display:none;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Normal / Padrão -->
+          <div style="display:flex;gap:12px;align-items:center;background:rgba(15,20,30,0.65);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;">
+            <img id="lobby-preview-pic-normal" src="assets/thumbnails/arthur_cervero.webp" alt="Normal" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.15);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <label class="form-label" for="lobby-input-pic-normal" style="margin-bottom:4px;">PADRÃO / NORMAL (&gt;50% PV e SAN)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="lobby-input-pic-normal" class="form-input-text" placeholder="URL ou caminho da imagem padrão" style="flex:1;">
+                <button type="button" class="btn-ordo-secondary btn-lobby-upload-portrait" data-state="normal" style="white-space:nowrap;padding:6px 12px;">
+                  <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Enviar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ferido -->
+          <div style="display:flex;gap:12px;align-items:center;background:rgba(15,20,30,0.65);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;">
+            <img id="lobby-preview-pic-hurt" src="assets/thumbnails/arthur_cervero.webp" alt="Ferido" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(236,194,70,0.35);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <label class="form-label" for="lobby-input-pic-hurt" style="margin-bottom:4px;color:#ecc246;">FERIDO / MACHUCADO (&le;50% PV)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="lobby-input-pic-hurt" class="form-input-text" placeholder="Opcional (usa a padrão se vazio)" style="flex:1;">
+                <button type="button" class="btn-ordo-secondary btn-lobby-upload-portrait" data-state="hurt" style="white-space:nowrap;padding:6px 12px;">
+                  <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Enviar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Morrendo -->
+          <div style="display:flex;gap:12px;align-items:center;background:rgba(15,20,30,0.65);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;">
+            <img id="lobby-preview-pic-dying" src="assets/thumbnails/arthur_cervero.webp" alt="Morrendo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,77,77,0.45);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <label class="form-label" for="lobby-input-pic-dying" style="margin-bottom:4px;color:#ff7676;">MORRENDO (0 PV)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="lobby-input-pic-dying" class="form-input-text" placeholder="Opcional (usa a padrão se vazio)" style="flex:1;">
+                <button type="button" class="btn-ordo-secondary btn-lobby-upload-portrait" data-state="dying" style="white-space:nowrap;padding:6px 12px;">
+                  <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Enviar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perturbado -->
+          <div style="display:flex;gap:12px;align-items:center;background:rgba(15,20,30,0.65);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;">
+            <img id="lobby-preview-pic-disturbed" src="assets/thumbnails/arthur_cervero.webp" alt="Perturbado" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,218,243,0.4);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <label class="form-label" for="lobby-input-pic-disturbed" style="margin-bottom:4px;color:#00daf3;">PERTURBADO (&le;50% SAN)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="lobby-input-pic-disturbed" class="form-input-text" placeholder="Opcional (usa a padrão se vazio)" style="flex:1;">
+                <button type="button" class="btn-ordo-secondary btn-lobby-upload-portrait" data-state="disturbed" style="white-space:nowrap;padding:6px 12px;">
+                  <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Enviar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enlouquecendo -->
+          <div style="display:flex;gap:12px;align-items:center;background:rgba(15,20,30,0.65);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;">
+            <img id="lobby-preview-pic-crazy" src="assets/thumbnails/arthur_cervero.webp" alt="Enlouquecendo" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid rgba(163,71,255,0.45);flex-shrink:0;">
+            <div style="flex:1;min-width:0;">
+              <label class="form-label" for="lobby-input-pic-crazy" style="margin-bottom:4px;color:#d7a8ff;">ENLOUQUECENDO (0 SAN)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="lobby-input-pic-crazy" class="form-input-text" placeholder="Opcional (usa a padrão se vazio)" style="flex:1;">
+                <button type="button" class="btn-ordo-secondary btn-lobby-upload-portrait" data-state="crazy" style="white-space:nowrap;padding:6px 12px;">
+                  <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Enviar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" id="btn-cancel-agent-portraits" class="btn-ordo-secondary">Cancelar</button>
+        <button type="button" id="btn-save-agent-portraits" class="btn-ordo-primary">
+          <span class="material-symbols-outlined" style="font-size:16px;">save</span> Salvar Retratos
+        </button>
       </div>
     </div>
   </div>

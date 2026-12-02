@@ -1405,13 +1405,20 @@
 
       <!-- Footer de Ações Stitch -->
       <div class="card-actions-row stitch-agent-footer">
-        <button class="btn-card-dossier" data-action="dossier" title="Abrir Dossiê C.R.I.S">
+        <button class="btn-card-dossier" data-action="sheet" title="Abrir Ficha Completa Editável" style="background:rgba(0,218,243,0.12);border-color:rgba(0,218,243,0.4);color:#8aefff;">
+          <span class="material-symbols-outlined">assignment</span>
+          <span>Ficha</span>
+        </button>
+        <button class="btn-card-dossier" data-action="dossier" title="Abrir Resumo / Dossiê C.R.I.S">
           <span class="material-symbols-outlined">visibility</span>
-          <span>Dossiê C.R.I.S</span>
+          <span>Dossiê</span>
         </button>
         <button class="btn-card-alloc ${isAllocated ? 'is-allocated' : 'is-free'}" data-action="allocate" title="${isAllocated ? 'Remanejar de Missão' : 'Alocar em Operação Ativa'}">
           <span class="material-symbols-outlined">${isAllocated ? 'sync_alt' : 'add_circle'}</span>
           <span>${isAllocated ? 'Mudar' : 'Alocar'}</span>
+        </button>
+        <button class="btn-card-icon" data-action="portraits" title="Alterar Retratos (Padrão e Estados)">
+          <span class="material-symbols-outlined">photo_camera</span>
         </button>
         <button class="btn-card-icon delete-btn" data-action="delete" title="Arquivar / Excluir Agente">
           <span class="material-symbols-outlined">delete</span>
@@ -1420,6 +1427,11 @@
     `;
 
     // Eventos de Ação do Card
+    card.querySelector('[data-action="sheet"]')?.addEventListener("click", () => {
+      playTacticalBeep("click");
+      openAgentFullSheet(agent);
+    });
+
     card.querySelector('[data-action="dossier"]')?.addEventListener("click", () => {
       playTacticalBeep("click");
       openDossierModal(agent);
@@ -1428,6 +1440,11 @@
     card.querySelector('[data-action="allocate"]')?.addEventListener("click", () => {
       playTacticalBeep("click");
       promptAgentAllocation(agent);
+    });
+
+    card.querySelector('[data-action="portraits"]')?.addEventListener("click", () => {
+      playTacticalBeep("click");
+      openAgentPortraitsModal(agent);
     });
 
     card.querySelector('[data-action="delete"]')?.addEventListener("click", () => {
@@ -3844,6 +3861,10 @@
     document.getElementById("btn-close-tunnel-dialog")?.addEventListener("click", closeTunnelModal);
     document.getElementById("btn-save-tunnel")?.addEventListener("click", saveTunnelConfig);
 
+    // Modal Importador C.R.I.S Actions
+    setupCrisImportModalEvents();
+    setupAgentPortraitsModalEvents();
+
     // Fechamento de modais clicando no backdrop escuro (exceto modal-welcome se ainda não houver perfil!)
     document.querySelectorAll(".lobby-modal-backdrop").forEach(backdrop => {
       backdrop.addEventListener("click", e => {
@@ -3858,6 +3879,327 @@
 
     // Atualiza relógio do ticker a cada 1 segundo
     setInterval(renderTicker, 1000);
+  }
+
+  // =========================================================================
+  // 17B. IMPORTADOR DO C.R.I.S (crisordemparanormal.com -> VTT)
+  // =========================================================================
+
+  function buildCrisBookmarkletCode() {
+    // Script autocontido para rodar na aba do crisordemparanormal.com/agente/<ID>
+    const fnStr = `(async()=>{try{if(!location.hostname.includes("crisordemparanormal")){alert("Abra uma ficha no crisordemparanormal.com primeiro!");return;}const m=location.pathname.match(/\\/agente\\/(?:[^/]+\\/)*([A-Za-z0-9_-]{6,})/);if(!m){alert("Abra a página da ficha de um agente (/agente/...) para exportar.");return;}const id=m[1];let token="";try{token=await new Promise(res=>{const req=indexedDB.open("firebaseLocalStorageDb");req.onerror=()=>res("");req.onsuccess=()=>{try{const db=req.result;if(!db.objectStoreNames.contains("firebaseLocalStorage")){res("");return;}const tx=db.transaction("firebaseLocalStorage","readonly");const st=tx.objectStore("firebaseLocalStorage");const all=st.getAll();all.onsuccess=()=>{const hit=(all.result||[]).find(x=>x&&x.value&&x.value.stsTokenManager&&x.value.stsTokenManager.accessToken);res(hit?hit.value.stsTokenManager.accessToken:"");};all.onerror=()=>res("");}catch(e){res("");}};});}catch(e){}const headers={Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch("https://firestore.googleapis.com/v1/projects/cris-ordem-paranormal/databases/(default)/documents/characters/"+encodeURIComponent(id),{headers});if(!r.ok){alert("Não foi possível ler a ficha (HTTP "+r.status+"). Verifique se você está logado no C.R.I.S.");return;}const doc=await r.json();const unwrap=v=>{if(!v||typeof v!=="object")return v;if("nullValue"in v)return null;if("booleanValue"in v)return Boolean(v.booleanValue);if("integerValue"in v)return parseInt(v.integerValue,10);if("doubleValue"in v)return Number(v.doubleValue);if("stringValue"in v)return String(v.stringValue);if("timestampValue"in v)return String(v.timestampValue);if("arrayValue"in v)return(v.arrayValue&&v.arrayValue.values||[]).map(unwrap);if("mapValue"in v){const o={};const f=(v.mapValue&&v.mapValue.fields)||{};for(const k of Object.keys(f))o[k]=unwrap(f[k]);return o;}return v;};const data=unwrap({mapValue:{fields:doc.fields||{}}});data.crisOriginalId=id;const json=JSON.stringify(data,null,2);try{await navigator.clipboard.writeText(json);}catch(e){}const slug=(data.name||"agente").toLowerCase().replace(/[^a-z0-9]+/gi,"-").replace(/(^-|-$)/g,"");const blob=new Blob([json],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(slug||"agente")+".cris.json";document.body.appendChild(a);a.click();a.remove();alert("Ficha '"+(data.name||id)+"' exportada! Arquivo .cris.json baixado e JSON copiado para a área de transferência.");}catch(err){alert("Erro ao exportar do C.R.I.S: "+(err.message||err));}})();`;
+    return "javascript:" + encodeURIComponent(fnStr);
+  }
+
+  function switchCrisImportTab(tabKey) {
+    document.querySelectorAll("[data-cris-tab]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.crisTab === tabKey);
+    });
+    document.getElementById("cris-pane-url")?.classList.toggle("active", tabKey === "url");
+    document.getElementById("cris-pane-bookmarklet")?.classList.toggle("active", tabKey === "bookmarklet");
+  }
+
+  function openCrisImportModal(initialTab = "url") {
+    const modal = document.getElementById("modal-cris-import");
+    if (!modal) return;
+    const bmLink = document.getElementById("cris-bookmarklet-link");
+    if (bmLink) bmLink.href = buildCrisBookmarkletCode();
+    const statusEl = document.getElementById("cris-url-status");
+    if (statusEl) statusEl.style.display = "none";
+    switchCrisImportTab(initialTab);
+    modal.classList.add("active");
+  }
+
+  function closeCrisImportModal() {
+    document.getElementById("modal-cris-import")?.classList.remove("active");
+  }
+
+  function setCrisUrlStatus(msg, tone = "info") {
+    const el = document.getElementById("cris-url-status");
+    if (!el) return;
+    const palette = {
+      info: { bg: "rgba(0,218,243,0.1)", border: "rgba(0,218,243,0.3)", color: "#8aefff" },
+      error: { bg: "rgba(255,77,77,0.12)", border: "rgba(255,77,77,0.35)", color: "#ffb3b3" },
+      warn: { bg: "rgba(236,194,70,0.12)", border: "rgba(236,194,70,0.35)", color: "#f6df90" },
+      success: { bg: "rgba(46,204,113,0.12)", border: "rgba(46,204,113,0.35)", color: "#9bf0be" }
+    }[tone] || {};
+    el.style.display = "block";
+    el.style.background = palette.bg;
+    el.style.border = `1px solid ${palette.border}`;
+    el.style.color = palette.color;
+    el.innerHTML = msg;
+  }
+
+  function finalizeCrisCharacterImport(rawData) {
+    if (!window.CrisEngine || typeof window.CrisEngine.importFromCrisJson !== "function") {
+      throw new Error("CrisEngine.importFromCrisJson não está disponível.");
+    }
+    const charObj = window.CrisEngine.importFromCrisJson(rawData);
+    state.userCharacters.unshift(charObj);
+    saveUserCharacters();
+    renderAgentsGrid();
+    renderTicker();
+    closeCrisImportModal();
+    playTacticalBeep("success");
+    const sysLbl = charObj.ruleSystem === "sobrevivendo_ao_horror" ? "Sobrevivendo ao Horror" : "Ordem 1.3";
+    showToast(`Ficha <strong>${charObj.name}</strong> (${charObj.className} • ${charObj.nex} • ${sysLbl}) importada do C.R.I.S!`, "success", 5500);
+    return charObj;
+  }
+
+  async function handleCrisFetchUrl() {
+    const input = document.getElementById("cris-import-url-input");
+    const btn = document.getElementById("btn-cris-fetch-url");
+    const urlOrId = (input?.value || "").trim();
+    if (!urlOrId) {
+      setCrisUrlStatus("Cole o link da ficha no C.R.I.S ou o ID do agente.", "warn");
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    setCrisUrlStatus("Consultando ficha pública no C.R.I.S...", "info");
+
+    try {
+      const resp = await fetch("/api/cris/fetch-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ urlOrId })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        if (data.requiresBookmarklet) {
+          setCrisUrlStatus(
+            `${data.error} <button type="button" id="btn-cris-jump-bookmarklet" class="btn-ordo-secondary" style="margin-top:8px;font-size:11px;padding:4px 10px;">Ir para Bookmarklet &amp; JSON</button>`,
+            "warn"
+          );
+          document.getElementById("btn-cris-jump-bookmarklet")?.addEventListener("click", () => {
+            switchCrisImportTab("bookmarklet");
+          });
+        } else {
+          setCrisUrlStatus(data.error || "Não foi possível puxar a ficha.", "error");
+        }
+        return;
+      }
+
+      finalizeCrisCharacterImport(data.rawCharacter);
+    } catch (err) {
+      setCrisUrlStatus(`Erro de conexão: ${err.message || err}`, "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function setupCrisImportModalEvents() {
+    document.getElementById("btn-open-cris-import-modal")?.addEventListener("click", () => openCrisImportModal("url"));
+    document.getElementById("btn-vault-open-cris-import")?.addEventListener("click", () => openCrisImportModal("url"));
+    document.getElementById("btn-close-cris-import")?.addEventListener("click", closeCrisImportModal);
+    document.getElementById("btn-close-cris-import-footer")?.addEventListener("click", closeCrisImportModal);
+
+    document.querySelectorAll("[data-cris-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchCrisImportTab(btn.dataset.crisTab));
+    });
+
+    document.getElementById("btn-cris-fetch-url")?.addEventListener("click", handleCrisFetchUrl);
+    document.getElementById("cris-import-url-input")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleCrisFetchUrl();
+      }
+    });
+
+    document.getElementById("btn-copy-cris-bookmarklet")?.addEventListener("click", async () => {
+      const rawJs = decodeURIComponent(buildCrisBookmarkletCode().replace(/^javascript:/, ""));
+      try {
+        await navigator.clipboard.writeText(rawJs);
+        showToast("Script do exportador copiado! Cole no Console (F12) da aba do C.R.I.S ou salve como favorito.", "success", 4500);
+      } catch (e) {
+        showToast("Não foi possível copiar automaticamente. Arraste o botão roxo para a barra de favoritos.", "warning");
+      }
+    });
+
+    document.getElementById("btn-cris-pick-json-file")?.addEventListener("click", () => {
+      document.getElementById("cris-import-json-file")?.click();
+    });
+
+    document.getElementById("cris-import-json-file")?.addEventListener("change", async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const text = await f.text();
+        const ta = document.getElementById("cris-import-json-textarea");
+        if (ta) ta.value = text;
+        finalizeCrisCharacterImport(text);
+      } catch (err) {
+        showToast(`Arquivo JSON inválido: ${err.message || err}`, "error");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btn-cris-import-json-submit")?.addEventListener("click", () => {
+      const ta = document.getElementById("cris-import-json-textarea");
+      const rawText = (ta?.value || "").trim();
+      if (!rawText) {
+        showToast("Cole o JSON exportado do C.R.I.S ou carregue um arquivo .cris.json.", "warning");
+        return;
+      }
+      try {
+        finalizeCrisCharacterImport(rawText);
+        if (ta) ta.value = "";
+      } catch (err) {
+        showToast(`Erro ao ler JSON do C.R.I.S: ${err.message || err}`, "error");
+      }
+    });
+  }
+
+  // =========================================================================
+  // 17C. FICHA DIRETA NO LOBBY + EDITOR DE RETRATOS (PADRÃO E ESTADOS)
+  // =========================================================================
+
+  function openAgentFullSheet(agent) {
+    if (!agent || !agent.id) return;
+    // Garante que a ficha esteja salva em localStorage antes de abrir tabletop-cris.html
+    try {
+      localStorage.setItem(`cris_char_${agent.id}`, JSON.stringify(agent));
+    } catch (e) {}
+    const campParam = agent.campaignId ? `&campaign=${encodeURIComponent(agent.campaignId)}` : "";
+    const url = `tabletop-cris.html?char=${encodeURIComponent(agent.id)}&folder=sheet&role=gm${campParam}`;
+    window.open(url, "_blank");
+  }
+
+  let _editingPortraitsAgentId = null;
+
+  function openAgentPortraitsModal(agent) {
+    if (!agent) return;
+    _editingPortraitsAgentId = agent.id;
+    const modal = document.getElementById("modal-agent-portraits");
+    if (!modal) return;
+
+    const title = document.getElementById("agent-portraits-title");
+    if (title) title.textContent = `RETRATOS // ${(agent.name || "AGENTE").toUpperCase()}`;
+
+    const fallback = "assets/thumbnails/arthur_cervero.webp";
+    const normal = agent.sheetPictureURL || agent.image || fallback;
+    const map = {
+      normal,
+      hurt: agent.sheetPictureHurtURL || normal,
+      dying: agent.sheetPictureDyingURL || normal,
+      disturbed: agent.sheetPictureDisturbedURL || normal,
+      crazy: agent.sheetPictureCrazyURL || normal
+    };
+
+    Object.entries(map).forEach(([k, val]) => {
+      const inp = document.getElementById(`lobby-input-pic-${k}`);
+      const prev = document.getElementById(`lobby-preview-pic-${k}`);
+      if (inp) inp.value = val || "";
+      if (prev) prev.src = val || fallback;
+    });
+
+    modal.classList.add("active");
+  }
+
+  function closeAgentPortraitsModal() {
+    document.getElementById("modal-agent-portraits")?.classList.remove("active");
+    _editingPortraitsAgentId = null;
+  }
+
+  async function saveAgentPortraitsModal() {
+    const agent = state.userCharacters.find(c => c.id === _editingPortraitsAgentId);
+    if (!agent) return;
+
+    const getVal = id => (document.getElementById(id)?.value || "").trim();
+    const normalUrl = getVal("lobby-input-pic-normal") || agent.sheetPictureURL || agent.image || "assets/thumbnails/arthur_cervero.webp";
+
+    agent.sheetPictureURL = normalUrl;
+    agent.image = normalUrl;
+    agent.sheetPictureHurtURL = getVal("lobby-input-pic-hurt") || normalUrl;
+    agent.sheetPictureDyingURL = getVal("lobby-input-pic-dying") || normalUrl;
+    agent.sheetPictureDisturbedURL = getVal("lobby-input-pic-disturbed") || normalUrl;
+    agent.sheetPictureCrazyURL = getVal("lobby-input-pic-crazy") || normalUrl;
+
+    try {
+      localStorage.setItem(`cris_char_${agent.id}`, JSON.stringify(agent));
+    } catch (e) {}
+
+    saveUserCharacters();
+    fetch("/api/save_character", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ character: agent })
+    }).catch(() => {});
+
+    renderAgentsGrid();
+    if (state.activeDossierChar && state.activeDossierChar.id === agent.id) {
+      openDossierModal(agent);
+    }
+
+    closeAgentPortraitsModal();
+    playTacticalBeep("success");
+    showToast(`Retratos de <strong>${agent.name}</strong> atualizados com sucesso!`, "success");
+  }
+
+  function setupAgentPortraitsModalEvents() {
+    document.getElementById("btn-dossier-open-sheet")?.addEventListener("click", () => {
+      if (state.activeDossierChar) {
+        openAgentFullSheet(state.activeDossierChar);
+      }
+    });
+    document.getElementById("btn-dossier-edit-portraits")?.addEventListener("click", () => {
+      if (state.activeDossierChar) {
+        openAgentPortraitsModal(state.activeDossierChar);
+      }
+    });
+
+    document.getElementById("btn-close-agent-portraits")?.addEventListener("click", closeAgentPortraitsModal);
+    document.getElementById("btn-cancel-agent-portraits")?.addEventListener("click", closeAgentPortraitsModal);
+    document.getElementById("btn-save-agent-portraits")?.addEventListener("click", saveAgentPortraitsModal);
+
+    let activeStateKey = null;
+    const picker = document.getElementById("lobby-portrait-file-picker");
+
+    document.querySelectorAll(".btn-lobby-upload-portrait").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeStateKey = btn.dataset.state;
+        picker?.click();
+      });
+    });
+
+    ["normal", "hurt", "dying", "disturbed", "crazy"].forEach(k => {
+      const inp = document.getElementById(`lobby-input-pic-${k}`);
+      inp?.addEventListener("input", () => {
+        const prev = document.getElementById(`lobby-preview-pic-${k}`);
+        if (prev && inp.value.trim()) prev.src = inp.value.trim();
+      });
+    });
+
+    picker?.addEventListener("change", e => {
+      const f = e.target.files?.[0];
+      if (!f || !activeStateKey) return;
+      const targetState = activeStateKey;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const resp = await fetch("/api/upload_image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataUrl: reader.result })
+          });
+          const data = await resp.json();
+          if (data?.success && data.url) {
+            const inp = document.getElementById(`lobby-input-pic-${targetState}`);
+            const prev = document.getElementById(`lobby-preview-pic-${targetState}`);
+            if (inp) inp.value = data.url;
+            if (prev) prev.src = data.url;
+            showToast("Imagem enviada e pronta para salvar!", "info", 2500);
+          } else {
+            showToast(data?.error || "Falha ao enviar imagem.", "error");
+          }
+        } catch (err) {
+          showToast(`Erro no upload: ${err.message || err}`, "error");
+        }
+      };
+      reader.readAsDataURL(f);
+      e.target.value = "";
+    });
   }
 
   // =========================================================================
@@ -3888,6 +4230,8 @@
       confirmWelcome,
       openCreatorModal,
       closeCreatorModal,
+      openCrisImportModal,
+      closeCrisImportModal,
       goToWizardStep,
       finishRecruitment,
       importCanonicalPresetAgents,

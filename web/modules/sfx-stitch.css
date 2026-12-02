@@ -379,3 +379,277 @@ button[id*="panic"] {
   border-color: #ecc246 !important;
   background: rgba(236, 194, 70, 0.05) !important;
 }
+
+
+/* ============================================================================
+   SFX LISTEN MODE (GERAL vs TESTE DE ESCUTAR / PERCEPÇÃO) — STITCH UI
+   ============================================================================ */
+.sfx-listen-config-box {
+  background: rgba(9, 13, 21, 0.72);
+  border: 1px solid rgba(245, 196, 81, 0.22);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+
+.sfx-listen-mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sfx-lmode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: rgba(17, 24, 39, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sfx-lmode-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sfx-lmode-card:hover {
+  border-color: rgba(245, 196, 81, 0.45);
+}
+
+.sfx-lmode-card.is-selected[data-lmode="general"] {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
+}
+
+.sfx-lmode-card.is-selected[data-lmode="listen"] {
+  background: rgba(245, 196, 81, 0.14);
+  border-color: #f5c451;
+  box-shadow: 0 0 14px rgba(245, 196, 81, 0.18);
+}
+
+.sfx-lmode-head {
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f8fafc;
+}
+
+.sfx-lmode-sub {
+  font-size: 11px;
+  line-height: 1.3;
+  color: #94a3b8;
+}
+
+.sfx-listen-dt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(245, 196, 81, 0.25);
+}
+
+.sfx-dt-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.sfx-dt-input {
+  width: 68px !important;
+  text-align: center;
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+  color: #f5c451 !important;
+  border-color: rgba(245, 196, 81, 0.45) !important;
+}
+
+.sfx-dt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.btn-sfx-dt-preset {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-sfx-dt-preset:hover,
+.btn-sfx-dt-preset.is-active {
+  background: #f5c451;
+  border-color: #f5c451;
+  color: #090c13;
+}
+
+/* Selo de Modo no Pad da Soundboard */
+.sfx-pad-card {
+  position: relative;
+}
+
+.sfx-pad-card.is-listen-pad {
+  border-color: rgba(245, 196, 81, 0.42) !important;
+}
+
+.sfx-pad-mode-pill {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.sfx-pad-mode-pill.general {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+}
+
+.sfx-pad-mode-pill.listen {
+  background: rgba(245, 196, 81, 0.18);
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  color: #f5c451;
+}
+
+/* Toast / Relatório de Escutar (Mestre e Players) */
+.sfx-listen-toast-stack {
+  position: fixed;
+  top: 68px;
+  right: 18px;
+  z-index: 14000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(410px, 92vw);
+  pointer-events: none;
+}
+
+.sfx-listen-report-card {
+  pointer-events: auto;
+  background: rgba(11, 15, 25, 0.96);
+  border: 1px solid rgba(245, 196, 81, 0.48);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.82);
+  overflow: hidden;
+  color: #f1f5f9;
+  font-family: 'Inter', sans-serif;
+}
+
+.sfx-listen-report-card.is-pass {
+  border-color: #10b981;
+}
+
+.sfx-listen-report-card.is-fail {
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.sfx-lrc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sfx-lrc-title {
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f5c451;
+}
+
+.sfx-listen-report-card.is-pass .sfx-lrc-title { color: #34d399; }
+.sfx-listen-report-card.is-fail .sfx-lrc-title { color: #cbd5e1; }
+
+.sfx-lrc-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sfx-lrc-body {
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.sfx-lrc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sfx-lrc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sfx-lrc-row.is-pass {
+  border-left: 3px solid #10b981;
+}
+
+.sfx-lrc-row.is-fail {
+  border-left: 3px solid #64748b;
+  opacity: 0.85;
+}
+
+.sfx-lrc-roll {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.sfx-lrc-pill {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sfx-lrc-pill.pass {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.sfx-lrc-pill.fail {
+  background: rgba(100, 116, 139, 0.22);
+  color: #cbd5e1;
+}
+
+.sfx-lrc-self code {
+  font-family: 'Courier Prime', monospace;
+  color: #f5c451;
+}

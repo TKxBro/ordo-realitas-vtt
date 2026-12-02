@@ -38,10 +38,14 @@ class TabletopCanvas {
     this.fogCanvas = document.createElement('canvas');
     this.fogCtx = this.fogCanvas.getContext('2d');
     this.fogBrushSize = 90;
+    this.fogBrushMode = 'reveal'; // 'reveal' | 'hide'
     this.isFogPainting = false;
+    this._activeFogPaintAction = null;
+    this._lastFogWorld = null;
     this.fogAllRevealed = false;
     this.gmFogStrokes = [];
     this._lastFogBroadcast = 0;
+    this.onFogBrushChanged = null;
 
     // Dragging & Interaction State Machine (Atlas VTT & Roll20)
     this.isPanning = false;
@@ -56,6 +60,25 @@ class TabletopCanvas {
     this.draggedToken = null;
     this.isSpacePressed = false;
     this.lastMouse = { x: 0, y: 0 };
+
+    // Etapa 6: Régua Oficial de Alcances + Templates de Área (Esfera/Cone) + Alvo Tático
+    this.tacticalTool = 'none'; // 'none' | 'ruler' | 'aoe_circle' | 'aoe_cone'
+    this.aoeRadiusMeters = 6; // 6m (4q) padrão de Ordem Paranormal
+    this.isMeasuring = false;
+    this.measureStartWorld = null;
+    this.measureEndWorld = null;
+    this.pinnedTemplates = []; // [{ type: 'circle'|'cone', x, y, endX, endY, radiusMeters }]
+    this.targetedTokenId = null;
+
+    // Etapa 7: Modo Companion 4G (texturas leves) + Movimento por Toque (Tap-to-Move)
+    this.companion4gMode = false;
+    this._pendingMapImageUrl = null;
+    this._lastMapData = null;
+    this.tapToMoveEnabled = false;
+    this.tapMovePreview = null; // { tokenId, x, y, meters, squares, rangeLabel }
+    this._tapStartScreen = null;
+    this._tapMoved = false;
+    this.onTapToMoveChanged = null;
 
     // Image Caching & Token Shape Default ('circle' | 'figure')
     this.imageCache = new Map();
@@ -269,7 +292,22 @@ class TabletopCanvas {
       this.syncPlayerVision(false);
     }
 
-    // Load map image
+    // Load map image (ou adia no Modo Companion 4G para economizar banda/RAM)
+    this._lastMapData = mapData;
+    this._pendingMapImageUrl = mapData.image_url || null;
+    if (this.companion4gMode) {
+      this.mapImage = null;
+      this.centerView();
+      if (this.fogAllRevealed) {
+        this.resetFog(false);
+      } else {
+        this.syncPlayerVision(false);
+      }
+      this.requestRender();
+      if (this.onMapChanged) this.onMapChanged(mapData);
+      return;
+    }
+
     const img = new Image();
     img.src = mapData.image_url;
     img.onload = () => {
@@ -280,8 +318,83 @@ class TabletopCanvas {
       } else {
         this.syncPlayerVision(false);
       }
+      this.requestRender();
       if (this.onMapChanged) this.onMapChanged(mapData);
     };
+  }
+
+  setCompanion4gMode(enabled) {
+    this.companion4gMode = Boolean(enabled);
+    if (this.companion4gMode) {
+      this.mapImage = null;
+      this.requestRender();
+    } else if (this._pendingMapImageUrl) {
+      const img = new Image();
+      img.src = this._pendingMapImageUrl;
+      img.onload = () => {
+        if (!this.companion4gMode) {
+          this.mapImage = img;
+          this.requestRender();
+        }
+      };
+    }
+    this.requestRender();
+  }
+
+  setTapToMoveMode(enabled) {
+    this.tapToMoveEnabled = Boolean(enabled);
+    this.tapMovePreview = null;
+    if (this.onTapToMoveChanged) this.onTapToMoveChanged(this.tapToMoveEnabled);
+    this.requestRender();
+  }
+
+  handleTapToMoveAt(worldX, worldY) {
+    if (!this.tapToMoveEnabled || !this.selectedToken) return false;
+    const tok = this.selectedToken;
+    const canMove = this.isGM || (this.localPlayerId && (tok.character_id === this.localPlayerId || tok.id === 'tok_' + this.localPlayerId));
+    if (!canMove) return false;
+
+    const g = this.gridSize || 60;
+    const target = this.getGridCenter(worldX, worldY, tok.size || g);
+
+    // 2º toque na mesma célula pré-visualizada -> confirma e desliza o token
+    if (this.tapMovePreview && this.tapMovePreview.tokenId === tok.id) {
+      const distToPreview = Math.hypot(target.x - this.tapMovePreview.x, target.y - this.tapMovePreview.y);
+      if (distToPreview <= g * 0.75) {
+        const destX = this.tapMovePreview.x;
+        const destY = this.tapMovePreview.y;
+        this.tapMovePreview = null;
+        this.glideTokenTo(tok, destX, destY, 180);
+        this.requestRender();
+        return true;
+      }
+    }
+
+    // 1º toque -> calcula distância em metros/quadrados e exibe preview tático
+    const tactics = window.TabletopTacticsEngine;
+    let meters = 0;
+    let squares = 0;
+    let rangeLabel = 'Adjacente';
+    if (tactics && typeof tactics.measureDistance === 'function') {
+      const m = tactics.measureDistance(tok.x, tok.y, target.x, target.y, g);
+      meters = m.meters;
+      squares = m.squares;
+      rangeLabel = m.band?.label || 'Curto';
+    } else {
+      squares = Math.max(Math.round(Math.abs(target.x - tok.x) / g), Math.round(Math.abs(target.y - tok.y) / g));
+      meters = Number((squares * 1.5).toFixed(1));
+    }
+
+    this.tapMovePreview = {
+      tokenId: tok.id,
+      x: target.x,
+      y: target.y,
+      meters,
+      squares,
+      rangeLabel
+    };
+    this.requestRender();
+    return true;
   }
 
   loadCustomMapFile(file) {
@@ -390,6 +503,25 @@ class TabletopCanvas {
     ctx.restore();
   }
 
+  paintFogSegment(x0, y0, x1, y1, radius = 90, action = 'reveal_brush') {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const step = Math.max(6, radius * 0.28);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    if (action === 'hide_brush') {
+      this.fogAllRevealed = false;
+    }
+    for (let i = 0; i <= steps; i++) {
+      const t = steps === 0 ? 1 : i / steps;
+      const px = x0 + (x1 - x0) * t;
+      const py = y0 + (y1 - y0) * t;
+      if (action === 'hide_brush') {
+        this.hideFogAt(px, py, radius);
+      } else {
+        this.revealFogAt(px, py, radius);
+      }
+    }
+  }
+
   centerView() {
     this.scale = Math.min(this.width / this.mapWidth, this.height / this.mapHeight) * 0.95;
     this.panX = (this.width - this.mapWidth * this.scale) / 2;
@@ -474,29 +606,37 @@ class TabletopCanvas {
 
       const world = this.screenToWorld(mx, my);
 
-      // 1. Fog Brush Painting Mode (GM only)
-      if (this.isGM && this.activeLayer === 'fog') {
-        this.isFogPainting = true;
-        if (e.button === 0) {
-          this.revealFogAt(world.x, world.y, this.fogBrushSize);
-          const stroke = { action: 'reveal_brush', x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
-          this.gmFogStrokes.push(stroke);
-          if (this.onFogAction) this.onFogAction(stroke);
-        } else if (e.button === 2) {
-          this.fogAllRevealed = false;
-          this.hideFogAt(world.x, world.y, this.fogBrushSize);
-          const stroke = { action: 'hide_brush', x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
-          this.gmFogStrokes.push(stroke);
-          if (this.onFogAction) this.onFogAction(stroke);
-        }
-        return;
-      }
-
-      // 2. Spacebar + Click or Middle Click = Forced Map Pan
+      // 1. Spacebar + Click or Middle Click = Forced Map Pan (works even in Fog / Ruler mode!)
       if (this.isSpacePressed || e.button === 1) {
         this.isPanning = true;
         this.canvas.parentElement.classList.add('grabbing');
         this.canvas.style.cursor = 'grabbing';
+        return;
+      }
+
+      // 1.5 Etapa 6: Régua Oficial de Alcances & Templates de Área (Esfera / Cone)
+      if (this.tacticalTool && this.tacticalTool !== 'none' && e.button === 0) {
+        this.isMeasuring = true;
+        this.measureStartWorld = { x: world.x, y: world.y };
+        this.measureEndWorld = { x: world.x, y: world.y };
+        this.requestRender();
+        return;
+      }
+
+      // 2. Fog Brush Painting Mode (GM only) — Live 60fps render!
+      if (this.isGM && this.activeLayer === 'fog' && (e.button === 0 || e.button === 2)) {
+        const action = (e.button === 2 || e.altKey || this.fogBrushMode === 'hide')
+          ? 'hide_brush'
+          : 'reveal_brush';
+        this.isFogPainting = true;
+        this._activeFogPaintAction = action;
+        this._lastFogWorld = { x: world.x, y: world.y };
+        this.paintFogSegment(world.x, world.y, world.x, world.y, this.fogBrushSize, action);
+        const stroke = { action, x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
+        this.gmFogStrokes.push(stroke);
+        this._lastFogBroadcast = performance.now();
+        if (this.onFogAction) this.onFogAction(stroke);
+        this.requestRender();
         return;
       }
 
@@ -523,8 +663,15 @@ class TabletopCanvas {
           this.draggedToken = null;
           return;
         } else {
+          // Etapa 7: Movimento por Toque (Tap-to-Move) — se ativo e token selecionado, 1º clique pré-visualiza e 2º move!
+          if (this.tapToMoveEnabled && this.selectedToken && this.tacticalTool === 'none') {
+            if (this.handleTapToMoveAt(world.x, world.y)) {
+              return;
+            }
+          }
           // Clique em espaço vazio: limpa seleção e inicia Pan suave do mapa
           this.selectedToken = null;
+          this.tapMovePreview = null;
           this.pendingToken = null;
           this.hasMovedPastThreshold = false;
           this.isDraggingToken = false;
@@ -550,26 +697,37 @@ class TabletopCanvas {
 
       const world = this.screenToWorld(mx, my);
 
+      if (this.isMeasuring && this.tacticalTool !== 'none') {
+        this.measureEndWorld = { x: world.x, y: world.y };
+        this.canvas.style.cursor = 'crosshair';
+        this.requestRender();
+        return;
+      }
+
       if (this.isFogPainting) {
-        const now = performance.now();
-        if (e.buttons === 1) {
-          this.revealFogAt(world.x, world.y, this.fogBrushSize);
-          if (now - this._lastFogBroadcast > 40) {
-            this._lastFogBroadcast = now;
-            const stroke = { action: 'reveal_brush', x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
-            this.gmFogStrokes.push(stroke);
-            if (this.onFogAction) this.onFogAction(stroke);
-          }
-        } else if (e.buttons === 2) {
-          this.fogAllRevealed = false;
-          this.hideFogAt(world.x, world.y, this.fogBrushSize);
-          if (now - this._lastFogBroadcast > 40) {
-            this._lastFogBroadcast = now;
-            const stroke = { action: 'hide_brush', x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
-            this.gmFogStrokes.push(stroke);
-            if (this.onFogAction) this.onFogAction(stroke);
-          }
+        if (e.buttons === 0) {
+          this.isFogPainting = false;
+          this._activeFogPaintAction = null;
+          this._lastFogWorld = null;
+          this.requestRender();
+          return;
         }
+        const action = (e.buttons === 2 || e.altKey)
+          ? 'hide_brush'
+          : (this._activeFogPaintAction || (this.fogBrushMode === 'hide' ? 'hide_brush' : 'reveal_brush'));
+        const prev = this._lastFogWorld || world;
+        this.paintFogSegment(prev.x, prev.y, world.x, world.y, this.fogBrushSize, action);
+        this._lastFogWorld = { x: world.x, y: world.y };
+
+        const now = performance.now();
+        if (now - this._lastFogBroadcast > 32) {
+          this._lastFogBroadcast = now;
+          const stroke = { action, x: Math.round(world.x), y: Math.round(world.y), r: this.fogBrushSize };
+          this.gmFogStrokes.push(stroke);
+          if (this.onFogAction) this.onFogAction(stroke);
+        }
+        this.canvas.style.cursor = 'crosshair';
+        this.requestRender();
         return;
       }
 
@@ -679,6 +837,23 @@ class TabletopCanvas {
       }
 
       // Reset total dos estados de arraste
+      if (this.isMeasuring && this.measureStartWorld && this.measureEndWorld) {
+        if (this.tacticalTool === 'aoe_circle' || this.tacticalTool === 'aoe_cone') {
+          this.pinnedTemplates.push({
+            type: this.tacticalTool === 'aoe_circle' ? 'circle' : 'cone',
+            x: this.measureStartWorld.x,
+            y: this.measureStartWorld.y,
+            endX: this.measureEndWorld.x,
+            endY: this.measureEndWorld.y,
+            radiusMeters: this.aoeRadiusMeters || 6
+          });
+        }
+        this.isMeasuring = false;
+        if (this.tacticalTool !== 'ruler') {
+          this.measureStartWorld = null;
+          this.measureEndWorld = null;
+        }
+      }
       this.pendingToken = null;
       this.hasMovedPastThreshold = false;
       this.isDraggingToken = false;
@@ -686,8 +861,12 @@ class TabletopCanvas {
       this.dragStartPos = null;
       this.isPanning = false;
       this.isFogPainting = false;
+      this._activeFogPaintAction = null;
+      this._lastFogWorld = null;
       this.canvas.parentElement.classList.remove('grabbing');
-      this.canvas.style.cursor = this.isSpacePressed ? 'grab' : 'default';
+      this.canvas.style.cursor = (this.isGM && this.activeLayer === 'fog')
+        ? 'crosshair'
+        : (this.isSpacePressed ? 'grab' : 'default');
       this.requestRender();
     });
 
@@ -769,9 +948,16 @@ class TabletopCanvas {
       }
     });
 
-    // Wheel Zoom
+    // Wheel Zoom (or Alt/Shift + Wheel = Resize Fog Brush when in Fog mode)
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (this.isGM && this.activeLayer === 'fog' && (e.altKey || e.shiftKey)) {
+        const deltaR = e.deltaY < 0 ? 15 : -15;
+        this.fogBrushSize = Math.max(20, Math.min(300, Math.round(this.fogBrushSize + deltaR)));
+        if (this.onFogBrushChanged) this.onFogBrushChanged(this.fogBrushSize, this.fogBrushMode);
+        this.requestRender();
+        return;
+      }
       const rect = this.canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
@@ -844,15 +1030,25 @@ class TabletopCanvas {
             }
           }, 520);
         } else {
-          this.selectedToken = null;
-          this.pendingToken = null;
-          this.hasMovedPastThreshold = false;
-          this.isDraggingToken = false;
-          this.draggedToken = null;
-          this.requestRender();
-          if (this.onTokenSelected) this.onTokenSelected(null);
-          if (this.onTokenTransform) this.onTokenTransform(null);
-          this.isPanning = true;
+          if (this.tapToMoveEnabled && this.selectedToken) {
+            this._tapStartScreen = { x: mx, y: my, worldX: world.x, worldY: world.y };
+            this._tapMoved = false;
+            this.pendingToken = null;
+            this.isPanning = true;
+          } else {
+            this._tapStartScreen = null;
+            this._tapMoved = false;
+            this.selectedToken = null;
+            this.tapMovePreview = null;
+            this.pendingToken = null;
+            this.hasMovedPastThreshold = false;
+            this.isDraggingToken = false;
+            this.draggedToken = null;
+            this.requestRender();
+            if (this.onTokenSelected) this.onTokenSelected(null);
+            if (this.onTokenTransform) this.onTokenTransform(null);
+            this.isPanning = true;
+          }
         }
       } else if (e.touches.length === 2) {
         this.isPanning = false;
@@ -927,6 +1123,10 @@ class TabletopCanvas {
         }
 
         if (this.isPanning) {
+          if (this._tapStartScreen) {
+            const dist = Math.hypot(mx - this._tapStartScreen.x, my - this._tapStartScreen.y);
+            if (dist >= 8) this._tapMoved = true;
+          }
           this.panX += dx;
           this.panY += dy;
           this.requestRender();
@@ -979,8 +1179,12 @@ class TabletopCanvas {
         this.glideTokenTo(tok, center.x, center.y, 120);
         if (this.onTokenMoved) this.onTokenMoved(tok);
         if (this.onTokenTransform) this.onTokenTransform(tok);
+      } else if (this._tapStartScreen && !this._tapMoved && this.tapToMoveEnabled && this.selectedToken) {
+        this.handleTapToMoveAt(this._tapStartScreen.worldX, this._tapStartScreen.worldY);
       }
 
+      this._tapStartScreen = null;
+      this._tapMoved = false;
       this.pendingToken = null;
       this.hasMovedPastThreshold = false;
       this.isDraggingToken = false;
@@ -1034,12 +1238,21 @@ class TabletopCanvas {
       this.panX * dpr, this.panY * dpr
     );
 
-    // 1. Layer 0: Battlemap Background
-    if (this.mapImage && this.mapImage.complete) {
+    // 1. Layer 0: Battlemap Background (Etapa 7: Modo Companion 4G renderiza grid tático leve sem textura pesada)
+    if (!this.companion4gMode && this.mapImage && this.mapImage.complete) {
       ctx.drawImage(this.mapImage, 0, 0, this.mapWidth, this.mapHeight);
     } else {
-      ctx.fillStyle = '#10141a';
+      ctx.fillStyle = this.companion4gMode ? '#0d121a' : '#10141a';
       ctx.fillRect(0, 0, this.mapWidth, this.mapHeight);
+      if (this.companion4gMode) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.font = 'bold 20px Oswald, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MODO COMPANION 4G • TEXTURA DESATIVADA', this.mapWidth / 2, 42);
+        ctx.restore();
+      }
     }
 
     // 2. Layer 1: Tactical Square Grid
@@ -1058,15 +1271,189 @@ class TabletopCanvas {
       ctx.restore();
     }
 
-    // 5. Active GM Fog Brush Cursor
+    // 4.5 Etapa 6: Régua Oficial de Ordem Paranormal & Templates de Área (Esfera / Cone)
+    this.drawTacticalOverlays(ctx);
+
+    // 5. Active GM Fog Brush Cursor (Live 60fps ring + mode tint + center crosshair)
     if (this.isGM && this.activeLayer === 'fog') {
       const world = this.screenToWorld(this.lastMouse.x, this.lastMouse.y);
+      const isHiding = (this._activeFogPaintAction === 'hide_brush') || (!this.isFogPainting && this.fogBrushMode === 'hide');
       ctx.save();
-      ctx.strokeStyle = '#ecc246';
-      ctx.lineWidth = 2 / this.scale;
+      ctx.fillStyle = isHiding
+        ? (this.isFogPainting ? 'rgba(239, 68, 68, 0.24)' : 'rgba(239, 68, 68, 0.11)')
+        : (this.isFogPainting ? 'rgba(34, 211, 238, 0.18)' : 'rgba(236, 194, 70, 0.10)');
+      ctx.strokeStyle = isHiding ? '#f87171' : (this.isFogPainting ? '#22d3ee' : '#ecc246');
+      ctx.lineWidth = (this.isFogPainting ? 2.6 : 2.0) / this.scale;
       ctx.beginPath();
       ctx.arc(world.x, world.y, this.fogBrushSize, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+
+      const ch = 7 / this.scale;
+      ctx.beginPath();
+      ctx.moveTo(world.x - ch, world.y);
+      ctx.lineTo(world.x + ch, world.y);
+      ctx.moveTo(world.x, world.y - ch);
+      ctx.lineTo(world.x, world.y + ch);
+      ctx.lineWidth = 1.5 / this.scale;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  drawTacticalOverlays(ctx) {
+    const tactics = window.TabletopTacticsEngine;
+    const g = this.gridSize || 60;
+
+    const drawSingleAoE = (tpl, isPreview = false) => {
+      const rPx = ((tpl.radiusMeters || 6) / 1.5) * g;
+      const affected = tactics ? tactics.getTokensInAoE(this.tokens, tpl, g) : [];
+      ctx.save();
+      if (tpl.type === 'circle') {
+        ctx.beginPath();
+        ctx.arc(tpl.x, tpl.y, rPx, 0, Math.PI * 2);
+        ctx.fillStyle = isPreview ? 'rgba(249, 115, 22, 0.20)' : 'rgba(239, 68, 68, 0.20)';
+        ctx.strokeStyle = isPreview ? '#fb923c' : '#f87171';
+        ctx.lineWidth = 2.4 / this.scale;
+        ctx.fill();
+        ctx.stroke();
+      } else if (tpl.type === 'cone') {
+        const ang = Math.atan2((tpl.endY ?? tpl.y) - tpl.y, (tpl.endX ?? (tpl.x + 1)) - tpl.x);
+        const half = Math.PI / 6; // 60 graus
+        ctx.beginPath();
+        ctx.moveTo(tpl.x, tpl.y);
+        ctx.arc(tpl.x, tpl.y, rPx, ang - half, ang + half);
+        ctx.closePath();
+        ctx.fillStyle = isPreview ? 'rgba(192, 132, 252, 0.22)' : 'rgba(168, 85, 247, 0.22)';
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.4 / this.scale;
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Destaque nos tokens atingidos
+      affected.forEach(tok => {
+        ctx.beginPath();
+        ctx.arc(tok.x, tok.y, ((tok.size || g) / 2) + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5 / this.scale;
+        ctx.stroke();
+      });
+
+      // Pill de label
+      const label = `${tpl.type === 'cone' ? '🔺 Cone' : '💥 Esfera'} ${tpl.radiusMeters}m (${Math.round(tpl.radiusMeters / 1.5)}q) • ${affected.length} alvo(s)`;
+      ctx.font = `bold ${Math.round(12 / this.scale)}px Oswald, sans-serif`;
+      const tw = ctx.measureText(label).width;
+      const pad = 6 / this.scale;
+      const h = 20 / this.scale;
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.92)';
+      ctx.strokeStyle = '#f5c451';
+      ctx.lineWidth = 1.4 / this.scale;
+      ctx.fillRect(tpl.x - tw / 2 - pad, tpl.y - h / 2, tw + pad * 2, h);
+      ctx.strokeRect(tpl.x - tw / 2 - pad, tpl.y - h / 2, tw + pad * 2, h);
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, tpl.x, tpl.y);
+      ctx.restore();
+    };
+
+    (this.pinnedTemplates || []).forEach(tpl => drawSingleAoE(tpl, false));
+
+    if (this.measureStartWorld && this.measureEndWorld && this.tacticalTool !== 'none') {
+      const s = this.measureStartWorld;
+      const e = this.measureEndWorld;
+      if (this.tacticalTool === 'ruler') {
+        const distPx = Math.hypot(e.x - s.x, e.y - s.y);
+        const info = tactics ? tactics.classifyOrdemRange(distPx, g) : {
+          color: '#f5c451',
+          pillText: `${((distPx / g) * 1.5).toFixed(1)}m`
+        };
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(e.x, e.y);
+        ctx.strokeStyle = info.color;
+        ctx.lineWidth = 3.2 / this.scale;
+        ctx.setLineDash([8 / this.scale, 5 / this.scale]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        [s, e].forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 5 / this.scale, 0, Math.PI * 2);
+          ctx.fillStyle = info.color;
+          ctx.fill();
+        });
+
+        const midX = (s.x + e.x) / 2;
+        const midY = (s.y + e.y) / 2 - 14 / this.scale;
+        ctx.font = `bold ${Math.round(13 / this.scale)}px Oswald, sans-serif`;
+        const tw = ctx.measureText(info.pillText).width;
+        const pad = 7 / this.scale;
+        const ph = 22 / this.scale;
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.94)';
+        ctx.strokeStyle = info.color;
+        ctx.lineWidth = 1.6 / this.scale;
+        ctx.fillRect(midX - tw / 2 - pad, midY - ph / 2, tw + pad * 2, ph);
+        ctx.strokeRect(midX - tw / 2 - pad, midY - ph / 2, tw + pad * 2, ph);
+        ctx.fillStyle = info.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(info.pillText, midX, midY);
+        ctx.restore();
+      } else if (this.tacticalTool === 'aoe_circle' || this.tacticalTool === 'aoe_cone') {
+        drawSingleAoE({
+          type: this.tacticalTool === 'aoe_circle' ? 'circle' : 'cone',
+          x: s.x,
+          y: s.y,
+          endX: e.x,
+          endY: e.y,
+          radiusMeters: this.aoeRadiusMeters || 6
+        }, true);
+      }
+    }
+
+    // Etapa 7: Preview do Movimento por Toque (Tap-to-Move)
+    if (this.tapToMoveEnabled && this.tapMovePreview && this.selectedToken && this.selectedToken.id === this.tapMovePreview.tokenId) {
+      const tok = this.selectedToken;
+      const pv = this.tapMovePreview;
+      const r = (tok.size || g) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tok.x, tok.y);
+      ctx.lineTo(pv.x, pv.y);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3 / this.scale;
+      ctx.setLineDash([7 / this.scale, 5 / this.scale]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ghost ring no destino
+      ctx.beginPath();
+      ctx.arc(pv.x, pv.y, r * 0.92, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6 / this.scale;
+      ctx.fill();
+      ctx.stroke();
+
+      // Pill de distância + confirmação
+      const label = `${pv.meters}m (${pv.squares}q • ${pv.rangeLabel}) — Toque de novo p/ mover`;
+      ctx.font = `bold ${Math.round(12 / this.scale)}px Oswald, sans-serif`;
+      const tw = ctx.measureText(label).width;
+      const pad = 7 / this.scale;
+      const ph = 22 / this.scale;
+      const pillY = pv.y - r - 18 / this.scale;
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.94)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6 / this.scale;
+      ctx.fillRect(pv.x - tw / 2 - pad, pillY - ph / 2, tw + pad * 2, ph);
+      ctx.strokeRect(pv.x - tw / 2 - pad, pillY - ph / 2, tw + pad * 2, ph);
+      ctx.fillStyle = '#bae6fd';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, pv.x, pillY);
       ctx.restore();
     }
   }
@@ -1183,6 +1570,24 @@ class TabletopCanvas {
 
       if (isHidden) {
         ctx.globalAlpha = 0.55;
+      }
+
+      // Etapa 7: Aura Elemental de Afinidade ou Ritual Sustentado
+      const auraSource = tok.sustainedElement || tok.affinity || null;
+      const auraStyle = auraSource && window.OrdoMobilePolish ? window.OrdoMobilePolish.getElementAura(auraSource) : null;
+      if (auraStyle) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius + 7, 0, Math.PI * 2);
+        ctx.fillStyle = auraStyle.secondary;
+        ctx.fill();
+        ctx.strokeStyle = auraStyle.primary;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 4]);
+        ctx.shadowColor = auraStyle.glow;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Movement Range Highlight on Hover or Personal Vision Aura for Local Player's Token
@@ -1423,6 +1828,43 @@ class TabletopCanvas {
           ctx.fillStyle = pct > 0.5 ? '#ffb4ab' : (pct > 0.25 ? '#ecc246' : '#ef4444');
           ctx.fillRect(barX, barY, barW * pct, barH);
         }
+      }
+
+      // Selo Tático de Alvo Marcado (🎯 Ataque vs Defesa)
+      if (this.targetedTokenId && (tok.id === this.targetedTokenId || tok.character_id === this.targetedTokenId)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3 / Math.max(0.5, this.scale);
+        ctx.setLineDash([6 / Math.max(0.5, this.scale), 4 / Math.max(0.5, this.scale)]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = `bold ${Math.round(13 / Math.max(0.5, this.scale))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎯', -radius * 0.78, -radius * 0.78);
+        ctx.restore();
+      }
+
+      // Selo Tático de Enigma de Medo (🔒 Protegido | 🔓 Resolvido / Buffs Desativados)
+      if (tok.enigmaActive) {
+        ctx.save();
+        const badgeR = Math.max(9, Math.min(14, radius * 0.28));
+        const bx = radius * 0.72;
+        const by = -radius * 0.72;
+        ctx.beginPath();
+        ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+        ctx.fillStyle = tok.enigmaSolved ? 'rgba(6, 78, 59, 0.94)' : 'rgba(76, 29, 149, 0.94)';
+        ctx.fill();
+        ctx.strokeStyle = tok.enigmaSolved ? '#34d399' : '#c084fc';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.font = `${Math.round(badgeR * 1.15)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tok.enigmaSolved ? '🔓' : '🔒', bx, by + 0.5);
+        ctx.restore();
       }
 
       ctx.restore();

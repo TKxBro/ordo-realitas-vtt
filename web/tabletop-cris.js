@@ -20,7 +20,7 @@
     propsFilter: "all",
     propsSearch: "",
     playersColsLayout: "auto",
-    currentCharId: "arthur_cervero",
+    currentCharId: "",
     currentChar: null,
     broadcastChannel: null,
     activeTab: "attacks",
@@ -56,22 +56,22 @@
     // Determina papel (Mestre vs Jogador)
     const urlParams = new URLSearchParams(window.location.search);
     const queryRole = urlParams.get("role");
+    const queryChar = urlParams.get("char") || urlParams.get("id");
     const savedRole = localStorage.getItem("tabletop_active_role");
-    state.activeRole = queryRole || savedRole || "gm";
+    state.activeRole = queryRole || (queryChar ? "gm" : savedRole) || "gm";
     const isPlayer = (state.activeRole !== "gm");
 
     if (isPlayer) {
-      state.currentCharId = state.activeRole;
-      state.activeFolder = "sheet";
+      state.currentCharId = queryChar && state.characters[queryChar] ? queryChar : state.activeRole;
+      state.activeFolder = urlParams.get("folder") || "sheet";
     } else {
-      // GM
-      const queryChar = urlParams.get("char") || urlParams.get("id");
+      // GM (ou acesso direto à ficha pelo Lobby via ?char=<id>)
       if (queryChar && state.characters[queryChar]) {
         state.currentCharId = queryChar;
       } else if (Object.keys(state.characters).length > 0) {
         state.currentCharId = Object.keys(state.characters)[0];
       }
-      const queryFolder = urlParams.get("folder") || "players";
+      const queryFolder = urlParams.get("folder") || (queryChar ? "sheet" : "players");
       state.activeFolder = queryFolder;
     }
 
@@ -128,6 +128,8 @@
           updateFolderBadges();
           if (state.activeFolder === "players") {
             renderPlayersFolder();
+          } else if (state.activeFolder === "monsters") {
+            renderMonstersFolder();
           }
         }
         break;
@@ -182,8 +184,14 @@
               Object.assign(state.characters[id], norm);
             }
           }
+          if (window.BestiaryEngine) {
+            window.BestiaryEngine.hydrateThreatsIntoCharactersMap(state.characters, normalizeCharacterData);
+          }
           applyRolePermissions();
           updateFolderBadges();
+          if (state.activeFolder === "monsters") {
+            renderMonstersFolder();
+          }
         }
         break;
 
@@ -283,6 +291,11 @@
       console.warn("Fetch de tabletop_data.json falhou, usando fallbacks locais:", e);
     }
 
+    // Hidratação canônica das 99 Ameaças Oficiais (Livro 1.3 + Sobrevivendo ao Horror)
+    if (window.BestiaryEngine) {
+      window.BestiaryEngine.hydrateThreatsIntoCharactersMap(state.characters, normalizeCharacterData);
+    }
+
     // Hidratação de personagens criados no Lobby (ordo_user_characters)
     try {
       const userCharsSaved = localStorage.getItem("ordo_user_characters");
@@ -311,24 +324,24 @@
       } catch (_) {}
     });
 
-    // Se nenhum personagem carregou (ex: modo arquivo puro offline), cria os canônicos de base
+    // Se nenhum personagem carregou (ex: modo arquivo puro offline), cria um agente neutro de base
     if (Object.keys(state.characters).length === 0) {
-      const arthur = normalizeCharacterData("arthur_cervero", {
-        name: "Arthur Cervero",
-        className: "Especialista",
-        backgroundName: "Músico",
-        nex: "50%",
-        patent: "Agente especial",
-        attributes: { dex: 3, str: 1, int: 3, pre: 4, con: 2 },
-        currentPv: 48,
-        maxPv: 52,
-        currentSan: 55,
-        maxSan: 60,
-        currentPe: 38,
-        maxPe: 45,
-        sheetPictureURL: "assets/thumbnails/arthur_cervero.webp"
+      const placeholder = normalizeCharacterData("novo_agente", {
+        name: "Novo Agente",
+        className: "Combatente",
+        backgroundName: "",
+        nex: "5%",
+        patent: "Recruta",
+        attributes: { dex: 1, str: 1, int: 1, pre: 1, con: 1 },
+        currentPv: 20,
+        maxPv: 20,
+        currentSan: 12,
+        maxSan: 12,
+        currentPe: 2,
+        maxPe: 2,
+        sheetPictureURL: "assets/icon.svg"
       });
-      state.characters["arthur_cervero"] = arthur;
+      state.characters["novo_agente"] = placeholder;
     }
   }
 
@@ -366,11 +379,21 @@
     c.sheetPictureDisturbedURL = raw.sheetPictureDisturbedURL || c.sheetPictureURL;
     c.sheetPictureCrazyURL = raw.sheetPictureCrazyURL || c.sheetPictureURL;
 
-    // Condições
+    // Condições & Progressão
     c.deathMarks = Array.isArray(raw.deathMarks) ? raw.deathMarks : [false, false, false];
     c.madnessMarks = Array.isArray(raw.madnessMarks) ? raw.madnessMarks : [false, false, false];
     c.deathMode = Boolean(raw.deathMode);
     c.madnessMode = Boolean(raw.madnessMode);
+    c.conditions = Array.isArray(raw.conditions) ? [...raw.conditions] : (Array.isArray(c.conditions) ? c.conditions : []);
+    c.track = raw.track || raw.trackName || c.track || "";
+    c.trackName = raw.trackName || raw.track || c.trackName || "";
+    c.affinity = raw.affinity || c.affinity || "";
+    if (raw.isPdOn !== undefined) c.isPdOn = Boolean(raw.isPdOn);
+    if (raw.currentPd !== undefined) c.currentPd = raw.currentPd;
+    if (raw.maxPd !== undefined) c.maxPd = raw.maxPd;
+    if (raw.useExperienceLevel !== undefined) c.useExperienceLevel = Boolean(raw.useExperienceLevel);
+    if (raw.experienceLevel !== undefined) c.experienceLevel = raw.experienceLevel;
+    if (raw.exposureNex !== undefined) c.exposureNex = raw.exposureNex;
 
     // Listas
     c.attacks = Array.isArray(raw.attacks) ? raw.attacks : [];
@@ -397,12 +420,27 @@
     // Perícias: garante que todas as 28 canônicas existam
     c.skills = ensureAllCanonicalSkills(raw.skills || []);
 
-    // Categoria, props e metadados
+    // Categoria, props e metadados do Bestiário Canônico
     c.category = raw.category || c.category || "player";
+    c.is_boss = Boolean(raw.is_boss || raw.category === "boss");
     c.prop_category = raw.prop_category || c.prop_category || "";
     c.subtype = raw.subtype || c.subtype || "";
     c.element = raw.element || c.element || "";
     c.vd = raw.vd ?? c.vd;
+    c.threat = raw.threat || c.threat || "";
+    c.size = raw.size || c.size || "";
+    c.sizeMult = raw.sizeMult ?? c.sizeMult ?? 1;
+    c.tokenSizePx = raw.tokenSizePx ?? c.tokenSizePx;
+    c.sourceBook = raw.sourceBook || c.sourceBook || "ordem_1_3";
+    c.threatGroup = raw.threatGroup || c.threatGroup || "";
+    c.disturbingPresence = raw.disturbingPresence !== undefined ? raw.disturbingPresence : c.disturbingPresence;
+    c.enigmaOfFear = raw.enigmaOfFear !== undefined ? raw.enigmaOfFear : c.enigmaOfFear;
+    if (raw.enigmaConfig !== undefined) c.enigmaConfig = raw.enigmaConfig;
+    if (raw.enigmaSolved !== undefined) c.enigmaSolved = Boolean(raw.enigmaSolved);
+    if (raw.immunitiesText !== undefined) c.immunitiesText = raw.immunitiesText;
+    if (raw.resistancesText !== undefined) c.resistancesText = raw.resistancesText;
+    if (raw.vulnerabilitiesText !== undefined) c.vulnerabilitiesText = raw.vulnerabilitiesText;
+    if (raw.defense !== undefined) c.defense = raw.defense;
     c.role = raw.role || c.role || "";
     c.details = raw.details || c.details || "";
 
@@ -511,6 +549,10 @@
     state.currentCharId = charId;
     state.currentChar = state.characters[charId];
 
+    if (window.ProgressionEngine && typeof window.ProgressionEngine.applyPassivePowerBonuses === "function") {
+      window.ProgressionEngine.applyPassivePowerBonuses(state.currentChar);
+    }
+
     renderHeader();
     updatePortraitState();
     renderAttributes();
@@ -521,13 +563,50 @@
     renderTabPane(state.activeTab);
   }
 
-  function saveCurrentCharacterLocal() {
+  let _serverSaveTimer = null;
+  function saveCurrentCharacterLocal(immediateServerSync = false) {
     if (!state.currentChar || !state.currentCharId) return;
     try {
       localStorage.setItem(`cris_char_${state.currentCharId}`, JSON.stringify(state.currentChar));
     } catch (e) {
       console.warn("Falha ao salvar no localStorage:", e);
     }
+
+    // Sincroniza também com ordo_user_characters (usado pelo Lobby)
+    try {
+      const rawList = localStorage.getItem("ordo_user_characters");
+      if (rawList) {
+        const list = JSON.parse(rawList);
+        if (Array.isArray(list)) {
+          const idx = list.findIndex(item => item && item.id === state.currentCharId);
+          if (idx !== -1) {
+            list[idx] = Object.assign({}, list[idx], state.currentChar, {
+              image: state.currentChar.sheetPictureURL || state.currentChar.image
+            });
+            localStorage.setItem("ordo_user_characters", JSON.stringify(list));
+          }
+        }
+      }
+    } catch (e) {
+      // Ignora erro de storage
+    }
+
+    const pushToServer = () => {
+      fetch("/api/save_character", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ character: state.currentChar })
+      }).catch(() => {});
+    };
+
+    if (immediateServerSync) {
+      clearTimeout(_serverSaveTimer);
+      pushToServer();
+    } else {
+      clearTimeout(_serverSaveTimer);
+      _serverSaveTimer = setTimeout(pushToServer, 600);
+    }
+
     broadcastCharUpdate();
   }
 
@@ -564,7 +643,9 @@
     if (!c) return;
 
     setVal("cris-header-name", c.name || "Sem Nome");
-    setVal("cris-header-class", c.className ? `${c.className}${c.trackName ? " (" + c.trackName + ")" : ""}` : "");
+    const clsLbl = c.className || c.class || "";
+    const trkLbl = c.trackName || c.track || "";
+    setVal("cris-header-class", clsLbl ? `${clsLbl}${trkLbl ? " (" + trkLbl + ")" : ""}` : "");
     setVal("cris-header-origin", c.backgroundName || c.origin || "");
     setSelectCaseInsensitive("cris-header-nex", c.nex || "50%");
     setSelectCaseInsensitive("cris-header-patent", c.patent || "Agente especial");
@@ -587,24 +668,40 @@
     const badgeEl = document.getElementById("cris-reactive-badge");
     if (!imgEl || !frameEl || !badgeEl) return;
 
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(c) : (c.category === "enemy" || c.category === "boss" || Boolean(c.is_boss));
     const deathCount = (c.deathMarks || []).filter(Boolean).length;
     const isDead = deathCount >= 3 || Boolean(c.isDead);
     const curPv = Number(c.currentPv !== undefined ? c.currentPv : c.hp) || 0;
     const maxPv = Number(c.maxPv || c.max_hp) || 1;
     const isDying = isDead || Boolean(c.deathMode) || deathCount > 0 || curPv <= 0;
 
+    const maxSanNum = Number(c.maxSan || c.max_san) || 0;
+    const hasSanityPool = !isThreat && maxSanNum > 0;
     const madCount = (c.madnessMarks || []).filter(Boolean).length;
-    const isInsane = madCount >= 3 || Boolean(c.isInsane);
+    const isInsane = hasSanityPool && (madCount >= 3 || Boolean(c.isInsane));
     const curSan = Number(c.currentSan !== undefined ? c.currentSan : c.san) || 0;
-    const maxSan = Number(c.maxSan || c.max_san) || 1;
-    const isCrazy = isInsane || Boolean(c.madnessMode) || madCount > 0 || curSan <= 0;
+    const maxSan = maxSanNum || 1;
+    const isCrazy = hasSanityPool && (isInsane || Boolean(c.madnessMode) || madCount > 0 || curSan <= 0);
 
-    let activeUrl = c.sheetPictureURL || "assets/thumbnails/arthur_cervero.webp";
+    const fallbackThumb = isThreat ? "assets/thumbnails/elemento_medo.webp" : "assets/icon.svg";
+    let activeUrl = c.sheetPictureURL || c.image || fallbackThumb;
     let stateClass = "state-normal";
     let badgeText = "NORMAL";
     let badgeClass = "badge-normal";
 
-    if (isDead) {
+    if (isThreat) {
+      if (curPv <= 0 || isDead) {
+        activeUrl = c.sheetPictureDyingURL || activeUrl;
+        stateClass = "state-dead";
+        badgeText = "💀 DERROTADO";
+        badgeClass = "badge-dead";
+      } else if (curPv / maxPv <= 0.5) {
+        activeUrl = c.sheetPictureHurtURL || activeUrl;
+        stateClass = "state-hurt";
+        badgeText = "MACHUCADO (<=50%)";
+        badgeClass = "badge-hurt";
+      }
+    } else if (isDead) {
       activeUrl = c.sheetPictureDyingURL || activeUrl;
       stateClass = "state-dead";
       badgeText = "💀 MORTO";
@@ -629,7 +726,7 @@
       stateClass = "state-hurt";
       badgeText = "FERIDO (<=50%)";
       badgeClass = "badge-hurt";
-    } else if (curSan / maxSan <= 0.5) {
+    } else if (hasSanityPool && curSan / maxSan <= 0.5) {
       activeUrl = c.sheetPictureDisturbedURL || activeUrl;
       stateClass = "state-disturbed";
       badgeText = "PERTURBADO (<=50%)";
@@ -637,7 +734,7 @@
     }
 
     imgEl.src = activeUrl;
-    imgEl.onerror = () => { imgEl.src = "assets/thumbnails/arthur_cervero.webp"; };
+    imgEl.onerror = () => { imgEl.src = fallbackThumb; };
 
     frameEl.className = `portrait-frame ${stateClass}`;
     badgeEl.className = `reactive-badge ${badgeClass}`;
@@ -708,42 +805,79 @@
     const c = state.currentChar;
     if (!c) return;
 
+    const isSah = window.SahSubsystemsEngine ? window.SahSubsystemsEngine.isSahActive(c) : false;
+    const usePd = Boolean(isSah && c.isPdOn);
+
+    const sanNameEl = document.querySelector(".san-block .vital-name");
+    const sanBarEl = document.getElementById("cris-san-bar");
+    const peBlockEl = document.querySelector(".pe-block");
+    if (sanNameEl) sanNameEl.textContent = usePd ? "DETERMINAÇÃO (PD)" : "SANIDADE";
+    if (sanBarEl) sanBarEl.classList.toggle("pd-fill", usePd);
+    if (peBlockEl) peBlockEl.style.display = usePd ? "none" : "";
+
     const pv = Math.max(0, parseInt(c.currentPv, 10) || 0);
     const maxPv = Math.max(1, parseInt(c.maxPv, 10) || 1);
-    const san = Math.max(0, parseInt(c.currentSan, 10) || 0);
-    const maxSan = Math.max(1, parseInt(c.maxSan, 10) || 1);
-    const pe = Math.max(0, parseInt(c.currentPe, 10) || 0);
-    const maxPe = Math.max(1, parseInt(c.maxPe, 10) || 1);
-
     setVal("cris-pv-current", pv);
     setVal("cris-pv-max", maxPv);
-    setVal("cris-san-current", san);
-    setVal("cris-san-max", maxSan);
-    setVal("cris-pe-current", pe);
-    setVal("cris-pe-max", maxPe);
-    setVal("cris-pe-turn", c.peTurn ?? 5);
-
     const pctPv = Math.min(100, Math.round((pv / maxPv) * 100));
-    const pctSan = Math.min(100, Math.round((san / maxSan) * 100));
-    const pctPe = Math.min(100, Math.round((pe / maxPe) * 100));
-
     setStyleWidth("cris-pv-bar", `${pctPv}%`);
     setText("cris-pv-percent", `${pctPv}%`);
 
-    setStyleWidth("cris-san-bar", `${pctSan}%`);
-    setText("cris-san-percent", `${pctSan}%`);
+    if (usePd) {
+      const maxPd = Math.max(1, parseInt(c.maxPd || (window.SahSubsystemsEngine ? window.SahSubsystemsEngine.calcMaxPd(c) : 8), 10) || 8);
+      c.maxPd = maxPd;
+      const curPd = Math.max(0, parseInt(c.currentPd ?? c.pd ?? maxPd, 10) || 0);
+      c.currentPd = curPd;
+      c.pd = curPd;
+      setVal("cris-san-current", curPd);
+      setVal("cris-san-max", maxPd);
+      const pctPd = Math.min(100, Math.round((curPd / maxPd) * 100));
+      setStyleWidth("cris-san-bar", `${pctPd}%`);
+      setText("cris-san-percent", `${pctPd}%`);
+    } else {
+      const san = Math.max(0, parseInt(c.currentSan, 10) || 0);
+      const maxSan = Math.max(1, parseInt(c.maxSan, 10) || 1);
+      const pe = Math.max(0, parseInt(c.currentPe, 10) || 0);
+      const maxPe = Math.max(1, parseInt(c.maxPe, 10) || 1);
 
-    setStyleWidth("cris-pe-bar", `${pctPe}%`);
-    setText("cris-pe-percent", `${pctPe}%`);
+      setVal("cris-san-current", san);
+      setVal("cris-san-max", maxSan);
+      setVal("cris-pe-current", pe);
+      setVal("cris-pe-max", maxPe);
+      setVal("cris-pe-turn", c.peTurn ?? 5);
+
+      const pctSan = Math.min(100, Math.round((san / maxSan) * 100));
+      const pctPe = Math.min(100, Math.round((pe / maxPe) * 100));
+
+      setStyleWidth("cris-san-bar", `${pctSan}%`);
+      setText("cris-san-percent", `${pctSan}%`);
+
+      setStyleWidth("cris-pe-bar", `${pctPe}%`);
+      setText("cris-pe-percent", `${pctPe}%`);
+    }
+
+    const sahToolbarEl = document.getElementById("cris-sah-sheet-toolbar");
+    if (sahToolbarEl && window.SahSubsystemsEngine && typeof window.SahSubsystemsEngine.renderSheetHorrorToolbar === "function") {
+      window.SahSubsystemsEngine.renderSheetHorrorToolbar(c, sahToolbarEl, (updated) => {
+        saveCurrentCharacterLocal();
+        loadCharacter(updated.id);
+      });
+    }
   }
 
   function changeVital(vitalKey, delta) {
     const c = state.currentChar;
     if (!c) return;
+    const isSah = window.SahSubsystemsEngine ? window.SahSubsystemsEngine.isSahActive(c) : false;
+    const usePd = Boolean(isSah && c.isPdOn);
 
     if (vitalKey === "pv") {
       const max = parseInt(c.maxPv, 10) || 1;
       c.currentPv = Math.max(0, Math.min(max + 50, (parseInt(c.currentPv, 10) || 0) + delta));
+    } else if (usePd && (vitalKey === "san" || vitalKey === "pe" || vitalKey === "pd")) {
+      const max = parseInt(c.maxPd || 8, 10) || 8;
+      c.currentPd = Math.max(0, Math.min(max + 50, (parseInt(c.currentPd ?? c.pd ?? max, 10) || 0) + delta));
+      c.pd = c.currentPd;
     } else if (vitalKey === "san") {
       const max = parseInt(c.maxSan, 10) || 1;
       c.currentSan = Math.max(0, Math.min(max + 50, (parseInt(c.currentSan, 10) || 0) + delta));
@@ -810,15 +944,80 @@
     const fortBonus = fortSkill ? calcSkillTotalBonus(fortSkill) : 0;
     const reflBonus = reflSkill ? calcSkillTotalBonus(reflSkill) : 0;
 
-    let defRes = { defense: 10 + agi + equipDef + otherBonus, block: fortBonus, evade: 10 + agi + equipDef + otherBonus + reflBonus };
-    if (window.CrisEngine) {
-      defRes = window.CrisEngine.calcDefenses(agi, equipDef, otherBonus, fortBonus, reflBonus);
+    const isThreat = window.BestiaryEngine ? window.BestiaryEngine.isThreatEntity(c) : (c.category === "enemy" || c.category === "boss" || Boolean(c.is_boss));
+    if (!isThreat && window.ProgressionEngine && typeof window.ProgressionEngine.applyPassivePowerBonuses === "function") {
+      window.ProgressionEngine.applyPassivePowerBonuses(c);
+    }
+    const powerDefBonus = !isThreat ? (Number(c._powerBonusDefense) || 0) : 0;
+    const tempDefBonus = !isThreat ? (Number(c._tempDefenseBonus) || 0) : 0;
+    const hasCascaGrossa = !isThreat && Array.isArray(c.powers) && c.powers.some(p => String(p?.name || "").toLowerCase().includes("casca grossa"));
+    const vigVal = parseInt(c.attributes?.con ?? c.attributes?.VIG ?? 0, 10) || 0;
+    const cascaBlockBonus = hasCascaGrossa ? Math.max(0, vigVal) : 0;
+
+    const condMods = (window.TokenConditionsModule && typeof window.TokenConditionsModule.getModifiersForCharacter === "function")
+      ? window.TokenConditionsModule.getModifiersForCharacter(c)
+      : { defenseMod: 0, defenseSource: "", autoFailReflexos: false };
+    const condDefMod = Number(condMods.defenseMod) || 0;
+
+    if (isThreat) {
+      const fixedDef = Math.max(0, (Number(c.defense) || (10 + agi)) + otherBonus + condDefMod);
+      setText("cris-def-val", fixedDef);
+      setText("cris-def-calc", `Defesa Canônica (${c.threat || "Ameaça"})${otherBonus ? " + Outros " + otherBonus : ""}${condDefMod ? " " + condDefMod + " (" + condMods.defenseSource + ")" : ""}`);
+      setText("cris-block-val", fortBonus);
+      setText("cris-dodge-val", condMods.autoFailReflexos ? fixedDef : (fixedDef + reflBonus));
+    } else {
+      const totalOtherDef = otherBonus + powerDefBonus + tempDefBonus + condDefMod;
+      let defRes = { defense: 10 + agi + equipDef + totalOtherDef, block: fortBonus, evade: 10 + agi + equipDef + totalOtherDef + reflBonus };
+      if (window.CrisEngine) {
+        defRes = window.CrisEngine.calcDefenses(agi, equipDef, totalOtherDef, fortBonus, reflBonus);
+      }
+
+      const finalDef = Math.max(0, defRes.defense);
+      const calcParts = [`= 10 + AGI ${agi} + Equip ${equipDef}`];
+      if (otherBonus) calcParts.push(`+ Outros ${otherBonus}`);
+      if (powerDefBonus) calcParts.push(`+ Poderes ${powerDefBonus}`);
+      if (tempDefBonus) calcParts.push(`+ Temp ${tempDefBonus}`);
+      if (condDefMod) calcParts.push(`${condDefMod} (${condMods.defenseSource})`);
+      setText("cris-def-val", finalDef);
+      setText("cris-def-calc", calcParts.join(" "));
+      setText("cris-block-val", (defRes.block ?? fortBonus) + cascaBlockBonus);
+      setText("cris-dodge-val", condMods.autoFailReflexos ? finalDef : (defRes.evade ?? (finalDef + reflBonus)));
     }
 
-    setText("cris-def-val", defRes.defense);
-    setText("cris-def-calc", `= 10 + AGI ${agi} + Equip ${equipDef}${otherBonus ? " + Outros " + otherBonus : ""}`);
-    setText("cris-block-val", defRes.block ?? fortBonus);
-    setText("cris-dodge-val", defRes.evade ?? (defRes.defense + reflBonus));
+    const condStripEl = document.getElementById("cris-sheet-conditions-strip");
+    if (condStripEl && window.TokenConditionsModule && typeof window.TokenConditionsModule.renderSheetConditionsStrip === "function") {
+      window.TokenConditionsModule.renderSheetConditionsStrip(c, condStripEl, () => {
+        saveCurrentCharacterLocal();
+        loadCharacter(c.id);
+      });
+    }
+
+    const enigmaSheetEl = document.getElementById("cris-sheet-enigma-widget");
+    if (enigmaSheetEl && window.BestiaryEngine) {
+      window.BestiaryEngine.renderEnigmaWidget(c, enigmaSheetEl, {
+        isGM: state.activeRole === "gm",
+        onUpdate: (updatedChar) => {
+          syncEntityEnigmaFromCris(updatedChar);
+          loadCharacter(updatedChar.id);
+        }
+      });
+    }
+  }
+
+  function syncEntityEnigmaFromCris(entity) {
+    if (!entity) return;
+    try {
+      localStorage.setItem(`cris_char_${entity.id}`, JSON.stringify(entity));
+    } catch (_) {}
+    if (state.broadcastChannel) {
+      state.broadcastChannel.postMessage({
+        type: "CRIS_UPDATE_CHAR",
+        characterId: entity.id,
+        character: entity,
+        timestamp: Date.now()
+      });
+    }
+    updateFolderBadges();
   }
 
   // =========================================================================
@@ -857,6 +1056,9 @@
     const filter = (state.skillsFilter || "").toLowerCase().trim();
 
     const skills = c.skills || [];
+    const condMods = (window.TokenConditionsModule && typeof window.TokenConditionsModule.getModifiersForCharacter === "function")
+      ? window.TokenConditionsModule.getModifiersForCharacter(c)
+      : null;
     let visibleCount = 0;
 
     skills.forEach((skill, index) => {
@@ -896,6 +1098,26 @@
         badge.textContent = "-5 Carga";
         nameWrap.appendChild(badge);
       }
+      if (condMods && typeof condMods.getSkillDiceMod === "function") {
+        const cMod = condMods.getSkillDiceMod(skill.name, skill.attribute);
+        if (cMod.autoFail) {
+          const badge = document.createElement("span");
+          badge.className = "skill-load-badge";
+          badge.style.background = "rgba(239,68,68,0.22)";
+          badge.style.color = "#fca5a5";
+          badge.title = (cMod.reasons || []).join(" • ");
+          badge.textContent = "Falha Auto";
+          nameWrap.appendChild(badge);
+        } else if (cMod.diceMod < 0) {
+          const badge = document.createElement("span");
+          badge.className = "skill-load-badge";
+          badge.style.background = "rgba(239,68,68,0.18)";
+          badge.style.color = "#fca5a5";
+          badge.title = (cMod.reasons || []).join(" • ");
+          badge.textContent = `${cMod.diceMod}d20`;
+          nameWrap.appendChild(badge);
+        }
+      }
       tdName.appendChild(nameWrap);
       tr.appendChild(tdName);
 
@@ -919,6 +1141,10 @@
         { val: "10", label: "Veterano (+10)" },
         { val: "15", label: "Expert (+15)" }
       ];
+      const degStr = String(skill.trainingDegree ?? "0");
+      if (!opts.some(o => o.val === degStr)) {
+        opts.push({ val: degStr, label: `Bestiário (+${degStr})` });
+      }
       opts.forEach(o => {
         const opt = document.createElement("option");
         opt.value = o.val;
@@ -970,6 +1196,32 @@
     });
 
     setText("cris-skills-count", `${visibleCount} Perícia${visibleCount !== 1 ? "s" : ""}`);
+
+    // Banner de buffs armados para a próxima perícia (Perito, Eclético, Empenho, etc.)
+    const tableWrap = tbody.closest(".skills-table-wrap") || tbody.parentElement?.parentElement;
+    if (tableWrap) {
+      let existingBanner = document.getElementById("cris-armed-skill-banner");
+      const ps = c._pendingSkillBuffs;
+      if (ps && ((ps.skillBonus || 0) !== 0 || (ps.skillDice || 0) !== 0 || (ps.bonusDiceFormulas && ps.bonusDiceFormulas.length > 0) || ps.allowUntrained || ps.overrideAttr)) {
+        if (!existingBanner) {
+          existingBanner = document.createElement("div");
+          existingBanner.id = "cris-armed-skill-banner";
+          tableWrap.parentElement?.insertBefore(existingBanner, tableWrap);
+        }
+        existingBanner.style.cssText = "background:rgba(0,218,243,0.1);border:1px solid rgba(0,218,243,0.38);border-radius:8px;padding:7px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#8aefff;";
+        const tags = (ps.labels && ps.labels.length > 0) ? ps.labels.join(" • ") : "Buff ativo";
+        existingBanner.innerHTML = `
+          <span>⚡ <strong>Próxima Perícia:</strong> ${escapeHtml(tags)}</span>
+          <button type="button" id="btn-clear-armed-skill-buffs" class="btn-cris-secondary" style="font-size:10.5px;padding:2px 8px;">Limpar</button>
+        `;
+        existingBanner.querySelector("#btn-clear-armed-skill-buffs")?.addEventListener("click", () => {
+          delete c._pendingSkillBuffs;
+          renderSkillsTable();
+        });
+      } else if (existingBanner) {
+        existingBanner.remove();
+      }
+    }
   }
 
   function handleRollSkill(skill) {
@@ -977,10 +1229,24 @@
     if (!c || !window.CrisEngine) return;
 
     try {
-      const rollRes = window.CrisEngine.rollSkill(c, skill.name, skill.otherBonus || 0);
+      const hadSkillBuffs = Boolean(c._pendingSkillBuffs);
+      const rollRes = window.CrisEngine.rollSkill(c, skill.name, 0);
       const title = `${c.name} • ${skill.name}`;
-      showRollToast(title, `PERÍCIA (${skill.attribute})`, rollRes);
-      broadcastRoll(title, rollRes, `PERÍCIA (${skill.attribute})`);
+      const buffLabels = [
+        ...(rollRes.appliedBuffs || []),
+        ...(rollRes.passiveBuffs || [])
+      ];
+      const tag = buffLabels.length > 0
+        ? `PERÍCIA (${skill.attribute}) • ${buffLabels.join(" + ")}`
+        : `PERÍCIA (${skill.attribute})`;
+
+      if (hadSkillBuffs) {
+        delete c._pendingSkillBuffs;
+        renderSkillsTable();
+      }
+
+      showRollToast(title, tag, rollRes);
+      broadcastRoll(title, rollRes, tag);
     } catch (e) {
       console.error("Erro ao rolar perícia:", e);
     }
@@ -1018,6 +1284,25 @@
     if (!c || !list) return;
 
     list.innerHTML = "";
+
+    // Banner de buffs armados para o próximo ataque (Ataque Especial, Mão Pesada, etc.)
+    const pb = c._pendingAttackBuffs;
+    if (pb && ((pb.attackBonus || 0) !== 0 || (pb.damageBonus || 0) !== 0 || (pb.meleeDamageBonus || 0) !== 0)) {
+      const banner = document.createElement("div");
+      banner.id = "cris-armed-buffs-banner";
+      banner.style.cssText = "background:rgba(236,194,70,0.12);border:1px solid rgba(236,194,70,0.45);border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#f6df90;";
+      const tags = (pb.labels && pb.labels.length > 0) ? pb.labels.join(" • ") : "Buff ativo";
+      banner.innerHTML = `
+        <span>⚡ <strong>Próximo Ataque:</strong> ${escapeHtml(tags)}</span>
+        <button type="button" id="btn-clear-armed-buffs" class="btn-cris-secondary" style="font-size:11px;padding:3px 8px;">Limpar</button>
+      `;
+      banner.querySelector("#btn-clear-armed-buffs")?.addEventListener("click", () => {
+        delete c._pendingAttackBuffs;
+        renderAttacksPane();
+      });
+      list.appendChild(banner);
+    }
+
     const attacks = c.attacks || [];
 
     if (attacks.length === 0) {
@@ -1028,6 +1313,16 @@
     attacks.forEach((att, idx) => {
       const card = document.createElement("div");
       card.className = "attack-card";
+
+      const linkedItem = (c.inventory || []).find(it => it && ((att.itemId && it.id === att.itemId) || (att.name && it.name === att.name)));
+      const isLancinante = Boolean(
+        att.lancinante ||
+        (Array.isArray(att.curses) && att.curses.includes("lancinante")) ||
+        (linkedItem && (linkedItem.lancinante || (Array.isArray(linkedItem.curses) && linkedItem.curses.includes("lancinante")) || (Array.isArray(linkedItem.mods) && linkedItem.mods.some(m => String(m?.name || m || "").toLowerCase() === "lancinante"))))
+      );
+      const dmgTypeLabel = isLancinante
+        ? `${escapeHtml(att.damageType || "Físico")} <span style="color:#ff6b7b;">(+1d8 Sangue, multiplica no crítico)</span>`
+        : escapeHtml(att.damageType || "");
 
       card.innerHTML = `
         <div class="att-head">
@@ -1042,7 +1337,7 @@
           </div>
         </div>
         <div class="att-stats-bar">
-          <span class="att-stat-item">Dano: <strong>${escapeHtml(att.damage || "1d6")}</strong> ${escapeHtml(att.damageType || "")}</span>
+          <span class="att-stat-item">Dano: <strong>${escapeHtml(att.damage || "1d6")}</strong> ${dmgTypeLabel}</span>
           <span class="att-stat-item">Crítico: <strong>${att.criticalRange || 20}/x${att.criticalMult || 2}</strong></span>
           <span class="att-stat-item">Alcance: <strong>${escapeHtml(att.range || "Corpo a corpo")}</strong></span>
         </div>
@@ -1062,10 +1357,20 @@
     if (!c || !window.CrisEngine) return;
 
     try {
+      const hadBuffs = Boolean(c._pendingAttackBuffs);
       const execRes = window.CrisEngine.executeAttack(c, attack);
       const title = `${c.name} • ${attack.name}`;
-      showRollToast(title, "ATAQUE & DANO", execRes.attackRoll, execRes.damageRoll, attack);
-      broadcastRoll(title, execRes.attackRoll, "ATAQUE & DANO", { damage: execRes.damageRoll, attack });
+      const buffNote = (execRes.appliedBuffs && execRes.appliedBuffs.length > 0)
+        ? `ATAQUE & DANO (${execRes.appliedBuffs.join(" + ")})`
+        : "ATAQUE & DANO";
+
+      if (hadBuffs) {
+        delete c._pendingAttackBuffs;
+        renderAttacksPane();
+      }
+
+      showRollToast(title, buffNote, execRes.attackRoll, execRes.damageRoll, attack);
+      broadcastRoll(title, execRes.attackRoll, buffNote, { damage: execRes.damageRoll, attack });
     } catch (e) {
       console.error("Erro ao executar ataque:", e);
     }
@@ -1094,14 +1399,14 @@
 
     powers.forEach((pow, idx) => {
       const card = document.createElement("div");
-      card.className = "ability-card";
+      card.className = `ability-card${pow.disabledByEnigma ? " is-enigma-disabled" : ""}`;
 
       card.innerHTML = `
         <div class="ability-head">
           <h5 class="ability-title">${escapeHtml(pow.name)}</h5>
           <div style="display:flex;align-items:center;gap:0.4rem;">
             <span class="ability-cost-badge">${escapeHtml(pow.cost || "Passiva")}</span>
-            <button class="btn-activate-power" data-pow-idx="${idx}">⚡ Ativar</button>
+            <button class="btn-activate-power" data-pow-idx="${idx}">${pow.disabledByEnigma ? "🚫 Selada" : "⚡ Ativar"}</button>
             <button class="btn-card-icon btn-card-edit" data-edit-pow="${idx}">✏</button>
             <button class="btn-card-icon btn-card-del" data-del-pow="${idx}">🗑</button>
           </div>
@@ -1129,26 +1434,40 @@
   function handleActivatePower(power) {
     const c = state.currentChar;
     if (!c) return;
+    if (power && power.disabledByEnigma) {
+      alert(`A habilidade "${power.name.replace(/^🚫\s*/, "")}" está desativada porque o Enigma de Medo foi resolvido!`);
+      return;
+    }
 
-    // Tenta extrair custo em PE (ex: "2 PE" -> 2)
-    const costMatch = String(power.cost || "").match(/(\d+)\s*PE/i);
-    const peCost = costMatch ? parseInt(costMatch[1], 10) : 0;
+    const condMods = (window.TokenConditionsModule && typeof window.TokenConditionsModule.getModifiersForCharacter === "function")
+      ? window.TokenConditionsModule.getModifiersForCharacter(c)
+      : { extraPeCost: 0 };
 
-    if (peCost > 0) {
-      if (c.currentPe < peCost) {
-        alert(`Pontos de Esforço insuficientes! ${c.name} possui ${c.currentPe} PE, mas "${power.name}" exige ${peCost} PE.`);
-        return;
-      }
-      c.currentPe -= peCost;
-      renderVitals();
-      broadcastVitalsUpdate();
-      saveCurrentCharacterLocal();
+    let peCost = 0;
+    let toastSub = "";
+
+    if (window.PowerAutomations && typeof window.PowerAutomations.activatePower === "function") {
+      const outcome = window.PowerAutomations.activatePower(c, power, condMods, {
+        alertFn: (m) => alert(m),
+        renderVitals,
+        renderDefenses,
+        renderAttacks: renderAttacksPane,
+        renderSkills: renderSkillsTable,
+        broadcastVitals: broadcastVitalsUpdate,
+        saveChar: saveCurrentCharacterLocal,
+        showToast: (t, s) => showSimpleToast(t, s)
+      });
+      if (!outcome || !outcome.handled) return;
+      if (outcome.modalOpened) return;
+      peCost = outcome.spentPe || 0;
+      toastSub = outcome.toastSub || "";
     }
 
     const title = `⚡ ${c.name} ativou ${power.name}`;
-    const costLabel = peCost > 0 ? `-${peCost} PE` : (power.cost || "Passiva");
+    const costLabel = peCost > 0 ? `-${peCost} PE` : (power.cost || "Ativado");
     const descText = power.description || power.desc || "";
-    showSimpleToast(title, peCost > 0 ? `Gastou ${peCost} PE` : "Poder Ativado");
+    const finalSub = toastSub || (peCost > 0 ? `Gastou ${peCost} PE` : "Poder Ativado");
+    showSimpleToast(title, finalSub);
 
     const rollRes = {
       author: c.name,
@@ -1168,7 +1487,7 @@
       author: c.name,
       typeKey: "roll-power",
       title: title,
-      body: `Custo: <strong>${costLabel}</strong><br><em>${escapeHtml(descText)}</em>`,
+      body: `Efeito: <strong>${escapeHtml(finalSub)}</strong><br><em>${escapeHtml(descText)}</em>`,
       total: costLabel,
       isCrit: false,
       timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
@@ -1329,13 +1648,23 @@
     if (!c || !list) return;
 
     const inventory = c.inventory || [];
-    const currentLoad = inventory.reduce((acc, it) => acc + (parseInt(it.slots, 10) || 0), 0);
-    const forca = c.attributes ? c.attributes.str : 1;
-    const hasMochila = inventory.some(it => it.equipped && it.type === "Mochila");
-    const maxLoad = window.CrisEngine ? window.CrisEngine.calcMaxLoad(forca, hasMochila) : Math.max(2, forca * 5);
+    const summary = (window.ArsenalEngine && typeof window.ArsenalEngine.computeInventorySummary === "function")
+      ? window.ArsenalEngine.computeInventorySummary(c)
+      : null;
 
-    setText("cris-load-val", `${currentLoad} / ${maxLoad} Espaços`);
-    const pct = Math.min(100, Math.round((currentLoad / maxLoad) * 100));
+    const currentLoad = summary
+      ? summary.currentLoad
+      : Math.round(inventory.reduce((acc, it) => acc + (parseFloat(it.slots ?? 0) || 0), 0) * 100) / 100;
+    const maxLoad = summary
+      ? summary.maxLoad
+      : (window.CrisEngine ? window.CrisEngine.calcMaxLoad(c) : 5);
+
+    c.currentLoad = currentLoad;
+    c.maxLoad = maxLoad;
+
+    const fmtLoad = String(currentLoad).replace(".", ",");
+    setText("cris-load-val", `${fmtLoad} / ${maxLoad} Espaços`);
+    const pct = Math.min(100, Math.round((currentLoad / Math.max(1, maxLoad)) * 100));
     setStyleWidth("cris-load-fill", `${pct}%`);
 
     const isOver = currentLoad > maxLoad;
@@ -1344,28 +1673,32 @@
     if (fillEl) fillEl.classList.toggle("overload", isOver);
     if (alertEl) alertEl.style.display = isOver ? "block" : "none";
 
-    // Limites de Patente
-    const limits = getPatentLimits(c.patent);
+    // Limites de Patente com contagem real vs limite
+    const limits = summary ? summary.limits : getPatentLimits(c.patent);
+    const counts = summary ? summary.counts : { I: 0, II: 0, III: 0, IV: 0 };
 
     const chipsContainer = document.getElementById("cris-patent-chips");
     if (chipsContainer) {
-      chipsContainer.innerHTML = `
-        <span class="patent-chip">Cat I: ${limits.I ?? "—"}</span>
-        <span class="patent-chip">Cat II: ${limits.II ?? "—"}</span>
-        <span class="patent-chip">Cat III: ${limits.III ?? "—"}</span>
-        <span class="patent-chip">Cat IV: ${limits.IV ?? "—"}</span>
-      `;
+      chipsContainer.innerHTML = ["I", "II", "III", "IV"].map(k => {
+        const lim = limits[k] ?? 0;
+        const cur = counts[k] ?? 0;
+        const over = cur > lim;
+        return `<span class="patent-chip ${over ? "over-limit" : ""}">Cat ${k}: ${cur}/${lim}</span>`;
+      }).join("");
     }
 
     list.innerHTML = "";
     if (inventory.length === 0) {
-      list.innerHTML = '<div class="card-subtitle" style="text-align:center;padding:1.5rem;">Inventário vazio. Clique em "+ Novo Item" para adicionar.</div>';
+      list.innerHTML = '<div class="card-subtitle" style="text-align:center;padding:1.5rem;">Inventário vazio. Clique em "🛡️ Arsenal Oficial" ou "+ Item Manual" para adicionar.</div>';
       return;
     }
 
     inventory.forEach((item, idx) => {
       const card = document.createElement("div");
       card.className = `item-card ${item.equipped ? "equipped" : ""}`;
+      const defVal = item.defenseBonus ?? item.defense_bonus ?? item.defense ?? 0;
+      const descTxt = item.description || item.desc || "";
+      const slotStr = String(item.slots ?? 1).replace(".", ",");
 
       card.innerHTML = `
         <div class="item-left">
@@ -1374,16 +1707,18 @@
             <span class="item-name-title">${escapeHtml(item.name)}</span>
             <div class="item-meta-chips">
               <span class="chip-meta">${escapeHtml(item.type || "Geral")}</span>
-              <span class="chip-meta">Cat: ${escapeHtml(item.category || "I")}</span>
-              <span class="chip-meta">${item.slots || 1} Espaço(s)</span>
-              ${item.defenseBonus ? `<span class="chip-meta" style="color:#4ade80;">+${item.defenseBonus} Defesa</span>` : ""}
+              <span class="chip-meta">Cat: ${escapeHtml(item.category ?? "0")}</span>
+              <span class="chip-meta">${slotStr} Espaço(s)</span>
+              ${defVal ? `<span class="chip-meta" style="color:#4ade80;">+${defVal} Defesa</span>` : ""}
+              ${item.damage ? `<span class="chip-meta" style="color:#f87171;">💥 ${escapeHtml(item.damage)}</span>` : ""}
             </div>
-            ${item.description ? `<p class="att-desc-text" style="margin-top:0.25rem;">${escapeHtml(item.description)}</p>` : ""}
+            ${descTxt ? `<p class="att-desc-text" style="margin-top:0.25rem; white-space:pre-line;">${escapeHtml(descTxt)}</p>` : ""}
           </div>
         </div>
         <div class="item-actions">
-          <button class="btn-card-icon btn-card-edit" data-edit-item="${idx}">✏</button>
-          <button class="btn-card-icon btn-card-del" data-del-item="${idx}">🗑</button>
+          <button class="btn-card-icon btn-card-bench" title="Bancada: Modificações e Maldições" data-bench-item="${idx}">⚙️</button>
+          <button class="btn-card-icon btn-card-edit" title="Edição Manual" data-edit-item="${idx}">✏</button>
+          <button class="btn-card-icon btn-card-del" title="Remover Item" data-del-item="${idx}">🗑</button>
         </div>
       `;
 
@@ -1395,6 +1730,11 @@
         saveCurrentCharacterLocal();
       });
 
+      card.querySelector(".btn-card-bench").addEventListener("click", () => {
+        if (window.ArsenalEngine) {
+          window.ArsenalEngine.openWorkbenchForInventoryItem(c, idx);
+        }
+      });
       card.querySelector(".btn-card-edit").addEventListener("click", () => openItemModal(item, idx));
       card.querySelector(".btn-card-del").addEventListener("click", () => deleteItem(idx));
 
@@ -1504,7 +1844,10 @@
     if (dmgBlock) {
       if (damageResult) {
         dmgBlock.style.display = "block";
-        setText("toast-damage-formula", `Dano: ${damageResult.formula || ""} = ${damageResult.total} ${attackObj ? attackObj.damageType || "" : ""}`);
+        const typeSuffix = damageResult.breakdownText
+          ? `(${damageResult.breakdownText})`
+          : (attackObj ? (attackObj.damageType || "") : "");
+        setText("toast-damage-formula", `Dano: ${damageResult.formula || ""} = ${damageResult.total} ${typeSuffix}`);
         const critMultEl = document.getElementById("toast-damage-mult");
         if (critMultEl) {
           critMultEl.style.display = damageResult.isCritical ? "block" : "none";
@@ -1577,7 +1920,8 @@
     const c = state.currentChar;
     if (!c) return;
 
-    c.sheetPictureURL = getVal("input-pic-normal");
+    c.sheetPictureURL = getVal("input-pic-normal") || c.sheetPictureURL;
+    c.image = c.sheetPictureURL;
     c.sheetPictureHurtURL = getVal("input-pic-hurt") || c.sheetPictureURL;
     c.sheetPictureDyingURL = getVal("input-pic-dying") || c.sheetPictureURL;
     c.sheetPictureDisturbedURL = getVal("input-pic-disturbed") || c.sheetPictureURL;
@@ -1585,7 +1929,52 @@
 
     updatePortraitState();
     closeModal("modal-portraits");
-    saveCurrentCharacterLocal();
+    saveCurrentCharacterLocal(true);
+  }
+
+  function setupPortraitUploadListeners() {
+    const picker = document.getElementById("cris-portrait-file-picker");
+    let activeTargetInput = null;
+    let activeTargetPreview = null;
+
+    document.querySelectorAll(".btn-upload-portrait").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTargetInput = btn.dataset.targetInput;
+        activeTargetPreview = btn.dataset.targetPreview;
+        picker?.click();
+      });
+    });
+
+    ["normal", "hurt", "dying", "disturbed", "crazy"].forEach(k => {
+      const inp = document.getElementById(`input-pic-${k}`);
+      inp?.addEventListener("input", () => {
+        if (inp.value.trim()) setImgSrc(`preview-pic-${k}`, inp.value.trim());
+      });
+    });
+
+    picker?.addEventListener("change", async e => {
+      const f = e.target.files?.[0];
+      if (!f || !activeTargetInput) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const resp = await fetch("/api/upload_image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataUrl: reader.result })
+          });
+          const data = await resp.json();
+          if (data?.success && data.url) {
+            setVal(activeTargetInput, data.url);
+            if (activeTargetPreview) setImgSrc(activeTargetPreview, data.url);
+          }
+        } catch (err) {
+          console.warn("Falha no upload de retrato:", err);
+        }
+      };
+      reader.readAsDataURL(f);
+      e.target.value = "";
+    });
   }
 
   /* Modal Ataque */
@@ -1748,10 +2137,22 @@
       if (title) title.textContent = "EDITAR ITEM";
       if (editId) editId.value = String(editIdx);
       setVal("item-name", item.name || "");
-      setVal("item-type", item.type || "Geral");
+      const validItemTypes = ["Proteção", "Arma", "Equipamento Geral", "Acessório", "Mochila", "Item Amaldiçoado"];
+      let resolvedType = item.type;
+      if (!validItemTypes.includes(resolvedType)) {
+        const rawIT = String(item.itemType || "").toLowerCase();
+        const rawTg = String(item.tag || "").toLowerCase();
+        if (rawIT === "weapon" || resolvedType === "Corpo a Corpo" || resolvedType === "Arma de Disparo") resolvedType = "Arma";
+        else if (rawIT === "protection") resolvedType = "Proteção";
+        else if (rawIT === "curseditem") resolvedType = "Item Amaldiçoado";
+        else if (rawTg.includes("acess")) resolvedType = "Acessório";
+        else if (String(item.name || "").toLowerCase().includes("mochila")) resolvedType = "Mochila";
+        else resolvedType = "Equipamento Geral";
+      }
+      setVal("item-type", resolvedType);
       setVal("item-category", item.category || "I");
       setVal("item-slots", item.slots || 1);
-      setVal("item-defbonus", item.defenseBonus || 0);
+      setVal("item-defbonus", item.defenseBonus ?? item.defense_bonus ?? item.defense ?? 0);
       setCheck("item-equipped", Boolean(item.equipped));
       setVal("item-desc", item.description || "");
     } else {
@@ -2086,8 +2487,27 @@
     // Botões para Adicionar Entidades nas Abas
     document.getElementById("btn-add-attack")?.addEventListener("click", () => openAttackModal());
     document.getElementById("btn-add-ability")?.addEventListener("click", () => openAbilityModal());
+    document.getElementById("btn-cris-open-progression")?.addEventListener("click", () => {
+      if (window.ProgressionEngine && state.currentChar) {
+        window.ProgressionEngine.openProgressionModal(state.currentChar, "trilhas", (updated) => {
+          saveCurrentCharacterLocal();
+          loadCharacter(updated.id);
+        });
+      }
+    });
     document.getElementById("btn-add-ritual")?.addEventListener("click", () => openRitualModal());
+    document.getElementById("btn-cris-open-grimoire")?.addEventListener("click", () => {
+      if (window.RitualsEngine) {
+        window.RitualsEngine.openGrimoireModal(state.currentChar);
+      }
+    });
     document.getElementById("btn-add-item")?.addEventListener("click", () => openItemModal());
+    document.getElementById("btn-cris-open-arsenal")?.addEventListener("click", () => {
+      if (window.ArsenalEngine) window.ArsenalEngine.openArsenalModal("weapons");
+    });
+    document.getElementById("btn-cris-attacks-arsenal")?.addEventListener("click", () => {
+      if (window.ArsenalEngine) window.ArsenalEngine.openArsenalModal("weapons");
+    });
 
     // Submissão de Formulários de Modais
     document.getElementById("form-modal-attack")?.addEventListener("submit", handleSaveAttack);
@@ -2098,6 +2518,7 @@
     // Retratos Reativos Modal
     document.getElementById("btn-open-portrait-modal")?.addEventListener("click", openPortraitModal);
     document.getElementById("btn-save-portraits")?.addEventListener("click", savePortraitModal);
+    setupPortraitUploadListeners();
 
     // Preview dinâmico de imagens nos inputs de retratos
     ["normal", "hurt", "dying", "disturbed", "crazy"].forEach(stateName => {
@@ -2221,7 +2642,7 @@
     const el = document.getElementById(id);
     if (el && src) {
       el.src = src;
-      el.onerror = () => { el.src = "assets/thumbnails/arthur_cervero.webp"; };
+      el.onerror = () => { el.src = "assets/icon.svg"; };
     }
   }
 
@@ -2263,6 +2684,10 @@
         });
       }
       renderPlayersFolder();
+      updateFolderBadges();
+      if (state.activeFolder === "monsters") {
+        renderMonstersFolder();
+      }
     });
 
     // Switches de Layout de Colunas da pasta de Players
@@ -2432,10 +2857,14 @@
     const bPlayers = document.getElementById("badge-players-count");
     if (bPlayers) bPlayers.textContent = pCount;
 
-    // 2. Monsters count
-    const allMonsters = Object.values(state.characters).filter(c => c.category === "enemy" || c.category === "boss" || c.is_boss);
+    // 2. Monsters count (Isolado estritamente pelo Sistema Ativo da Campanha)
+    const activeSystemBook = window.BestiaryEngine ? window.BestiaryEngine.getActiveSystemBook(state) : "ordem_1_3";
+    const allMonsters = window.BestiaryEngine
+      ? window.BestiaryEngine.getFilteredThreats(state.characters, { state, systemBook: activeSystemBook, filter: "all" })
+      : Object.values(state.characters).filter(c => c.category === "enemy" || c.category === "boss" || c.is_boss);
     const comuns = allMonsters.filter(c => c.category !== "boss" && !c.is_boss);
     const bosses = allMonsters.filter(c => c.category === "boss" || c.is_boss);
+    const sahOnly = allMonsters.filter(c => c.sourceBook === "sobrevivendo_ao_horror");
 
     const bMonsters = document.getElementById("badge-monsters-count");
     if (bMonsters) bMonsters.textContent = allMonsters.length;
@@ -2445,6 +2874,12 @@
     if (cMonCom) cMonCom.textContent = comuns.length;
     const cMonBoss = document.getElementById("count-monsters-boss");
     if (cMonBoss) cMonBoss.textContent = bosses.length;
+    const subtabSah = document.getElementById("subtab-monsters-sah");
+    if (subtabSah) {
+      subtabSah.style.display = (activeSystemBook === "sobrevivendo_ao_horror") ? "inline-flex" : "none";
+      const cMonSah = document.getElementById("count-monsters-sah");
+      if (cMonSah) cMonSah.textContent = sahOnly.length;
+    }
 
     // 3. Props count
     const allProps = Object.values(state.characters).filter(c => c.category === "prop");
@@ -2561,7 +2996,7 @@
     card.innerHTML = `
       <div class="pd-head">
         <div class="pd-pfp-box">
-          <img src="${p.sheetPictureURL || p.image || 'assets/thumbnails/' + p.id + '.webp'}" alt="${escapeHtml(p.name)}" onerror="this.src='assets/thumbnails/arthur_cervero.webp'">
+          <img src="${p.sheetPictureURL || p.image || 'assets/thumbnails/' + p.id + '.webp'}" alt="${escapeHtml(p.name)}" onerror="this.src='assets/icon.svg'">
           <div class="pd-pfp-badge ${badge.cls}">${badge.text}</div>
         </div>
         <div class="pd-titles">
@@ -2799,10 +3234,11 @@
     const execFn = window.CrisEngine.executeAttack || window.CrisEngine.rollAttack;
     if (!execFn) return;
     const res = execFn.call(window.CrisEngine, p, att);
-    const atkRes = res.attackResult || res;
-    const dmgRes = res.damageResult || null;
-    const atkTotal = atkRes.total ?? res.total ?? 0;
-    const dmgTotal = dmgRes ? dmgRes.total : (res.damageTotal || 0);
+    const atkRes = res.attackResult || res.attackRoll || res;
+    const dmgRes = res.damageResult || res.damageRoll || null;
+    const atkTotal = atkRes.total ?? res.totalAttack ?? res.total ?? 0;
+    const dmgTotal = dmgRes ? dmgRes.total : (res.totalDamage ?? res.damageTotal ?? 0);
+    const isCrit = Boolean(atkRes.isCritical || atkRes.isCrit || res.isCritical || res.isCrit);
     showRollToast(`${p.name} • ${att.name}`, "ATAQUE", atkRes, dmgRes, att);
     appendBattleLogToStorage({
       author: p.name,
@@ -2810,7 +3246,7 @@
       title: `${p.name} atacou com ${att.name}`,
       body: `Acerto: ${atkTotal} | Dano: ${dmgTotal} (${att.damageType || 'Físico'})`,
       total: String(atkTotal),
-      isCrit: Boolean(atkRes.isCritical || atkRes.isCrit || res.isCrit)
+      isCrit: isCrit
     });
     if (state.broadcastChannel) {
       state.broadcastChannel.postMessage({
@@ -2822,9 +3258,9 @@
         author: p.name,
         typeKey: "roll-attack",
         title: `${p.name} atacou com ${att.name}`,
-        body: `Acerto: ${res.total} | Dano: ${res.damageTotal || 0} (${att.damageType || 'Físico'})`,
-        total: String(res.total),
-        isCrit: Boolean(res.isCrit)
+        body: `Acerto: ${atkTotal} | Dano: ${dmgTotal} (${att.damageType || 'Físico'})`,
+        total: String(atkTotal),
+        isCrit: isCrit
       });
     }
   }
@@ -2874,27 +3310,25 @@
     if (!grid) return;
     grid.innerHTML = "";
 
-    const allMonsters = Object.values(state.characters).filter(c => c.category === "enemy" || c.category === "boss" || c.is_boss);
+    const activeSystemBook = window.BestiaryEngine ? window.BestiaryEngine.getActiveSystemBook(state) : "ordem_1_3";
+    if (activeSystemBook !== "sobrevivendo_ao_horror" && state.monstersFilter === "sah") {
+      state.monstersFilter = "all";
+      document.querySelectorAll("#folder-view-monsters .folder-subtab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-subfilter") === "all");
+      });
+    }
 
     const filter = state.monstersFilter || "all";
     const search = state.monstersSearch || "";
 
-    const filtered = allMonsters.filter(m => {
-      // Subpasta
-      if (filter === "comum" && (m.category === "boss" || m.is_boss)) return false;
-      if (filter === "boss" && (m.category !== "boss" && !m.is_boss)) return false;
-      if (filter.startsWith("elem:")) {
-        const elem = filter.split(":")[1];
-        if (m.element !== elem) return false;
-      }
-      // Busca
-      if (search) {
-        const descStr = m.bioText || m.description?.history || (typeof m.description === "string" ? m.description : "") || "";
-        const q = `${m.name} ${m.threat || ''} ${m.element || ''} ${descStr}`.toLowerCase();
-        if (!q.includes(search)) return false;
-      }
-      return true;
-    });
+    const filtered = window.BestiaryEngine
+      ? window.BestiaryEngine.getFilteredThreats(state.characters, {
+          state,
+          systemBook: activeSystemBook,
+          filter,
+          search
+        })
+      : Object.values(state.characters).filter(m => m.category === "enemy" || m.category === "boss" || m.is_boss);
 
     updateFolderBadges();
 
@@ -2951,22 +3385,48 @@
     const maxHp = m.maxPv ?? m.max_hp ?? hp;
     const def = m.defense ?? 15;
     const vdRaw = String(m.threat || "").replace(/^VD\s*/i, "").trim();
-    const vdLabel = vdRaw ? `VD ${vdRaw}` : (isBoss ? "VD 320" : "VD 40");
-    const dtVal = vdRaw ? Math.min(45, Math.max(15, 12 + Math.round((parseInt(vdRaw, 10) || 40) / 12))) : (isBoss ? 35 : 20);
-    const codeRef = `#${isBoss ? 'REL' : 'CRI'}-${String(idx + 1).padStart(2, '0')}`;
+    const vdLabel = vdRaw ? `VD ${vdRaw}` : (m.vd !== undefined ? `VD ${m.vd}` : (isBoss ? "VD 320" : "VD 40"));
+    const dpInfo = window.BestiaryEngine
+      ? window.BestiaryEngine.formatDisturbingPresenceBadge(m)
+      : { hasPresence: Boolean(m.disturbingPresence), label: m.disturbingPresence ? `DT ${m.disturbingPresence.dt}` : "Realidade", detail: "" };
+    const codePrefix = m.threatGroup === "reliquia" ? "REL" : (m.threatGroup === "realidade" || m.threatGroup === "animal" ? "REA" : "CRI");
+    const codeRef = `#${codePrefix}-${String(idx + 1).padStart(2, '0')}`;
+    const hasEnigma = window.BestiaryEngine ? window.BestiaryEngine.hasActiveEnigmaConfig(m) : Boolean(m.enigmaOfFear);
+    const isEnigmaSolved = Boolean(m.enigmaSolved);
+    const sahPill = m.sourceBook === "sobrevivendo_ao_horror" ? '<span class="bestiary-sah-badge">SaH</span>' : '';
+    const enigmaPill = hasEnigma
+      ? `<span class="bestiary-enigma-badge ${isEnigmaSolved ? 'is-solved' : ''}" title="${escapeHtml(m.enigmaOfFear || '')}">${isEnigmaSolved ? '🔓 RESOLVIDO' : '🔒 ENIGMA'}</span>`
+      : '';
+    const subHeaderLabel = m.threatGroup === "reliquia"
+      ? "RELÍQUIA DA CALAMIDADE // OUTRO LADO"
+      : (m.threatGroup === "realidade" ? "AMEAÇA DA REALIDADE // CAMPO"
+        : (m.threatGroup === "animal" ? "FAUNA HOSTIL // REALIDADE" : (isBoss ? "AMEAÇA SUPREMA // OUTRO LADO" : "CRIATURA PARANORMAL // CAMPO")));
 
     let attacksDesc = "";
     if (Array.isArray(m.attacks) && m.attacks.length > 0) {
       attacksDesc = m.attacks.slice(0, 2).map(a => `
         <div class="stitch-m-atk-row">
           <span class="m-atk-name">${escapeHtml(a.name)}</span>
-          <span class="m-atk-dmg">${escapeHtml(a.damage || '2d8')}</span>
+          <span class="m-atk-dmg">${escapeHtml(a.testDice ? `${a.testDice}d20+${a.bonus || 0} • ` : '')}${escapeHtml(a.damage || '2d8')}</span>
         </div>
       `).join("");
     } else {
       const cleanDesc = getEntityCleanDescription(m, "Manifestação hostil catalogada nos arquivos da Ordo Realitas.");
       attacksDesc = `<div class="stitch-m-desc-line">${escapeHtml(cleanDesc.slice(0, 120))}${cleanDesc.length > 120 ? '...' : ''}</div>`;
     }
+    const enigmaBox = hasEnigma && m.enigmaOfFear
+      ? `<div class="stitch-enigma-callout ${isEnigmaSolved ? 'is-solved' : ''}"><strong>${isEnigmaSolved ? '🔓 Enigma Resolvido:' : '🔒 Enigma de Medo:'}</strong> ${escapeHtml(m.enigmaOfFear.slice(0, 115))}${m.enigmaOfFear.length > 115 ? '...' : ''}</div>`
+      : '';
+    const enigmaActionBtnHtml = hasEnigma
+      ? `<div style="display:flex; gap:5px; width:100%;">
+          <button type="button" class="btn-card-enigma-quick btn-toggle-card-enigma ${isEnigmaSolved ? 'is-solved' : ''}" style="flex:1;" title="${isEnigmaSolved ? 'Reativar Enigma e restaurar buffs' : 'Marcar Enigma como Resolvido e desativar buffs da criatura'}">
+            ${isEnigmaSolved ? '✅ Enigma Resolvido (Buffs OFF)' : '🔓 Resolver Enigma (Desativar Buffs)'}
+          </button>
+          <button type="button" class="btn-card-enigma-quick btn-cfg-card-enigma" style="width:auto; padding:6px 9px;" title="Editar Enigma de Medo e Buffs">⚙️</button>
+        </div>`
+      : `<button type="button" class="btn-card-enigma-quick is-add btn-cfg-card-enigma" title="Adicionar um Enigma de Medo customizado e seus buffs nesta ameaça">
+          🔒 + Configurar Enigma de Medo
+        </button>`;
 
     card.innerHTML = `
       <div class="stitch-m-banner">
@@ -2974,7 +3434,9 @@
         <div class="stitch-m-banner-grad"></div>
         <div class="stitch-m-top-pills">
           <span class="m-pill-elem elem-${elemLower}">${escapeHtml(elem)}</span>
-          <span class="m-pill-tier ${isBoss ? 'is-boss' : ''}">${isBoss ? 'RELÍQUIA / CHEFE' : escapeHtml(m.size || 'COMUM')}</span>
+          <span class="m-pill-tier ${isBoss ? 'is-boss' : ''}">${isBoss ? (m.threatGroup === 'reliquia' ? 'RELÍQUIA' : 'CHEFE') : escapeHtml(m.size || 'MÉDIO')}</span>
+          ${sahPill}
+          ${enigmaPill}
         </div>
         <span class="stitch-m-vd-badge">${escapeHtml(vdLabel)}</span>
       </div>
@@ -2984,7 +3446,7 @@
           <h4 class="monster-name">${escapeHtml(m.name)}</h4>
           <span class="stitch-m-code">${codeRef}</span>
         </div>
-        <div class="stitch-m-sub">${isBoss ? 'AMEAÇA SUPREMA // OUTRO LADO' : 'ENTIDADE PARANORMAL // CAMPO'}</div>
+        <div class="stitch-m-sub">${subHeaderLabel}</div>
 
         <div class="stitch-m-stats-grid">
           <div class="m-stat-box">
@@ -2995,14 +3457,15 @@
             <span class="ms-lbl">DEFESA TÁTICA</span>
             <strong class="ms-val is-def">${def}</strong>
           </div>
-          <div class="m-stat-box">
+          <div class="m-stat-box" title="${escapeHtml(dpInfo.detail || '')}">
             <span class="ms-lbl">PRESENÇA DT</span>
-            <strong class="ms-val is-dt">DT ${dtVal}</strong>
+            <strong class="ms-val is-dt">${escapeHtml(dpInfo.label)}</strong>
           </div>
         </div>
 
         <div class="monster-attacks-preview stitch-m-atks-box">
           ${attacksDesc}
+          ${enigmaBox}
         </div>
 
         <div class="stitch-m-actions">
@@ -3020,9 +3483,29 @@
               <span>Rolar Ataque</span>
             </button>
           </div>
+          ${enigmaActionBtnHtml}
         </div>
       </div>
     `;
+
+    card.querySelector(".btn-toggle-card-enigma")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (window.BestiaryEngine) {
+        window.BestiaryEngine.toggleEnigmaSolved(m);
+        syncEntityEnigmaFromCris(m);
+        renderMonstersFolder();
+      }
+    });
+
+    card.querySelector(".btn-cfg-card-enigma")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (window.BestiaryEngine) {
+        window.BestiaryEngine.openEnigmaConfigModal(m, (updated) => {
+          syncEntityEnigmaFromCris(updated);
+          renderMonstersFolder();
+        });
+      }
+    });
 
     card.querySelector(".btn-spawn-map")?.addEventListener("click", () => {
       spawnEntityOnTabletop(m.id, m.name);
@@ -3164,6 +3647,40 @@
 
 
   // Exposição global para integração e testes
+  window.state = state;
+  window.saveLocalChar = function (id, charObj) {
+    if (id && charObj) state.characters[id] = charObj;
+    saveCurrentCharacterLocal();
+    if (state.currentChar && (!id || state.currentChar.id === id)) {
+      renderVitals();
+      renderDefenses();
+      if (state.activeTab === "inventory") renderInventoryPane();
+      if (state.activeTab === "rituals") renderRitualsPane();
+      if (state.activeTab === "abilities") renderAbilitiesPane();
+    }
+  };
+  window.broadcastCharUpdate = broadcastCharUpdate;
+  window.addBattleLogEntry = function (author, typeKey, title, body, total, isCrit) {
+    const entry = {
+      author: author || "Sistema",
+      typeKey: typeKey || "chat-msg",
+      title: title || "",
+      body: body || "",
+      total: total || "",
+      isCrit: Boolean(isCrit),
+      timeStr: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      timestamp: Date.now()
+    };
+    appendBattleLogToStorage(entry);
+    if (state.broadcastChannel) {
+      state.broadcastChannel.postMessage({ type: "BATTLE_LOG_ENTRY", ...entry });
+    }
+  };
+  window.refreshActiveDossierConditions = function (charId) {
+    if (!state.currentChar || (charId && state.currentChar.id !== charId)) return;
+    loadCharacter(state.currentChar.id);
+  };
+
   window.crisSheet = {
     state,
     init,
@@ -3177,6 +3694,31 @@
     renderMonstersFolder,
     renderPropsFolder,
     spawnEntityOnTabletop
+  };
+
+  // Ponte oficial para o módulo ArsenalEngine no Terminal C.R.I.S
+  window.ArsenalHostBridge = {
+    getCharacter() {
+      return state.currentChar;
+    },
+    onCharacterUpdated(char) {
+      if (!char) return;
+      renderInventoryPane();
+      renderAttacksPane();
+      renderDefenses();
+      renderSkillsTable();
+      saveCurrentCharacterLocal();
+    },
+    openManualItemModal() {
+      openItemModal();
+    },
+    showFeedback(msg) {
+      const toast = document.createElement("div");
+      toast.style.cssText = "position:fixed; bottom:20px; right:20px; background:#0f172a; border:1px solid #f5c451; color:#f5c451; padding:10px 16px; border-radius:6px; font-family:Inter,sans-serif; font-size:12px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,0.8); z-index:13000;";
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
   };
 
   // Inicialização no DOM

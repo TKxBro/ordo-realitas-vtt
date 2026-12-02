@@ -1237,72 +1237,87 @@
   // =========================================================================
   const PATENTS_LIMITS = {
   "Mundano": {
+    "label": "Mundano (Sem Patente)",
     "prestige": 0,
     "credits": "Baixo",
-    "itemsLimit": {
-      "0": null,
-      "I": 1,
-      "II": 0,
-      "III": 0,
-      "IV": 0
-    }
+    "allowCursed": false,
+    "itemsLimit": { "0": null, "I": 1, "II": 0, "III": 0, "IV": 0 }
+  },
+  "Sobrevivente": {
+    "label": "Sobrevivente (Sem Patente)",
+    "prestige": 0,
+    "credits": "Baixo",
+    "allowCursed": false,
+    "itemsLimit": { "0": null, "I": 1, "II": 0, "III": 0, "IV": 0 }
   },
   "Recruta": {
+    "label": "Recruta",
     "prestige": 0,
     "credits": "Baixo",
-    "itemsLimit": {
-      "0": null,
-      "I": 2,
-      "II": 0,
-      "III": 0,
-      "IV": 0
-    }
+    "allowCursed": false,
+    "itemsLimit": { "0": null, "I": 2, "II": 0, "III": 0, "IV": 0 }
   },
   "Operador": {
+    "label": "Operador",
     "prestige": 20,
     "credits": "Médio",
-    "itemsLimit": {
-      "0": null,
-      "I": 3,
-      "II": 1,
-      "III": 0,
-      "IV": 0
-    }
+    "allowCursed": false,
+    "itemsLimit": { "0": null, "I": 3, "II": 1, "III": 0, "IV": 0 }
   },
   "Agente especial": {
+    "label": "Agente Especial",
     "prestige": 50,
     "credits": "Médio",
-    "itemsLimit": {
-      "0": null,
-      "I": 3,
-      "II": 2,
-      "III": 1,
-      "IV": 0
-    }
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 2, "III": 1, "IV": 0 }
+  },
+  "Agente Especial": {
+    "label": "Agente Especial",
+    "prestige": 50,
+    "credits": "Médio",
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 2, "III": 1, "IV": 0 }
   },
   "Oficial de operações": {
+    "label": "Oficial de Operações",
     "prestige": 100,
     "credits": "Alto",
-    "itemsLimit": {
-      "0": null,
-      "I": 3,
-      "II": 3,
-      "III": 2,
-      "IV": 1
-    }
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 3, "III": 2, "IV": 1 }
+  },
+  "Oficial de Operações": {
+    "label": "Oficial de Operações",
+    "prestige": 100,
+    "credits": "Alto",
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 3, "III": 2, "IV": 1 }
   },
   "Agente de elite": {
-    "prestige": 150,
+    "label": "Agente de Elite",
+    "prestige": 200,
     "credits": "Ilimitado",
-    "itemsLimit": {
-      "0": null,
-      "I": 3,
-      "II": 3,
-      "III": 3,
-      "IV": 2
-    }
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 3, "III": 3, "IV": 2 }
+  },
+  "Agente de Elite": {
+    "label": "Agente de Elite",
+    "prestige": 200,
+    "credits": "Ilimitado",
+    "allowCursed": true,
+    "itemsLimit": { "0": null, "I": 3, "II": 3, "III": 3, "IV": 2 }
   }
 };
+
+  function getPatentData(patentName) {
+    if (!patentName) return PATENTS_LIMITS["Recruta"];
+    if (PATENTS_LIMITS[patentName]) return PATENTS_LIMITS[patentName];
+    const norm = String(patentName).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    for (const [k, v] of Object.entries(PATENTS_LIMITS)) {
+      const kn = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (kn === norm) return v;
+    }
+    return PATENTS_LIMITS["Recruta"];
+  }
 
   // =========================================================================
   // 5. AUTOMAÇÕES DE PODERES E HABILIDADES (characterAutomations)
@@ -1395,15 +1410,48 @@
    * @param {boolean|number} [hasMochilaMilitar=false] - Se possui mochila militar (ou bônus numérico de slots)
    * @returns {number} Capacidade máxima de carga
    */
-  function calcMaxLoad(forca, hasMochilaMilitar = false) {
-    const f = Math.max(0, parseInt(forca, 10) || 0);
-    let base = f === 0 ? 2 : 5 * f;
+  function calcMaxLoad(forca, hasMochilaMilitar = false, character = null) {
+    const charObj = (forca && typeof forca === "object") ? forca : character;
+    let f = (forca && typeof forca === "object")
+      ? (parseInt(forca.attributes?.str ?? forca.attributes?.FOR ?? 1, 10) || 0)
+      : (parseInt(forca, 10) || 0);
+
+    let extraFlat = 0;
+    if (charObj) {
+      const pList = [...(charObj.powers || []), ...(charObj.abilities || [])];
+      const hasPwr = (kw) => pList.some(p => {
+        const nm = (typeof p === "string" ? p : ((p?.name || "") + " " + (p?.automationId || ""))).toLowerCase();
+        return nm.includes(kw);
+      });
+      const intVal = parseInt(charObj.attributes?.int ?? charObj.attributes?.INT ?? 0, 10) || 0;
+      // Trilha Técnico NEX 10%: Inventário Otimizado soma INT à FOR para calcular capacidade de carga
+      if (hasPwr("inventário otimizado") || hasPwr("inventario otimizado") || hasPwr("inventario-otimizado")) {
+        f += Math.max(0, intVal);
+      }
+      // Poder Geral SaH: Inventário Organizado soma +INT espaços diretamente
+      if (hasPwr("inventário organizado") || hasPwr("inventario organizado")) {
+        extraFlat += Math.max(0, intVal);
+      }
+      // Poder Combatente SaH: Mochileiro (+5 espaços) / Trilha Muambeiro SaH: Mascate (+5 espaços)
+      if (hasPwr("mochileiro")) extraFlat += 5;
+      if (hasPwr("mascate")) extraFlat += 5;
+    }
+
+    let base = f <= 0 ? 2 : 5 * f;
+    base += extraFlat;
+
     if (hasMochilaMilitar) {
       if (typeof hasMochilaMilitar === "number") {
         base += hasMochilaMilitar;
       } else {
         base += 2;
       }
+    } else if (charObj && Array.isArray(charObj.inventory)) {
+      const mochilas = charObj.inventory.filter(it =>
+        (it.equipped !== false) &&
+        ((it.name || "").toLowerCase().includes("mochila militar") || it.type === "Mochila")
+      ).length;
+      if (mochilas > 0) base += 2;
     }
     return base;
   }
@@ -1651,20 +1699,24 @@
    * @param {number} [damageAttrBonus=0] - Bônus numérico de atributo (ex: Força)
    * @returns {object} Detalhes do dano rolado
    */
-  function rollDamage(damageFormula, isCritical = false, critMult = 2, damageAttrBonus = 0) {
+  function rollDamage(damageFormula, isCritical = false, critMult = 2, damageAttrBonus = 0, options = {}) {
     const formula = (damageFormula || "1d6").trim();
     const mult = isCritical ? Math.max(1, parseInt(critMult, 10) || 2) : 1;
     const attrBonus = parseInt(damageAttrBonus, 10) || 0;
+    const isLancinante = Boolean(options && options.lancinante);
 
     let totalDiceSum = 0;
+    let lancinanteSum = 0;
     const allDiceValues = [];
     let formulaStaticBonus = 0;
     const formulaParts = [];
+    const baseType = (options && options.damageType) ? String(options.damageType).trim() : "";
 
     const termRegex = /([+-]?\s*\d+d\d+|[+-]?\s*\d+)/gi;
     let match;
     let parsedAny = false;
     let firstDiceTermMultiplied = false;
+    let lancinanteTermMultiplied = false;
 
     while ((match = termRegex.exec(formula)) !== null) {
       let term = match[0].replace(/\s+/g, "");
@@ -1685,15 +1737,27 @@
       if (term.includes("d")) {
         const parts = term.split("d");
         const baseCount = parseInt(parts[0], 10) || 1;
-        // Regra Oficial Ordem 1.3 p. 55: apenas os dados básicos da arma (1º termo de dados) multiplicam no crítico; dados extras (+2d6, etc.) não multiplicam.
-        const count = !firstDiceTermMultiplied ? baseCount * mult : baseCount;
-        firstDiceTermMultiplied = true;
         const sides = parseInt(parts[1], 10) || 6;
+        // Regra Oficial Ordem 1.3 p. 55: apenas os dados básicos da arma (1º termo de dados) multiplicam no crítico;
+        // Exceção Oficial p. 146 (Maldição Lancinante): o +1d8 único da Lancinante também multiplica em críticos!
+        let isLancinanteThisTerm = false;
+        let shouldMultiply = false;
+        if (!firstDiceTermMultiplied) {
+          shouldMultiply = true;
+          firstDiceTermMultiplied = true;
+        } else if (isLancinante && !lancinanteTermMultiplied && sides === 8 && baseCount === 1) {
+          shouldMultiply = true;
+          lancinanteTermMultiplied = true;
+          isLancinanteThisTerm = true;
+        }
+        const count = shouldMultiply ? baseCount * mult : baseCount;
+        const useMax = Boolean(options && options.maxDamage);
 
         for (let i = 0; i < count; i++) {
-          const roll = Math.floor(Math.random() * sides) + 1;
+          const roll = useMax ? sides : (Math.floor(Math.random() * sides) + 1);
           allDiceValues.push(roll);
           totalDiceSum += sign * roll;
+          if (isLancinanteThisTerm) lancinanteSum += sign * roll;
         }
 
         const partStr = `${count}d${sides}`;
@@ -1732,6 +1796,18 @@
     }
     const output = dicePartStr + extrasStr + " = " + total;
 
+    let damageByType = null;
+    let breakdownText = "";
+    if (lancinanteTermMultiplied && lancinanteSum > 0) {
+      const baseDmgTotal = total - lancinanteSum;
+      const baseLabel = baseType || "Físico";
+      damageByType = [
+        { amount: baseDmgTotal, type: baseLabel },
+        { amount: lancinanteSum, type: "Sangue" }
+      ];
+      breakdownText = `${baseDmgTotal} ${baseLabel} + ${lancinanteSum} Sangue`;
+    }
+
     return {
       total,
       diceTotal: totalDiceSum,
@@ -1743,6 +1819,9 @@
       appliedFormula,
       isCritical,
       critMult: mult,
+      lancinanteDamage: lancinanteTermMultiplied ? lancinanteSum : 0,
+      damageByType,
+      breakdownText,
       output
     };
   }
@@ -1754,6 +1833,16 @@
    * @param {number} [otherModifier=0] - Bônus circunstancial adicional
    * @returns {object} Resultado da rolagem
    */
+  function getConditionMods(character) {
+    const tcMod = (typeof globalThis !== "undefined" && globalThis.TokenConditionsModule)
+      || (typeof window !== "undefined" && window.TokenConditionsModule)
+      || (typeof require === "function" ? (() => { try { return require("./modules/token-conditions.js"); } catch (_) { return null; } })() : null);
+    if (tcMod && typeof tcMod.getModifiersForCharacter === "function") {
+      return tcMod.getModifiersForCharacter(character);
+    }
+    return null;
+  }
+
   function rollSkill(character, skillNameOrObject, otherModifier = 0) {
     let skill = skillNameOrObject;
     if (typeof skillNameOrObject === "string") {
@@ -1771,18 +1860,73 @@
       VIG: "con"
     };
 
-    const attrKey = attrKeyMap[skill.attribute] || "int";
-    const attrVal = getAttrValue(character, attrKey);
+    const pendingSkill = (character && character._pendingSkillBuffs && typeof character._pendingSkillBuffs === "object")
+      ? character._pendingSkillBuffs
+      : null;
+    const effectiveAttr = (pendingSkill && pendingSkill.overrideAttr) ? pendingSkill.overrideAttr : skill.attribute;
+    const attrKey = attrKeyMap[effectiveAttr] || "int";
+    const enigmaDiceMod = parseInt(skill.enigmaDicePenalty, 10) || 0;
+    const condMods = getConditionMods(character);
+    const condSkill = condMods ? condMods.getSkillDiceMod(effectiveAttr, skill.name) : { diceMod: 0, reasons: [] };
+
+    const powAutomations = (typeof globalThis !== "undefined" && globalThis.PowerAutomations) ? globalThis.PowerAutomations : null;
+    const passiveSk = (powAutomations && typeof powAutomations.getPassiveSkillModifiers === "function")
+      ? powAutomations.getPassiveSkillModifiers(character, skill.name)
+      : { bonus: 0, diceMod: 0, reasons: [] };
+
+    const pendingDiceMod = pendingSkill ? (parseInt(pendingSkill.skillDice, 10) || 0) : 0;
+    const pendingFlatBonus = pendingSkill ? (parseInt(pendingSkill.skillBonus, 10) || 0) : 0;
+
+    const attrVal = getAttrValue(character, attrKey) + enigmaDiceMod + (condSkill.diceMod || 0) + (passiveSk.diceMod || 0) + pendingDiceMod;
     const skillBaseBonus = parseInt(skill.bonus ?? skill.trainingDegree, 10) || 0;
     const skillOtherBonus = parseInt(skill.otherBonus, 10) || 0;
-    let totalBonus = skillBaseBonus + skillOtherBonus + (parseInt(otherModifier, 10) || 0);
+    let totalBonus = skillBaseBonus + skillOtherBonus + (passiveSk.bonus || 0) + pendingFlatBonus + (parseInt(otherModifier, 10) || 0);
 
     if ((skill.loadPenalty || skill.armorPenalty) && character.currentLoad > character.maxLoad) {
       totalBonus -= 5;
     }
 
     const res = rollAttribute(attrVal, totalBonus);
-    if (skill.onlyTrained && skillBaseBonus <= 0) {
+
+    // Rola dados bônus extras (ex: Perito +1d6..1d12)
+    if (pendingSkill && Array.isArray(pendingSkill.bonusDiceFormulas) && pendingSkill.bonusDiceFormulas.length > 0) {
+      for (const f of pendingSkill.bonusDiceFormulas) {
+        const m = String(f || "").match(/^(\d+)d(\d+)$/i);
+        if (!m) continue;
+        const cnt = parseInt(m[1], 10) || 1;
+        const sds = parseInt(m[2], 10) || 6;
+        let sumExtra = 0;
+        const rollsExtra = [];
+        for (let i = 0; i < cnt; i++) {
+          const r = Math.floor(Math.random() * sds) + 1;
+          rollsExtra.push(r);
+          sumExtra += r;
+        }
+        res.total += sumExtra;
+        res.output += ` + ${f}[${rollsExtra.join(",")}] = ${res.total}`;
+      }
+    }
+
+    if (pendingSkill && Array.isArray(pendingSkill.labels) && pendingSkill.labels.length > 0) {
+      res.appliedBuffs = [...pendingSkill.labels];
+    }
+    if (passiveSk.reasons && passiveSk.reasons.length > 0) {
+      res.passiveBuffs = [...passiveSk.reasons];
+    }
+
+    if (condSkill.diceMod) {
+      res.conditionDiceMod = condSkill.diceMod;
+      res.conditionReasons = condSkill.reasons;
+      res.output += ` [${condSkill.reasons.join(", ")}]`;
+    }
+    if (condMods && condMods.autoFailReflexos && String(skill.name || "").toLowerCase() === "reflexos") {
+      res.autoFailedByCondition = "Indefeso";
+      res.total = 0;
+      res.isFumble = true;
+      res.isCritical = false;
+      res.output = `[FALHA AUTOMÁTICA: INDEFESO] = 0`;
+    }
+    if (skill.onlyTrained && skillBaseBonus <= 0 && !(pendingSkill && pendingSkill.allowUntrained)) {
       res.untrainedRestricted = true;
     }
     return res;
@@ -1814,26 +1958,106 @@
    * @returns {object} Resumo do ataque e dano
    */
   function executeAttack(character, attack) {
-    const isMelee = attack.type === "Corpo a Corpo" || attack.skillUsed === "Luta" || !attack.skillUsed;
-    const attrKey = attack.governingAttribute || (isMelee ? "FOR" : "AGI");
-    const attrVal = attack.testDice ? parseInt(attack.testDice, 10) : getAttrValue(character, attrKey);
+    const skillName = attack.skillUsed || attack.skill || (attack.type === "Ataque à Distância" ? "Pontaria" : "Luta");
+    const isMelee = attack.type === "Corpo a Corpo" || skillName.toLowerCase() === "luta";
+    const forVal = getAttrValue(character, "FOR");
+    const agiVal = getAttrValue(character, "AGI");
 
-    const attackBonus = (parseInt(attack.attackBonus, 10) || 0) + (parseInt(attack.skillBonus, 10) || 0) + (parseInt(attack.bonus, 10) || 0) + (parseInt(attack.testBonus, 10) || 0);
-    const critRange = parseInt(attack.criticalRange || attack.crit_threat, 10) || 20;
-    const critMult = parseInt(attack.criticalMult || attack.crit_mult, 10) || 2;
+    let attrKey = attack.governingAttribute || (isMelee ? "FOR" : "AGI");
+    if (attack.agile && agiVal > forVal && !attack.governingAttribute) {
+      attrKey = "AGI";
+    }
+    const powAutomations = (typeof globalThis !== "undefined" && globalThis.PowerAutomations) ? globalThis.PowerAutomations : null;
+    const passiveAtk = (powAutomations && typeof powAutomations.getPassiveAttackModifiers === "function")
+      ? powAutomations.getPassiveAttackModifiers(character, attack)
+      : { attackBonus: 0, damageBonus: 0, critRangeBonus: 0, critMultBonus: 0, addAgiToRangedDmg: false, addIntToRangedDmg: false, reasons: [] };
+
+    const pendingBuffs = (character && character._pendingAttackBuffs && typeof character._pendingAttackBuffs === "object")
+      ? character._pendingAttackBuffs
+      : null;
+    const buffAtkDice = pendingBuffs ? (parseInt(pendingBuffs.attackDice, 10) || 0) : 0;
+
+    const baseTestDice = attack.testDice ? parseInt(attack.testDice, 10) : getAttrValue(character, attrKey);
+    const condMods = getConditionMods(character);
+    const condAtk = condMods ? condMods.getAttackDiceMod(isMelee, attrKey) : { diceMod: 0, reasons: [] };
+    const attrVal = baseTestDice + (condAtk.diceMod || 0) + buffAtkDice;
+
+    let resolvedSkillBonus = parseInt(attack.skillBonus, 10);
+    if (isNaN(resolvedSkillBonus)) {
+      const isNpcThreat = Boolean(character && (character.category === "enemy" || character.category === "boss" || character.origin === "Criatura Paranormal"));
+      if (!isNpcThreat && character && Array.isArray(character.skills)) {
+        const skObj = character.skills.find(s => (s.name || "").toLowerCase() === skillName.toLowerCase());
+        resolvedSkillBonus = skObj
+          ? ((parseInt(skObj.bonus ?? skObj.trainingDegree, 10) || 0) + (parseInt(skObj.otherBonus ?? skObj.other, 10) || 0))
+          : 0;
+      } else {
+        resolvedSkillBonus = 0;
+      }
+    }
+
+    const buffAtkBonus = pendingBuffs ? (parseInt(pendingBuffs.attackBonus, 10) || 0) : 0;
+    const buffDmgBonus = pendingBuffs
+      ? ((parseInt(pendingBuffs.damageBonus, 10) || 0)
+        + (isMelee ? (parseInt(pendingBuffs.meleeDamageBonus, 10) || 0) : (parseInt(pendingBuffs.rangedDamageBonus, 10) || 0)))
+      : 0;
+    const buffCritRange = pendingBuffs ? (parseInt(pendingBuffs.critRangeBonus, 10) || 0) : 0;
+    const buffCritMult = pendingBuffs ? (parseInt(pendingBuffs.critMultBonus, 10) || 0) : 0;
+    const appliedBuffLabels = [
+      ...(pendingBuffs && Array.isArray(pendingBuffs.labels) ? pendingBuffs.labels : []),
+      ...(passiveAtk.reasons || [])
+    ];
+
+    const flatWeaponAtkBonus = parseInt(attack.attackBonus ?? attack.testBonus ?? attack.test_bonus ?? 0, 10) || 0;
+    const attackBonus = flatWeaponAtkBonus
+      + resolvedSkillBonus
+      + (parseInt(attack.bonus, 10) || 0)
+      + (passiveAtk.attackBonus || 0)
+      + buffAtkBonus;
+    const critRange = Math.max(2, (parseInt(attack.criticalRange || attack.crit_threat, 10) || 20) - (passiveAtk.critRangeBonus || 0) - buffCritRange);
+    const critMult = (parseInt(attack.criticalMult || attack.crit_mult, 10) || 2) + (passiveAtk.critMultBonus || 0) + buffCritMult;
 
     const attackRoll = rollAttribute(attrVal, attackBonus, critRange);
 
     let attrBonus = 0;
-    if (attack.damageAttribute === "Força" || attack.damageAttribute === "str" || attack.damageAttribute === "FOR") {
-      attrBonus = getAttrValue(character, "FOR");
-    } else if (attack.damageAttribute === "Agilidade" || attack.damageAttribute === "dex" || attack.damageAttribute === "AGI") {
-      attrBonus = getAttrValue(character, "AGI");
-    } else if (attack.damageAttribute === "Intelecto" || attack.damageAttribute === "int" || attack.damageAttribute === "INT") {
+    const dmgAttr = attack.damageAttribute ?? (attack.agile && agiVal > forVal ? "AGI" : "");
+    if (dmgAttr === "Força" || dmgAttr === "str" || dmgAttr === "FOR") {
+      attrBonus = forVal;
+    } else if (dmgAttr === "Agilidade" || dmgAttr === "dex" || dmgAttr === "AGI") {
+      attrBonus = agiVal;
+    } else if (dmgAttr === "Intelecto" || dmgAttr === "int" || dmgAttr === "INT") {
       attrBonus = getAttrValue(character, "INT");
     }
+    if (passiveAtk.addAgiToRangedDmg && !(dmgAttr === "Agilidade" || dmgAttr === "dex" || dmgAttr === "AGI")) {
+      attrBonus += agiVal;
+    }
+    if (passiveAtk.addIntToRangedDmg && !(dmgAttr === "Intelecto" || dmgAttr === "int" || dmgAttr === "INT")) {
+      attrBonus += getAttrValue(character, "INT");
+    }
 
-    const damageRoll = rollDamage(attack.damage || "1d6", attackRoll.isCritical, critMult, attrBonus);
+    let hasLancinante = Boolean(attack.lancinante || (Array.isArray(attack.curses) && attack.curses.includes("lancinante")));
+    if (!hasLancinante && character && Array.isArray(character.inventory)) {
+      const linkedItem = character.inventory.find(it =>
+        it && ((attack.itemId && it.id === attack.itemId) || (attack.name && it.name === attack.name))
+      );
+      if (linkedItem) {
+        hasLancinante = Boolean(
+          linkedItem.lancinante ||
+          (Array.isArray(linkedItem.curses) && linkedItem.curses.includes("lancinante")) ||
+          (Array.isArray(linkedItem.mods) && linkedItem.mods.some(m => String(m?.name || m || "").toLowerCase() === "lancinante"))
+        );
+      }
+    }
+
+    let finalDmgFormula = attack.damage || "1d6";
+    if (pendingBuffs && Array.isArray(pendingBuffs.extraDamageDice) && pendingBuffs.extraDamageDice.length > 0) {
+      finalDmgFormula = `${finalDmgFormula} + ${pendingBuffs.extraDamageDice.join(" + ")}`;
+    }
+
+    const damageRoll = rollDamage(finalDmgFormula, attackRoll.isCritical, critMult, attrBonus + (passiveAtk.damageBonus || 0) + buffDmgBonus, {
+      lancinante: hasLancinante,
+      damageType: attack.damageType || "Físico",
+      maxDamage: Boolean(pendingBuffs && pendingBuffs.maxDamage)
+    });
 
     return {
       attackRoll,
@@ -1843,6 +2067,7 @@
       critical: attackRoll.critical,
       isCritical: attackRoll.isCritical,
       isFumble: attackRoll.isFumble,
+      appliedBuffs: appliedBuffLabels,
       attackTooltip: attackRoll.output,
       damageTooltip: damageRoll.output
     };
@@ -1863,10 +2088,21 @@
     const curPv = Number(character.currentPv !== undefined ? character.currentPv : character.hp) || 0;
     const isDying = isDead || Boolean(character.deathMode) || deathCount > 0 || curPv <= 0;
 
+    const isThreatEntity = Boolean(
+      character.category === "enemy" ||
+      character.category === "boss" ||
+      character.is_boss ||
+      character.threatGroup ||
+      character.origin === "Criatura Paranormal" ||
+      character.origin === "Ameaça da Realidade" ||
+      character.origin === "Animal"
+    );
+    const maxSanNum = Number(character.maxSan || character.max_san) || 0;
+    const hasSanityPool = !isThreatEntity && maxSanNum > 0;
     const madCount = (character.madnessMarks || []).filter(Boolean).length;
-    const isInsane = madCount >= 3;
+    const isInsane = hasSanityPool && madCount >= 3;
     const curSan = Number(character.currentSan !== undefined ? character.currentSan : character.san) || 0;
-    const isCrazy = isInsane || Boolean(character.madnessMode) || madCount > 0 || curSan <= 0;
+    const isCrazy = hasSanityPool && (isInsane || Boolean(character.madnessMode) || madCount > 0 || curSan <= 0);
 
     if (isDead) {
       return character.sheetPictureDyingURL || defaultPic;
@@ -2063,6 +2299,254 @@
     };
   }
 
+  /**
+   * Converte um JSON exportado do C.R.I.S (ou resposta Firestore REST) para o formato do VTT.
+   * @param {string|object} rawInput
+   * @returns {object} Ficha completa normalizada para o lobby e tabletop
+   */
+  function importFromCrisJson(rawInput) {
+    let parsed = rawInput;
+    if (typeof rawInput === "string") {
+      parsed = JSON.parse(rawInput.trim());
+    }
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Dados da ficha inválidos.");
+    }
+
+    // Se vier embrulhado em formato Firestore REST ({ fields: { ... } })
+    const unwrapFs = (val) => {
+      if (!val || typeof val !== "object") return val;
+      if ("nullValue" in val) return null;
+      if ("booleanValue" in val) return Boolean(val.booleanValue);
+      if ("integerValue" in val) return parseInt(val.integerValue, 10);
+      if ("doubleValue" in val) return Number(val.doubleValue);
+      if ("stringValue" in val) return String(val.stringValue);
+      if ("timestampValue" in val) return String(val.timestampValue);
+      if ("arrayValue" in val) return (val.arrayValue?.values || []).map(unwrapFs);
+      if ("mapValue" in val) {
+        const out = {};
+        for (const [k, v] of Object.entries(val.mapValue?.fields || {})) {
+          out[k] = unwrapFs(v);
+        }
+        return out;
+      }
+      return val;
+    };
+
+    if (parsed.fields && typeof parsed.fields === "object" && !parsed.attributes && !parsed.skills) {
+      const docName = typeof parsed.name === "string" ? parsed.name : "";
+      parsed = unwrapFs({ mapValue: { fields: parsed.fields } });
+      if (docName && !parsed.crisOriginalId) {
+        parsed.crisOriginalId = docName.split("/").pop();
+      }
+    }
+
+    const rawName = String(parsed.name || parsed.nome || "Agente Importado").trim() || "Agente Importado";
+    const rawClass = String(parsed.className || parsed.statsClass || parsed.class || "Combatente").trim();
+    const chosenClassKey = CLASSES_TABLE[rawClass] ? rawClass : (
+      Object.keys(CLASSES_TABLE).find(k => k.toLowerCase() === rawClass.toLowerCase()) || "Combatente"
+    );
+    const rawNex = parsed.nex !== undefined ? String(parsed.nex) : (parsed.nexString || "5%");
+    const normNex = rawNex.includes("%") ? rawNex : `${rawNex}%`;
+
+    const base = createEmptyCrisCharacter(rawName, chosenClassKey, normNex);
+    const charObj = Object.assign({}, base, parsed);
+
+    const localId = "agent_" + Math.random().toString(36).substring(2, 9);
+    charObj.crisOriginalId = parsed.crisOriginalId || parsed.id || "";
+    charObj.id = localId;
+    charObj.name = rawName;
+    charObj.className = chosenClassKey;
+    charObj.class = chosenClassKey;
+    charObj.statsClass = chosenClassKey;
+    charObj.nex = normNex;
+    charObj.origin = parsed.backgroundName || parsed.origin || "";
+    charObj.backgroundName = charObj.origin;
+    charObj.track = parsed.track || parsed.trackName || parsed.subClass || "";
+    charObj.trackName = charObj.track;
+    charObj.category = "player";
+    charObj.campaignId = null;
+
+    // Sistema de Regras (Ordem 1.3 vs Sobrevivendo ao Horror)
+    const isSaH = Boolean(parsed.isPdOn || parsed.isSobrevivendoAoHorror || chosenClassKey === "Sobrevivente");
+    charObj.ruleSystem = parsed.ruleSystem || (isSaH ? "sobrevivendo_ao_horror" : "comum");
+    charObj.isPdOn = Boolean(parsed.isPdOn);
+    charObj.isSobrevivendoAoHorror = Boolean(parsed.isSobrevivendoAoHorror || isSaH);
+
+    // Atributos (suporta str/dex/int/con/pre e FOR/AGI/INT/VIG/PRE)
+    const srcAttr = parsed.attributes || parsed.atributos || {};
+    const strVal = Number(srcAttr.str ?? srcAttr.FOR ?? srcAttr.forca ?? 1) || 0;
+    const dexVal = Number(srcAttr.dex ?? srcAttr.AGI ?? srcAttr.agilidade ?? 1) || 0;
+    const intVal = Number(srcAttr.int ?? srcAttr.INT ?? srcAttr.intelecto ?? 1) || 0;
+    const preVal = Number(srcAttr.pre ?? srcAttr.PRE ?? srcAttr.presenca ?? 1) || 0;
+    const conVal = Number(srcAttr.con ?? srcAttr.VIG ?? srcAttr.vigor ?? 1) || 0;
+    charObj.attributes = { str: strVal, dex: dexVal, int: intVal, pre: preVal, con: conVal };
+    charObj.attributesMap = { AGI: dexVal, FOR: strVal, INT: intVal, PRE: preVal, VIG: conVal };
+
+    // Vitais + Aliases usados pelos cards do Lobby/Tabletop
+    const numOr = (val, fallback) => (val !== undefined && val !== null && !Number.isNaN(Number(val))) ? Number(val) : fallback;
+    charObj.maxPv = numOr(parsed.maxPv ?? parsed.max_hp, base.maxPv);
+    charObj.currentPv = numOr(parsed.currentPv ?? parsed.hp, charObj.maxPv);
+    charObj.hp = charObj.currentPv;
+    charObj.max_hp = charObj.maxPv;
+
+    charObj.maxSan = numOr(parsed.maxSan ?? parsed.max_san, base.maxSan);
+    charObj.currentSan = numOr(parsed.currentSan ?? parsed.san, charObj.maxSan);
+    charObj.san = charObj.currentSan;
+    charObj.max_san = charObj.maxSan;
+
+    charObj.maxPe = numOr(parsed.maxPe ?? parsed.max_pe, base.maxPe);
+    charObj.currentPe = numOr(parsed.currentPe ?? parsed.pe, charObj.maxPe);
+    charObj.pe = charObj.currentPe;
+    charObj.max_pe = charObj.maxPe;
+
+    charObj.maxPd = numOr(parsed.maxPd, base.maxPd);
+    charObj.currentPd = numOr(parsed.currentPd, charObj.maxPd);
+    charObj.peTurn = numOr(parsed.peTurn ?? parsed.pe_per_turn, base.peTurn);
+
+    // Defesas & Carga
+    const evadeVal = numOr(parsed.evade ?? parsed.passiveDefense ?? parsed.defense, base.evade);
+    charObj.evade = evadeVal;
+    charObj.passiveDefense = evadeVal;
+    charObj.defense = evadeVal;
+    charObj.block = numOr(parsed.block, base.block);
+    charObj.movement = numOr(parsed.movement, 9);
+    charObj.speed = parsed.speed || `${charObj.movement} m / ${Math.max(1, Math.round(charObj.movement / 1.5))} q`;
+    charObj.maxLoad = numOr(parsed.maxLoad, calcMaxLoad(strVal, false));
+
+    // Retratos
+    const fallbackThumb = "assets/thumbnails/arthur_cervero.webp";
+    const mainPic = parsed.sheetPictureURL || parsed.image || fallbackThumb;
+    charObj.sheetPictureURL = mainPic;
+    charObj.image = mainPic;
+    charObj.sheetPictureHurtURL = parsed.sheetPictureHurtURL || mainPic;
+    charObj.sheetPictureDyingURL = parsed.sheetPictureDyingURL || mainPic;
+    charObj.sheetPictureDisturbedURL = parsed.sheetPictureDisturbedURL || mainPic;
+    charObj.sheetPictureCrazyURL = parsed.sheetPictureCrazyURL || mainPic;
+
+    // Perícias canônicas (mescla mantendo todas as 28)
+    const rawSkillsList = Array.isArray(parsed.skills)
+      ? parsed.skills
+      : (parsed.skills && typeof parsed.skills === "object"
+        ? Object.entries(parsed.skills).map(([k, v]) => Object.assign({ name: k }, v || {}))
+        : []);
+    const skillLookup = {};
+    rawSkillsList.forEach(sk => {
+      if (sk && sk.name) skillLookup[sk.name.toLowerCase().trim()] = sk;
+    });
+
+    charObj.skills = SKILLS_DEFINITIONS.map(canon => {
+      const found = skillLookup[canon.name.toLowerCase()];
+      const rawDeg = found ? String(found.trainingDegree ?? found.bonus ?? "0") : "0";
+      const degNum = parseInt(rawDeg, 10) || 0;
+      const normalizedDeg = degNum >= 15 ? "15" : (degNum >= 10 ? "10" : (degNum >= 5 ? "5" : "0"));
+      const bonusVal = found ? numOr(found.bonus, degNum) : 0;
+      return {
+        name: canon.name,
+        attribute: canon.attribute,
+        trainingDegree: normalizedDeg,
+        bonus: bonusVal,
+        otherBonus: found ? numOr(found.otherBonus, 0) : 0,
+        onlyTrained: Boolean(canon.onlyTrained),
+        loadPenalty: Boolean(canon.loadPenalty),
+        armorPenalty: Boolean(canon.loadPenalty),
+        description: canon.description
+      };
+    });
+
+    // Listas
+    charObj.attacks = Array.isArray(parsed.attacks) ? parsed.attacks : [];
+    charObj.powers = Array.isArray(parsed.powers) ? parsed.powers : [];
+    charObj.abilities = charObj.powers;
+    charObj.rituals = Array.isArray(parsed.rituals) ? parsed.rituals : [];
+
+    // Normaliza inventário do C.R.I.S (preserva mods[] e converte para modifications[]/curses[])
+    const normSlug = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    const hasFavPower = charObj.powers.some(p => {
+      const n = String(p?.name || "").toLowerCase();
+      return n.includes("a favorita") || n.includes("técnica secreta") || n.includes("tecnica secreta");
+    });
+
+    charObj.inventory = (Array.isArray(parsed.inventory) ? parsed.inventory : []).map(rawItem => {
+      if (!rawItem || typeof rawItem !== "object") return rawItem;
+      const item = { ...rawItem };
+
+      // Mapeia itemType/tag do C.R.I.S para os tipos oficiais do VTT
+      const rawIType = String(item.itemType || "").toLowerCase();
+      const rawTag = String(item.tag || "").toLowerCase();
+      if (rawIType === "weapon" || item.type === "Corpo a Corpo" || item.type === "Arma de Disparo") {
+        if (!item.weaponType) item.weaponType = item.type === "Arma de Disparo" ? "Arma de Disparo" : "Corpo a Corpo";
+        item.type = "Arma";
+      } else if (rawIType === "protection") {
+        item.type = "Proteção";
+        if (item.defenseBonus === undefined && item.defense !== undefined) {
+          item.defenseBonus = Number(item.defense) || 0;
+        }
+      } else if (rawIType === "curseditem") {
+        item.type = "Item Amaldiçoado";
+        item.isCursedSpecial = true;
+      } else if (rawTag.includes("acess")) {
+        item.type = "Acessório";
+      } else if (String(item.name || "").toLowerCase().includes("mochila")) {
+        item.type = "Mochila";
+      } else if (!item.type || rawIType === "misc") {
+        item.type = "Equipamento Geral";
+      }
+
+      if (Array.isArray(item.mods) && item.mods.length > 0) {
+        const modIds = Array.isArray(item.modifications) ? [...item.modifications] : [];
+        const modNames = Array.isArray(item.modificationNames) ? [...item.modificationNames] : [];
+        const curseIds = Array.isArray(item.curses) ? [...item.curses] : [];
+        const curseNames = Array.isArray(item.curseNames) ? [...item.curseNames] : [];
+
+        for (const m of item.mods) {
+          const mName = typeof m === "string" ? m : (m?.name || "");
+          if (!mName) continue;
+          const mId = normSlug(mName);
+          if (m && typeof m === "object" && m.modType === "curse") {
+            if (!curseIds.includes(mId)) curseIds.push(mId);
+            if (!curseNames.includes(mName)) curseNames.push(mName);
+          } else {
+            if (!modIds.includes(mId)) modIds.push(mId);
+            if (!modNames.includes(mName)) modNames.push(mName);
+          }
+        }
+        item.modifications = modIds;
+        item.modificationNames = modNames;
+        item.curses = curseIds;
+        item.curseNames = curseNames;
+      }
+
+      if (hasFavPower && (item.itemType === "weapon" || item.type === "Corpo a Corpo" || item.type === "Arma") && !charObj.favoriteWeaponName) {
+        if ((item.mods && item.mods.length > 0) || item.isFavorite) {
+          item.isFavorite = true;
+          charObj.favoriteWeaponName = item.baseName || item.name;
+        }
+      }
+      return item;
+    });
+
+    // Descrição / Biografia
+    const rawDesc = (parsed.description && typeof parsed.description === "object") ? parsed.description : {};
+    charObj.description = {
+      anotation: rawDesc.anotation || "",
+      physical: rawDesc.physical || "",
+      personal: rawDesc.personal || "",
+      history: rawDesc.history || rawDesc.backstory || "",
+      goal: rawDesc.goal || "",
+      age: rawDesc.age || "",
+      gender: rawDesc.gender || "",
+      height: rawDesc.height || "",
+      weight: rawDesc.weight || "",
+      blood: rawDesc.blood || "",
+      nightmare: rawDesc.nightmare || "",
+      connections: rawDesc.connections || ""
+    };
+
+    charObj.importedFromCrisAt = new Date().toISOString();
+    return charObj;
+  }
+
   // =========================================================================
   // EXPORTAÇÃO PÚBLICA
   // =========================================================================
@@ -2071,6 +2555,7 @@
     CLASSES_TABLE,
     SKILLS_DEFINITIONS,
     PATENTS_LIMITS,
+    getPatentData,
     AUTOMATIONS,
     AUTOMATIONS_MAP,
     calcMaxLoad,
@@ -2083,6 +2568,7 @@
     rollSkill,
     executeAttack,
     getActivePortraitURL,
-    createEmptyCrisCharacter
+    createEmptyCrisCharacter,
+    importFromCrisJson
   };
 });

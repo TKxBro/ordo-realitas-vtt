@@ -218,9 +218,28 @@ class InvestigationCanvas {
       'paranormal': '#805AD5'
     };
 
-    this.links = (data.links || []).filter(link => {
-      return this.nodesById.has(link.source) && this.nodesById.has(link.target);
-    }).map(link => {
+    // Etapa 7: Deduplicação em runtime de arestas redundantes (mesmo par não-direcionado + mesma relação)
+    const rawLinks = (data.links || data.edges || []).filter(link => {
+      return link && link.source && link.target && link.source !== link.target
+        && this.nodesById.has(link.source) && this.nodesById.has(link.target);
+    });
+    const dedupLinksMap = new Map();
+    for (const link of rawLinks) {
+      const rel = String(link.relation || link.type || link.relacao || '').trim().toLowerCase();
+      const key = `${[link.source, link.target].sort().join('<->')}|${rel}`;
+      if (!dedupLinksMap.has(key)) {
+        dedupLinksMap.set(key, { ...link });
+      } else {
+        const existing = dedupLinksMap.get(key);
+        const dA = String(existing.descricao || existing.description || '').trim();
+        const dB = String(link.descricao || link.description || '').trim();
+        if (dB && dB !== dA && !dA.includes(dB)) {
+          existing.descricao = dA ? `${dA} / ${dB}` : dB;
+        }
+      }
+    }
+
+    this.links = Array.from(dedupLinksMap.values()).map(link => {
       let cordColor = link.categoria_cor || link.cor;
       if (cordColor && colorMap[cordColor]) {
         cordColor = colorMap[cordColor];

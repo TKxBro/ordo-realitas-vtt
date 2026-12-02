@@ -67,8 +67,100 @@
       glow: '0 0 20px rgba(255, 255, 255, 0.5)',
       className: 'elem-medo',
       lore: 'O Medo é a certeza infinita do Outro Lado que nenhum mortal pode controlar.'
+    },
+    varia: {
+      name: 'Varia (4 Elem.)',
+      seal: '✦',
+      color: '#38bdf8',
+      bg: 'rgba(56, 189, 248, 0.13)',
+      border: 'rgba(56, 189, 248, 0.5)',
+      glow: '0 0 16px rgba(56, 189, 248, 0.4)',
+      className: 'elem-conhecimento',
+      lore: 'Escolhe-se um elemento entre Sangue, Morte, Conhecimento ou Energia ao aprender o ritual.'
     }
   };
+
+  const SAH_CAMPAIGN_IDS = new Set(['quarentena', 'ord-109', 'sobrevivendo', 'panacea']);
+
+  function getActiveSystemBook(charOverride = null) {
+    if (window.BestiaryEngine && typeof window.BestiaryEngine.getActiveSystemBook === 'function') {
+      return window.BestiaryEngine.getActiveSystemBook();
+    }
+    if (window.ArsenalEngine && typeof window.ArsenalEngine.getActiveSystemBook === 'function') {
+      return window.ArsenalEngine.getActiveSystemBook(charOverride);
+    }
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qSys = (params.get('system') || params.get('mode_rules') || '').toLowerCase();
+      if (qSys.includes('sobrevivendo') || qSys === 'sah') return 'sobrevivendo_ao_horror';
+      const qCamp = (params.get('campaign') || '').trim().toLowerCase();
+      if (SAH_CAMPAIGN_IDS.has(qCamp) || qCamp.startsWith('quarentena_')) return 'sobrevivendo_ao_horror';
+    } catch (_) {}
+    if (window.state) {
+      const gm = String(window.state.activeGameMode || '').toLowerCase();
+      if (gm.includes('sobrevivendo')) return 'sobrevivendo_ao_horror';
+      const cid = String(window.state.activeCampaignId || window.state.campaignId || '').toLowerCase();
+      if (SAH_CAMPAIGN_IDS.has(cid) || cid.startsWith('quarentena_')) return 'sobrevivendo_ao_horror';
+    }
+    return 'ordem_1_3';
+  }
+
+  function isRitualAllowedInSystem(rit, systemBook = null, bookFilter = 'ALL') {
+    if (!rit) return false;
+    const activeSys = systemBook || getActiveSystemBook();
+    const src = rit.sourceBook || 'ordem_1_3';
+    if (activeSys !== 'sobrevivendo_ao_horror') {
+      return src !== 'sobrevivendo_ao_horror';
+    }
+    if (bookFilter && bookFilter !== 'ALL') {
+      return src === bookFilter;
+    }
+    return true;
+  }
+
+  function hasCharPower(char, keyword) {
+    if (!char) return false;
+    const list = [...(char.powers || []), ...(char.abilities || [])];
+    const kw = String(keyword).toLowerCase();
+    return list.some(p => {
+      const nm = typeof p === 'string' ? p : `${p?.name || ''} ${p?.id || ''}`;
+      return nm.toLowerCase().includes(kw);
+    });
+  }
+
+  function getAvailableCatalystsForChar(char) {
+    if (!char) return [];
+    const out = [];
+    const inv = Array.isArray(char.inventory) ? char.inventory : [];
+    inv.forEach((item, idx) => {
+      if (!item) return;
+      const cid = String(item.catalogId || item.id || '').toLowerCase();
+      const nm = String(item.name || '').toLowerCase();
+      if (cid.startsWith('cat_') || nm.includes('catalisador')) {
+        let kind = 'perturbador';
+        if (cid.includes('ampliador') || nm.includes('ampliador')) kind = 'ampliador';
+        else if (cid.includes('potencializador') || nm.includes('potencializador')) kind = 'potencializador';
+        else if (cid.includes('prolongador') || nm.includes('prolongador')) kind = 'prolongador';
+        else if (cid.includes('perturbador') || nm.includes('perturbador')) kind = 'perturbador';
+        out.push({
+          mode: 'inventory',
+          invIndex: idx,
+          itemId: item.id,
+          kind,
+          label: `${item.name} (Consumir do Inventário)`
+        });
+      }
+    });
+    if (hasCharPower(char, 'parareligiosidade')) {
+      [
+        { kind: 'perturbador', label: '✨ Parareligiosidade (+2 PE): Perturbador (+2 DT)' },
+        { kind: 'potencializador', label: '✨ Parareligiosidade (+2 PE): Potencializador (+1 dado dano)' },
+        { kind: 'ampliador', label: '✨ Parareligiosidade (+2 PE): Ampliador (+1 alcance / 2x área)' },
+        { kind: 'prolongador', label: '✨ Parareligiosidade (+2 PE): Prolongador (2x duração)' }
+      ].forEach(v => out.push({ mode: 'parareligiosidade', kind: v.kind, label: v.label }));
+    }
+    return out;
+  }
 
   function getElementMeta(elemName) {
     if (!elemName) return ELEMENT_METADATA.conhecimento;
@@ -705,7 +797,7 @@
    * 5. Se falha: deduz Sanidade e emite aviso do preço paranormal.
    * 6. Registra no battle log e sincroniza via sockets.
    */
-  function castRitual(char, ritual, versionKey = 'padrao') {
+  function castRitual(char, ritual, versionKey = 'padrao', catalystOpt = null) {
     if (!char || !ritual) {
       console.error('[RitualsEngine] Personagem ou ritual indefinido.');
       return;
@@ -713,9 +805,24 @@
 
     const versions = getRitualVersions(ritual);
     const chosenVersion = versions[versionKey] || versions.padrao;
-    const peCost = chosenVersion.cost;
-    const elemMeta = getElementMeta(ritual.element);
+    let peCost = chosenVersion.cost;
+
+    // Condição Oficial Alquebrado (Livro 1.3 L12295): +1 PE no custo de habilidades e rituais!
+    const condMods = (window.TokenConditionsModule && typeof window.TokenConditionsModule.getModifiersForCharacter === 'function')
+      ? window.TokenConditionsModule.getModifiersForCharacter(char)
+      : { extraPeCost: 0, activeIds: [] };
+    if (condMods.extraPeCost > 0) {
+      peCost += condMods.extraPeCost;
+    }
+
+    // Catalisador via Parareligiosidade (+2 PE)
     const isFearRitual = String(ritual.element || '').trim().toLowerCase() === 'medo';
+    const activeCatalyst = (!isFearRitual && catalystOpt && catalystOpt.kind) ? catalystOpt : null;
+    if (activeCatalyst && activeCatalyst.mode === 'parareligiosidade') {
+      peCost += 2;
+    }
+
+    const elemMeta = getElementMeta(ritual.element);
     const resourceLabel = char.isPdOn ? 'PD' : 'PE';
     const mentalLabel = char.isPdOn ? 'Determinação (PD)' : 'Sanidade';
     const curPool = char.isPdOn
@@ -729,20 +836,49 @@
       playSfx('insufficient-pe');
       showRitualToast(
         `${resourceLabel} insuficientes para conjurar este ritual!`,
-        `${char.name} possui apenas <strong>${curPool} ${resourceLabel}</strong>, mas a versão <strong>${chosenVersion.name}</strong> de "${ritual.name}" exige <strong>${peCost} ${resourceLabel}</strong>.`,
+        `${char.name} possui apenas <strong>${curPool} ${resourceLabel}</strong>, mas a versão <strong>${chosenVersion.name}</strong> de "${ritual.name}" exige <strong>${peCost} ${resourceLabel}</strong>${condMods.extraPeCost ? ' (inclui +1 Alquebrado)' : ''}.`,
         'error',
         `Disponível: ${curPool} ${resourceLabel} • Necessário: ${peCost} ${resourceLabel}`
       );
       return { success: false, reason: 'INSUFFICIENT_PE' };
     }
 
+    // Consome Catalisador do inventário se selecionado
+    let catalystSummaryTag = '';
+    if (activeCatalyst) {
+      if (activeCatalyst.mode === 'inventory' && Array.isArray(char.inventory)) {
+        const idx = char.inventory.findIndex(it => it && (it.id === activeCatalyst.itemId)) !== -1
+          ? char.inventory.findIndex(it => it && (it.id === activeCatalyst.itemId))
+          : activeCatalyst.invIndex;
+        if (idx >= 0 && char.inventory[idx]) {
+          char.inventory.splice(idx, 1);
+        }
+      }
+      const catNames = {
+        perturbador: 'Catalisador Perturbador (+2 DT)',
+        potencializador: 'Catalisador Potencializador (+1 dado de dano)',
+        ampliador: 'Catalisador Ampliador (+1 alcance / 2x área)',
+        prolongador: 'Catalisador Prolongador (2x duração)'
+      };
+      catalystSummaryTag = catNames[activeCatalyst.kind] || activeCatalyst.kind;
+    }
+
     // ------------------------------------------------------------------------
-    // PASSO 2: DEDUÇÃO DOS PONTOS DE ESFORÇO / DETERMINAÇÃO
+    // PASSO 2: DEDUÇÃO DOS PONTOS DE ESFORÇO / DETERMINAÇÃO (+ LIMITE PE/TURNO)
     // ------------------------------------------------------------------------
     deductCharacterPe(char, peCost);
+    if (window.TabletopTacticsEngine && typeof window.TabletopTacticsEngine.recordPeTurnSpend === 'function') {
+      const peSt = window.TabletopTacticsEngine.recordPeTurnSpend(char, peCost);
+      if (peSt && peSt.exceeded && typeof window.showToast === 'function') {
+        window.showToast(`⚠️ <strong>Limite de PE/Turno excedido</strong> por ${char.name}: <strong>${peSt.spent}/${peSt.limit} ${resourceLabel}</strong> neste turno!`, 'warning');
+      }
+    }
 
-    // DT de Resistência do alvo (10 + Limite PE + PRE)
+    // DT de Resistência do alvo (10 + Limite PE + PRE + Perturbador)
     const dtRes = getCharacterRitualDt(char);
+    if (activeCatalyst && activeCatalyst.kind === 'perturbador') {
+      dtRes.dt += 2;
+    }
     // Regra Oficial Livro 1.3 p. 121: DT do Custo do Paranormal = 20 + PE gastos
     const dtCustoParanormal = 20 + peCost;
 
@@ -798,9 +934,12 @@
     }
 
     // ------------------------------------------------------------------------
-    // PASSO 4: ROLAGEM DE DANO / CURA / EFEITO DO RITUAL
+    // PASSO 4: ROLAGEM DE DANO / CURA / EFEITO DO RITUAL (+ POTENCIALIZADOR)
     // ------------------------------------------------------------------------
-    const ritualText = `${chosenVersion.desc || ''} ${ritual.desc || ritual.description || ''}`;
+    let ritualText = `${chosenVersion.desc || ''} ${ritual.desc || ritual.description || ''}`;
+    if (activeCatalyst && activeCatalyst.kind === 'potencializador') {
+      ritualText = ritualText.replace(/\b(\d+)d(\d+)/, (_, cnt, sides) => `${parseInt(cnt, 10) + 1}d${sides}`);
+    }
     const damageRoll = extractAndRollFormula(ritualText, ocultismoRoll.isCritical);
 
     // ------------------------------------------------------------------------
@@ -825,6 +964,7 @@
           Círculo: <strong>${ritual.circle || '1º'}</strong> • 
           Resistência: <strong class="meta-highlight-dt">DT ${dtRes.dt}</strong> • 
           Custo: <strong class="meta-highlight-cost">-${peCost} ${resourceLabel}</strong>
+          ${catalystSummaryTag ? ` • <strong style="color:#fdba74;">🧪 ${catalystSummaryTag}</strong>` : ''}
         </div>
         <div class="ritual-log-ocultismo-box">
           ${isFearRitual
@@ -1009,6 +1149,12 @@
 
       // Estado local da versão selecionada no card (default: 'padrao')
       let selectedVersionKey = 'padrao';
+      const activeSysBook = getActiveSystemBook(char);
+      const isFearCard = String(rit.element || '').trim().toLowerCase() === 'medo';
+      const availCatalysts = (activeSysBook === 'sobrevivendo_ao_horror' && !isFearCard)
+        ? getAvailableCatalystsForChar(char)
+        : [];
+      const sahCardBadge = rit.sourceBook === 'sobrevivendo_ao_horror' ? ' <span class="bestiary-sah-badge">SaH</span>' : '';
 
       card.innerHTML = `
         <!-- Cabeçalho do Ritual -->
@@ -1020,7 +1166,7 @@
               <span>${elemMeta.name}</span>
             </span>
             <span class="circle-badge">${rit.circle || '1º Círculo'}</span>
-            <span class="cris-ritual-name" title="${rit.name}">${rit.name}</span>
+            <span class="cris-ritual-name" title="${rit.name}">${rit.name}${sahCardBadge}</span>
           </div>
           <div class="cris-ritual-badges-right">
             <span class="cost-pill">${rit.cost || versions.padrao.label}</span>
@@ -1067,15 +1213,30 @@
             </div>
           </div>
 
+          ${availCatalysts.length > 0 ? `
+          <div class="ritual-catalyst-bar" style="margin: 8px 0; padding: 7px 9px; border-radius: 6px; background: rgba(194,65,12,0.16); border: 1px solid rgba(251,146,60,0.4); display: flex; flex-direction: column; gap: 4px;">
+            <label style="font-size: 10.5px; font-weight: 700; color: #fdba74;">🧪 Catalisador Ritualístico (Sobrevivendo ao Horror):</label>
+            <select class="ritual-catalyst-select" style="background: #0f172a; color: #f8fafc; border: 1px solid rgba(251,146,60,0.45); border-radius: 5px; padding: 4px 7px; font-size: 11px;">
+              <option value="">— Nenhum catalisador (conjuração normal) —</option>
+              ${availCatalysts.map((c, ci) => `<option value="${ci}">${c.label}</option>`).join('')}
+            </select>
+          </div>
+          ` : ''}
+
           <!-- Barra de Ações & Botão Conjurar -->
           <div class="cris-ritual-actions-row">
             <div class="ritual-pe-indicator">
-              <span>Seu PE:</span>
-              <strong class="cur-pe-display-val">${(char.currentPe !== undefined ? char.currentPe : char.pe) || 0} / ${char.max_pe || char.maxPe || 1}</strong>
+              <span>Seu ${char.isPdOn ? 'PD' : 'PE'}:</span>
+              <strong class="cur-pe-display-val">${char.isPdOn ? `${char.currentPd ?? char.pd ?? 0} / ${char.maxPd ?? 1}` : `${(char.currentPe !== undefined ? char.currentPe : char.pe) || 0} / ${char.max_pe || char.maxPe || 1}`}</strong>
             </div>
-            <button class="btn-cast-ritual-auto" type="button">
-              <span>⚡ Conjurar (${versions.padrao.cost} PE)</span>
-            </button>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              ${activeSysBook === 'sobrevivendo_ao_horror' ? `
+                <button class="btn-sah-complex-cast" type="button" style="background:rgba(8,145,178,0.22); border:1px solid rgba(34,211,238,0.55); color:#a5f3fc; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer;" title="Conjuração Complexa em 3 Rodadas (Sobrevivendo ao Horror p. 114)">🕯️ 3 Rodadas</button>
+              ` : ''}
+              <button class="btn-cast-ritual-auto" type="button">
+                <span>⚡ Conjurar (${versions.padrao.cost} ${char.isPdOn ? 'PD' : 'PE'})</span>
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -1120,10 +1281,23 @@
 
       castBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        castRitual(char, rit, selectedVersionKey);
-        // Atualiza estado do botão após dedução
-        updateVersionUI(selectedVersionKey);
+        const catSel = card.querySelector('.ritual-catalyst-select');
+        const chosenCat = (catSel && catSel.value !== '') ? availCatalysts[parseInt(catSel.value, 10)] : null;
+        castRitual(char, rit, selectedVersionKey, chosenCat);
+        // Re-renderiza a lista caso tenha consumido um catalisador do inventário
+        renderRitualsList(char, container);
       });
+
+      const complexBtn = card.querySelector('.btn-sah-complex-cast');
+      if (complexBtn) {
+        complexBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.SahSubsystemsEngine) {
+            window.SahSubsystemsEngine.startComplexCast(char, rit);
+            window.SahSubsystemsEngine.openSahModal(char, 'complexa');
+          }
+        });
+      }
 
       listWrapper.appendChild(card);
     });
@@ -1144,6 +1318,7 @@
     search: '',
     element: 'all',
     circle: 'all',
+    book: 'ALL',
     targetChar: null
   };
 
@@ -1163,7 +1338,7 @@
           <div class="cris-grimoire-title-wrap">
             <div class="cris-grimoire-kicker">C.R.I.S // ARQUIVOS CONFIDENCIAIS DA ORDO REALITAS</div>
             <h2 id="grimoire-title" class="cris-grimoire-title">📖 GRIMÓRIO OFICIAL DE RITUAIS</h2>
-            <div class="cris-grimoire-subtitle">40 rituais canônicos do Outro Lado (Ordem Paranormal RPG v1.3) com custos e aprimoramentos</div>
+            <div class="cris-grimoire-subtitle" id="grimoire-subtitle-txt">Acervo canônico completo do Outro Lado com custos e aprimoramentos</div>
           </div>
           <button id="btn-close-grimoire" class="cris-grimoire-close" type="button" title="Fechar Grimório (Esc)">✕</button>
         </div>
@@ -1179,12 +1354,13 @@
             <div class="cris-grimoire-filter-group">
               <span class="grimoire-filter-lbl">Elemento:</span>
               <div class="grimoire-filter-pills" id="grimoire-elem-filters">
-                <button class="grimoire-pill active" data-elem="all" type="button">Todos (40)</button>
-                <button class="grimoire-pill pill-sangue" data-elem="sangue" type="button">🩸 Sangue (8)</button>
-                <button class="grimoire-pill pill-morte" data-elem="morte" type="button">⏳ Morte (8)</button>
-                <button class="grimoire-pill pill-energia" data-elem="energia" type="button">⚡ Energia (8)</button>
-                <button class="grimoire-pill pill-conhecimento" data-elem="conhecimento" type="button">👁️ Conhecimento (10)</button>
-                <button class="grimoire-pill pill-medo" data-elem="medo" type="button">💀 Medo (6)</button>
+                <button class="grimoire-pill active" data-elem="all" type="button">Todos</button>
+                <button class="grimoire-pill pill-sangue" data-elem="sangue" type="button">🩸 Sangue</button>
+                <button class="grimoire-pill pill-morte" data-elem="morte" type="button">⏳ Morte</button>
+                <button class="grimoire-pill pill-energia" data-elem="energia" type="button">⚡ Energia</button>
+                <button class="grimoire-pill pill-conhecimento" data-elem="conhecimento" type="button">👁️ Conhecimento</button>
+                <button class="grimoire-pill pill-medo" data-elem="medo" type="button">💀 Medo</button>
+                <button class="grimoire-pill" id="grimoire-pill-sah" data-elem="sah" type="button" style="display:none; border-color:rgba(251,146,60,0.65); color:#fdba74;">☣️ Exclusivos SaH</button>
               </div>
             </div>
 
@@ -1346,7 +1522,8 @@
       desc: ritualDef.description,
       description: ritualDef.description,
       discente: ritualDef.discente || null,
-      verdadeiro: ritualDef.verdadeiro || null
+      verdadeiro: ritualDef.verdadeiro || null,
+      sourceBook: ritualDef.sourceBook || 'ordem_1_3'
     };
 
     char.rituals.push(newRitual);
@@ -1394,7 +1571,51 @@
     const countText = document.getElementById('grimoire-count-text');
     if (!listContainer) return;
 
-    const catalog = window.OfficialRitualsCatalog || [];
+    const rawCatalog = window.OfficialRitualsCatalog || [];
+    const activeSystemBook = getActiveSystemBook(grimoireState.targetChar);
+    const catalog = rawCatalog.filter(rit => isRitualAllowedInSystem(rit, activeSystemBook));
+
+    const sahPillBtn = document.getElementById('grimoire-pill-sah');
+    if (sahPillBtn) {
+      const sahCount = catalog.filter(r => r.sourceBook === 'sobrevivendo_ao_horror').length;
+      sahPillBtn.style.display = (activeSystemBook === 'sobrevivendo_ao_horror') ? 'inline-flex' : 'none';
+      sahPillBtn.textContent = `☣️ Exclusivos SaH (${sahCount})`;
+    }
+    if (activeSystemBook !== 'sobrevivendo_ao_horror' && grimoireState.element === 'sah') {
+      grimoireState.element = 'all';
+      document.querySelectorAll('#grimoire-elem-filters .grimoire-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.elem === 'all');
+      });
+    }
+
+    // Atualiza contadores dinâmicos das pílulas de elemento
+    const elemCounts = { all: catalog.length, sangue: 0, morte: 0, energia: 0, conhecimento: 0, medo: 0 };
+    catalog.forEach(r => {
+      const elList = Array.isArray(r.elements) ? r.elements : [r.element];
+      elList.forEach(el => {
+        const key = String(el || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (elemCounts[key] !== undefined) elemCounts[key]++;
+      });
+    });
+    const labelsMap = {
+      all: `Todos (${elemCounts.all})`,
+      sangue: `🩸 Sangue (${elemCounts.sangue})`,
+      morte: `⏳ Morte (${elemCounts.morte})`,
+      energia: `⚡ Energia (${elemCounts.energia})`,
+      conhecimento: `👁️ Conhecimento (${elemCounts.conhecimento})`,
+      medo: `💀 Medo (${elemCounts.medo})`
+    };
+    document.querySelectorAll('#grimoire-elem-filters .grimoire-pill').forEach(p => {
+      const k = p.dataset.elem;
+      if (labelsMap[k]) p.textContent = labelsMap[k];
+    });
+    const subTxt = document.getElementById('grimoire-subtitle-txt');
+    if (subTxt) {
+      subTxt.textContent = activeSystemBook === 'sobrevivendo_ao_horror'
+        ? `${catalog.length} rituais canônicos (82 Livro Básico v1.3 + 16 Sobrevivendo ao Horror)`
+        : `${catalog.length} rituais canônicos oficiais (Livro Básico Ordem Paranormal v1.3)`;
+    }
+
     if (!catalog.length) {
       listContainer.innerHTML = `
         <div class="cris-empty-msg" style="text-align: center; padding: 40px; color: #94a3b8;">
@@ -1407,10 +1628,13 @@
     const { search, element, circle, targetChar } = grimoireState;
 
     const filtered = catalog.filter(rit => {
-      // Element filter
-      if (element !== 'all') {
-        const ritElem = String(rit.element || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-        if (ritElem !== element) return false;
+      // Element / SaH filter
+      if (element === 'sah') {
+        if (rit.sourceBook !== 'sobrevivendo_ao_horror') return false;
+      } else if (element !== 'all') {
+        const elList = (Array.isArray(rit.elements) ? rit.elements : [rit.element])
+          .map(x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+        if (!elList.includes(element)) return false;
       }
 
       // Circle filter
@@ -1473,7 +1697,7 @@
           </div>
         </div>
 
-        <h3 class="grimoire-card-title">${rit.name}</h3>
+        <h3 class="grimoire-card-title">${rit.name}${rit.sourceBook === 'sobrevivendo_ao_horror' ? ' <span class="bestiary-sah-badge">SaH</span>' : ''}</h3>
 
         <div class="grimoire-meta-grid">
           <div class="grimoire-meta-item"><span>Execução:</span> <strong>${rit.execution || 'Padrão'}</strong></div>

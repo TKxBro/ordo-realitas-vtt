@@ -25,9 +25,9 @@
   <link rel="stylesheet" href="modules/rituals-engine.css?v=20261109_07">
   <link rel="stylesheet" href="modules/token-conditions.css?v=20261109_07">
   <link rel="stylesheet" href="modules/ambient-audio.css?v=20261109_07">
-  <link rel="stylesheet" href="modules/sfx-engine.css?v=20261112_01">
-  <link rel="stylesheet" href="modules/sfx-stitch.css?v=20261123_05">
-  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261124_04">
+  <link rel="stylesheet" href="modules/sfx-engine.css?v=20261128_01">
+  <link rel="stylesheet" href="modules/sfx-stitch.css?v=20261128_01">
+  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261129_03">
   <link rel="stylesheet" href="tabletop-stitch.css?v=20261124_04">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>🎲</text></svg>">
 </head>
@@ -91,6 +91,21 @@
             <span>⭐ Toque na sua ficha para editar vitais/perícias, ou toque em outro agente acima para fazer anotações sobre ele.</span>
           </div>
 
+          <!-- Barra Rápida de Busca e Filtro do Bestiário (visível em Ameaças / Chefes) -->
+          <div id="roster-threat-filter-bar" class="roster-threat-filter-bar" style="display: none;">
+            <input type="text" id="roster-threat-search" class="modal-search-input roster-threat-search-input" placeholder="🔍 Filtrar ameaça por nome, VD, elemento...">
+            <div id="roster-threat-chips" class="roster-threat-chips">
+              <button type="button" class="roster-elem-chip active" data-elem="all">Todos</button>
+              <button type="button" class="roster-elem-chip" data-elem="elem:Sangue">🩸 Sangue</button>
+              <button type="button" class="roster-elem-chip" data-elem="elem:Morte">💀 Morte</button>
+              <button type="button" class="roster-elem-chip" data-elem="elem:Conhecimento">👁️ Conhec.</button>
+              <button type="button" class="roster-elem-chip" data-elem="elem:Energia">⚡ Energia</button>
+              <button type="button" class="roster-elem-chip" data-elem="elem:Medo">🌀 Medo</button>
+              <button type="button" class="roster-elem-chip" data-elem="realidade">🔪 Realidade</button>
+              <button type="button" class="roster-elem-chip roster-chip-sah" id="roster-chip-sah" data-elem="sah" style="display: none;">☣️ Exclusivos SaH</button>
+            </div>
+          </div>
+
           <!-- Character / File Selector Pills (Inside the active category) -->
           <div id="roster-pills" class="roster-pills">
             <!-- Rendered by JS -->
@@ -106,7 +121,7 @@
                 <span id="cris-campaign-mode-badge" class="campaign-mode-badge mode-comum">🛡️ MODO COMUM</span>
               </div>
               <div class="dossier-titles">
-                <h2 id="dossier-char-name" class="dossier-char-name">Arthur Cervero</h2>
+                <h2 id="dossier-char-name" class="dossier-char-name">Agente</h2>
                 <span id="dossier-char-class" class="dossier-char-class">Especialista (Negociador) • NEX 50%</span>
               </div>
             </div>
@@ -130,13 +145,13 @@
                   <!-- Top agent header: photo + character name & origin underline inputs -->
                   <div class="cris-agent-head">
                     <div class="cris-pfp-box">
-                      <img id="dossier-photo-img" src="assets/thumbnails/arthur_cervero.webp" alt="Foto">
+                      <img id="dossier-photo-img" src="assets/thumbnails/elemento_medo.webp" alt="Foto">
                       <span id="cris-page-reactive-badge" class="reactive-badge badge-normal">NORMAL</span>
                     </div>
                     <div class="cris-head-inputs">
                       <div class="cris-line-row">
                         <span class="cris-line-lbl">PERSONAGEM</span>
-                        <span id="dossier-char-name-line" class="cris-line-val">Arthur Cervero</span>
+                        <span id="dossier-char-name-line" class="cris-line-val">Agente</span>
                       </div>
                       <div class="cris-line-row">
                         <span class="cris-line-lbl">ORIGEM</span>
@@ -341,6 +356,12 @@
                     </div>
                   </div>
 
+                  <!-- Faixa de Condições Ativas & Automação (38 Condições Oficiais) -->
+                  <div id="cris-sheet-conditions-strip"></div>
+
+                  <!-- Painel Universal de Enigma de Medo & Buffs (visível em Ameaças / Monstros) -->
+                  <div id="cris-enigma-widget-p1" style="display: none;"></div>
+
                 </div>
               </div>
 
@@ -383,8 +404,9 @@
                         <button id="btn-free-roll-exec" class="btn-d20-glyph" title="Rolar">🎲</button>
                       </div>
                     </div>
-                    <div class="combat-add-bar">
-                      <button id="btn-new-attack" class="btn-cris-outline">+ Novo Ataque</button>
+                    <div class="combat-add-bar" style="display:flex; gap:6px;">
+                      <button id="btn-combat-open-arsenal" class="btn-open-arsenal-main" type="button" style="flex:1;">🛡️ Requisitar Arma</button>
+                      <button id="btn-new-attack" class="btn-cris-outline" type="button">+ Ataque Manual</button>
                     </div>
                     <div class="attacks-cards-list" id="cris-attacks-list">
                       <!-- Rendered by JS -->
@@ -407,9 +429,11 @@
                       <input type="text" id="filter-abilities-input" class="cris-filter-input" placeholder="Filtrar habilidades...">
                       <button id="btn-add-ability" class="btn-cris-purple">Adicionar</button>
                     </div>
-                    <div class="action-btn-row">
-                      <button id="btn-new-ability" class="btn-cris-outline">+ Nova Habilidade</button>
+                    <div class="action-btn-row" style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button id="btn-open-progression-modal" class="btn-cris-purple" type="button" style="flex:1;">⚡ Trilhas & Poderes Oficiais</button>
+                      <button id="btn-new-ability" class="btn-cris-outline" type="button">+ Manual</button>
                     </div>
+                    <div id="cris-enigma-widget-p3" style="display: none;"></div>
                     <div class="accordion-list" id="cris-abilities-list">
                       <!-- Rendered by JS -->
                     </div>
@@ -422,7 +446,7 @@
                         <span class="dt-lbl">DT DE RITUAIS</span>
                         <div class="dt-val" id="cris-rituals-dt">18</div>
                       </div>
-                      <button id="btn-open-grimoire" class="btn-cris-purple" type="button" title="Abrir acervo com os 40 rituais oficiais dos livros">📖 Grimório Oficial</button>
+                      <button id="btn-open-grimoire" class="btn-cris-purple" type="button" title="Abrir acervo com os 98 rituais canônicos oficiais">📖 Grimório Oficial</button>
                     </div>
                     <div class="filter-action-row">
                       <input type="text" id="filter-rituals-input" class="cris-filter-input" placeholder="Filtrar rituais do agente...">
@@ -441,9 +465,10 @@
               <!-- PÁGINA 4: INVENTÁRIO C.R.I.S (IMAGEM 5) -->
               <div class="dossier-page page-4" id="page-4-content">
                 <div class="cris-page-inner">
-                  <div class="filter-action-row">
+                  <div class="filter-action-row" style="gap:6px;">
                     <input type="text" id="filter-inventory-input" class="cris-filter-input" placeholder="Filtrar itens...">
-                    <button id="btn-add-inventory-item" class="btn-cris-purple">Adicionar</button>
+                    <button id="btn-open-arsenal" class="btn-open-arsenal-main" type="button" title="Abrir Catálogo Oficial de Equipamentos, Armas e Maldições">🛡️ Arsenal</button>
+                    <button id="btn-add-inventory-item" class="btn-cris-purple" type="button" title="Criar item personalizado manualmente">+ Manual</button>
                   </div>
 
                   <!-- Inventory Status Grid C.R.I.S -->
@@ -451,11 +476,21 @@
                     <div class="inv-stat-row">
                       <div class="inv-stat-item">
                         <span class="inv-stat-lbl">PONTOS DE PRESTÍGIO</span>
-                        <div class="inv-stat-box" id="inv-prestige-val">15</div>
+                        <div class="inv-stat-box" id="inv-prestige-val">0</div>
                       </div>
                       <div class="inv-stat-item wide">
                         <span class="inv-stat-lbl">PATENTE</span>
-                        <div class="inv-stat-box" id="inv-patent-val">Oficial de Operações</div>
+                        <div class="inv-stat-box" id="inv-patent-val">
+                          <select id="inv-patent-select" class="inv-patent-select" title="Alterar Patente do Agente">
+                            <option value="Mundano">Mundano (Sem Patente)</option>
+                            <option value="Sobrevivente">Sobrevivente (Sem Patente)</option>
+                            <option value="Recruta">Recruta (0 PP)</option>
+                            <option value="Operador">Operador (20 PP)</option>
+                            <option value="Agente Especial">Agente Especial (50 PP)</option>
+                            <option value="Oficial de Operações">Oficial de Operações (100 PP)</option>
+                            <option value="Agente de Elite">Agente de Elite (200 PP)</option>
+                          </select>
+                        </div>
                       </div>
                     </div>
 
@@ -675,10 +710,6 @@
               <label for="role-switcher">VISÃO:</label>
               <select id="role-switcher" class="hud-select">
                 <option value="gm">👑 Mestre</option>
-                <option value="arthur_cervero">👤 Arthur Cervero</option>
-                <option value="joui_jouki">👤 Joui Jouki</option>
-                <option value="cesar_oliveira_cohen">👤 Cesar Cohen</option>
-                <option value="dante">👤 Dante</option>
               </select>
             </div>
 
@@ -722,7 +753,19 @@
           <div class="stitch-map-scenario-pill" id="stitch-map-scenario-pill">
             <span class="scen-pill-dot"></span>
             <span id="stitch-map-scenario-text">CHALÉ DE CARPAZINHA • GRID 1.5M</span>
+            <span class="membrane-pill-sep">•</span>
+            <select id="membrane-state-select" class="membrane-state-select gm-only" title="Estado Dinâmico da Membrana (Mestre)">
+              <option value="intacta">🛡️ Membrana: Intacta</option>
+              <option value="estavel" selected>🌀 Membrana: Estável</option>
+              <option value="danificada">⚠️ Membrana: Danificada</option>
+              <option value="arruinada">🩸 Membrana: Arruinada</option>
+              <option value="rompida">💀 Membrana: Rompida</option>
+            </select>
+            <span id="membrane-state-pill" class="membrane-state-pill" title="Estado atual da Membrana">🌀 Membrana: Estável</span>
           </div>
+
+          <!-- Etapa 7: Vinheta Atmosférica Dinâmica do Estado da Membrana -->
+          <div id="membrane-ambient-vignette" class="membrane-ambient-vignette" aria-hidden="true"></div>
 
           <!-- Canvas -->
           <canvas id="tabletop-canvas"></canvas>
@@ -733,8 +776,9 @@
           <!-- Floating Token Quick Action Bar (Stitch 2-Row Tactical Card) -->
           <div id="token-floating-hud" class="token-floating-hud stitch-tf-card" style="display: none;">
             <div class="stitch-tf-top-row">
-              <div class="tf-name-tag" id="tf-name-tag">Arthur Cervero</div>
+              <div class="tf-name-tag" id="tf-name-tag">Agente</div>
               <div class="stitch-tf-icon-group">
+                <button id="tf-btn-target" class="tf-btn tf-ico-btn" title="Marcar / Desmarcar como Alvo de Ataque (🎯)"><span class="material-symbols-outlined">gps_fixed</span></button>
                 <button id="tf-btn-visibility" class="tf-btn tf-ico-btn gm-only" title="Alternar Visibilidade para Jogadores"><span class="material-symbols-outlined">visibility</span></button>
                 <button id="tf-btn-rotate" class="tf-btn tf-ico-btn" title="Girar Token (R)"><span class="material-symbols-outlined">rotate_right</span></button>
                 <button id="tf-btn-conditions" class="tf-btn tf-ico-btn tf-conditions-btn" title="Condições e Marcadores Táticos"><span class="material-symbols-outlined">warning</span></button>
@@ -771,7 +815,7 @@
 
           <!-- Right-Click Context Menu (Stitch Classified HUD) -->
           <div id="token-context-menu" class="token-context-menu stitch-tcm" style="display: none;">
-            <div class="tcm-header" id="tcm-header-name">Arthur Cervero</div>
+            <div class="tcm-header" id="tcm-header-name">Agente</div>
             <div class="tcm-section">
               <span class="tcm-label">VIDA / DANO RÁPIDO:</span>
               <div class="tcm-row">
@@ -813,6 +857,12 @@
             <button class="tcm-item gm-only" id="tcm-duplicate">
               <span class="material-symbols-outlined tcm-icon">content_copy</span> Duplicar Token
             </button>
+            <button class="tcm-item" id="tcm-mark-target">
+              <span class="material-symbols-outlined tcm-icon">gps_fixed</span> Marcar / Desmarcar Alvo (Ataque vs Defesa)
+            </button>
+            <button class="tcm-item gm-only" id="tcm-disturbing-presence" style="display: none;">
+              <span class="material-symbols-outlined tcm-icon">psychology_alt</span> Exigir Presença Perturbadora...
+            </button>
             <button class="tcm-item" id="tcm-open-sheet">
               <span class="material-symbols-outlined tcm-icon">badge</span> Abrir Ficha no Dossiê
             </button>
@@ -831,10 +881,14 @@
           <!-- Bottom Map Tools Bar (Stitch) -->
           <div class="map-action-bar">
             <button id="btn-center-map" class="map-btn" title="Centralizar Mapa"><span class="material-symbols-outlined">center_focus_strong</span> Centralizar</button>
+            <button id="btn-tactical-ruler" class="map-btn" title="Régua Oficial de Alcances (Adjacente/Curto/Médio/Longo/Extremo) & Áreas (Esfera/Cone)"><span class="material-symbols-outlined">straighten</span> Régua / Áreas</button>
+            <button id="btn-open-interlude" class="map-btn" title="Painel de Cena de Interlúdio Oficial (2 Ações por Agente)"><span class="material-symbols-outlined">nights_stay</span> Interlúdio</button>
             <button id="btn-toggle-all-token-shapes" class="map-btn" title="Alternar formato padrão dos tokens entre Círculo PFP e Formato do Personagem"><span class="material-symbols-outlined" id="ico-global-token-shape">account_circle</span> <span id="lbl-global-token-shape">Tokens: PFP</span></button>
             <button id="btn-fog-brush" class="map-btn gm-only" title="Pincel de Revelação"><span class="material-symbols-outlined">brush</span> Pincel Névoa</button>
             <button id="btn-fog-clear" class="map-btn gm-only" title="Revelar Mapa Inteiro"><span class="material-symbols-outlined">visibility</span> Revelar Tudo</button>
             <button id="btn-fog-hide" class="map-btn gm-only" title="Cobrir com Névoa"><span class="material-symbols-outlined">visibility_off</span> Ocultar Tudo</button>
+            <button id="btn-tap-to-move" class="map-btn" title="Movimento por Toque Duplo: selecione um token e toque na célula de destino (Ideal para Mobile)"><span class="material-symbols-outlined">touch_app</span> Toque</button>
+            <button id="btn-companion-mode" class="map-btn" title="Modo Companion 4G / Mesa Presencial: desativa texturas de mapa e vídeo para máxima leveza"><span class="material-symbols-outlined">signal_cellular_alt</span> Modo 4G</button>
             <button id="btn-open-spawn-modal" class="map-btn gm-only btn-map-gold" title="Abrir Menu de Adicionar Token"><span class="material-symbols-outlined">add_circle</span> Adicionar Token</button>
           </div>
 
@@ -1393,7 +1447,7 @@
   <div id="cris-roll-toast" class="cris-roll-toast" style="display: none;">
     <div class="crt-header">
       <span class="crt-icon">🎲</span>
-      <span id="crt-title" class="crt-title">Arthur Cervero rolou Pontaria</span>
+      <span id="crt-title" class="crt-title">Resultado da Rolagem</span>
       <span id="crt-badge" class="crt-badge crit" style="display: none;">CRÍTICO!</span>
       <button id="crt-btn-close" class="crt-btn-close" type="button" title="Fechar notificação">✕</button>
     </div>
@@ -1410,15 +1464,25 @@
     </div>
   </div>
 
-  <script src="cris-engine.js?v=20261124_04"></script>
-  <script src="tabletop-canvas.js?v=20261124_04"></script>
-  <script src="tabletop-app.js?v=20261124_04"></script>
+  <script src="modules/power-automations.js?v=20261202_02"></script>
+  <script src="cris-engine.js?v=20261202_02"></script>
+  <script src="modules/official-threats-catalog.js?v=20261128_01"></script>
+  <script src="modules/bestiary-engine.js?v=20261128_03"></script>
+  <script src="modules/official-progression-catalog.js?v=20261129_03"></script>
+  <script src="modules/progression-engine.js?v=20261202_02"></script>
+  <script src="modules/sah-subsystems-engine.js?v=20261129_03"></script>
+  <script src="modules/token-conditions.js?v=20261129_03"></script>
+  <script src="modules/tabletop-tactics-engine.js?v=20261202_02"></script>
+  <script src="modules/mobile-polish.js?v=20261202_03"></script>
+  <script src="tabletop-canvas.js?v=20261202_03"></script>
+  <script src="tabletop-app.js?v=20261202_03"></script>
   <script src="modules/handouts.js?v=20261112_02"></script>
   <script src="modules/combat-tracker.js?v=20261109_07"></script>
-  <script src="modules/official-rituals-catalog.js?v=20261109_07"></script>
-  <script src="modules/rituals-engine.js?v=20261109_07"></script>
-  <script src="modules/token-conditions.js?v=20261109_07"></script>
-  <script src="modules/ambient-audio.js?v=20261109_07"></script>
-  <script src="modules/sfx-engine.js?v=20261112_01"></script>
+  <script src="modules/official-rituals-catalog.js?v=20261129_01"></script>
+  <script src="modules/rituals-engine.js?v=20261129_01"></script>
+  <script src="modules/official-arsenal-catalog.js?v=20261125_01"></script>
+  <script src="modules/arsenal-engine.js?v=20261125_01"></script>
+  <script src="modules/ambient-audio.js?v=20261128_01"></script>
+  <script src="modules/sfx-engine.js?v=20261128_01"></script>
 </body>
 </html>

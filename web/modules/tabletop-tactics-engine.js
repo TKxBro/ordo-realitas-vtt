@@ -1,0 +1,963 @@
+/**
+ * ============================================================================
+ * TABLETOP TACTICS ENGINE — ETAPA 6 (FUNÇÕES NEED TO HAVE DE MESA)
+ * Ordo Realitas VTT (Ordem Paranormal v1.3 & Sobrevivendo ao Horror v1.3)
+ *
+ * Implementa 5 subsistemas essenciais de mesa:
+ * 1. Régua Oficial de Alcances (Adjacente/Curto/Médio/Longo/Extremo) + AoE
+ *    (Esfera e Cone) com detecção automática de tokens na área.
+ * 2. Presença Perturbadora em 1 Clique (Vontade DT X • Yd6 mental, metade no
+ *    sucesso, imunidade automática por NEX e conversão automática para PD).
+ * 3. Ataque vs. Defesa + Reações Especiais (1 por rodada: Esquiva +Reflexos,
+ *    Bloqueio RD Fortitude, Contra-Ataque se errar e treinado em Luta).
+ * 4. Painel de Cena de Interlúdio Oficial (2 ações por agente: Alimentar-se,
+ *    Dormir Precário/Normal/Confortável/Luxuoso, Exercitar-se, Ler,
+ *    Manutenção e Relaxar — respeitando regras de PD do SaH p. 104).
+ * 5. Rastreador de Limite de PE por Turno (peTurn) integrado às habilidades,
+ *    rituais e troca de turno no CombatTracker.
+ * ============================================================================
+ */
+(function (root, factory) {
+  const exported = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = exported;
+  }
+  if (root) {
+    root.TabletopTacticsEngine = exported;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this, function (root) {
+  'use strict';
+
+  const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getCrisEngine() {
+    if (root && root.CrisEngine) return root.CrisEngine;
+    if (typeof require === 'function') {
+      try { return require('../cris-engine.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getTokenConditions() {
+    if (root && root.TokenConditionsModule) return root.TokenConditionsModule;
+    if (typeof require === 'function') {
+      try { return require('./token-conditions.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getSahEngine() {
+    if (root && root.SahSubsystemsEngine) return root.SahSubsystemsEngine;
+    if (typeof require === 'function') {
+      try { return require('./sah-subsystems-engine.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function rollDiceFormula(formula) {
+    const clean = String(formula || '1d6').trim();
+    if (/^\d+$/.test(clean)) {
+      const flat = parseInt(clean, 10) || 0;
+      return { total: flat, rolls: [flat], formula: clean };
+    }
+    const m = clean.match(/(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/i);
+    if (!m) return { total: 1, rolls: [1], formula: clean };
+    const count = Math.max(1, parseInt(m[1], 10));
+    const sides = Math.max(1, parseInt(m[2], 10));
+    const sign = m[3] === '-' ? -1 : 1;
+    const bonus = m[4] ? sign * parseInt(m[4], 10) : 0;
+    const rolls = [];
+    let sum = 0;
+    for (let i = 0; i < count; i++) {
+      const r = sides === 1 ? 1 : (Math.floor(Math.random() * sides) + 1);
+      rolls.push(r);
+      sum += r;
+    }
+    return { total: Math.max(0, sum + bonus), rolls, bonus, formula: clean };
+  }
+
+  function getSkillInfo(char, skillName) {
+    const target = String(skillName || '').toLowerCase();
+    const list = Array.isArray(char?.skills) ? char.skills : [];
+    const found = list.find(s => String(s?.name || '').toLowerCase() === target);
+    if (!found) return { trained: false, bonus: 0, trainingDegree: 0 };
+    const deg = parseInt(found.trainingDegree ?? found.bonus ?? 0, 10) || 0;
+    const other = parseInt(found.otherBonus ?? 0, 10) || 0;
+    return {
+      trained: deg >= 5,
+      trainingDegree: deg,
+      bonus: deg + other
+    };
+  }
+
+  function getCharNexNumber(char) {
+    if (!char) return 5;
+    if (char.useExperienceLevel && char.exposureNex !== undefined) {
+      return parseInt(char.exposureNex, 10) || 0;
+    }
+    const raw = String(char.nex || '5%');
+    if (/est[aá]gio/i.test(raw)) return 0;
+    const n = parseInt(raw.replace(/\D+/g, ''), 10);
+    return isNaN(n) ? 5 : n;
+  }
+
+  function getCharPeTurnLimit(char) {
+    if (!char) return 1;
+    const cls = String(char.class || char.className || '');
+    if (cls === 'Sobrevivente') return 1;
+    const explicit = parseInt(char.peTurn ?? char.pe_per_turn, 10);
+    if (!isNaN(explicit) && explicit >= 1) return explicit;
+    const nex = getCharNexNumber(char);
+    return Math.max(1, Math.floor(nex / 5));
+  }
+
+  // ==========================================================================
+  // 1. RÉGUA OFICIAL DE ALCANCES & TEMPLATES DE ÁREA (Livro 1.3 p. 84)
+  // ==========================================================================
+  const ORDEM_RANGE_BANDS = [
+    { id: 'adjacente', label: 'Adjacente', maxMeters: 1.5, maxSquares: 1, color: '#22c55e' },
+    { id: 'curto', label: 'Curto', maxMeters: 9, maxSquares: 6, color: '#22d3ee' },
+    { id: 'medio', label: 'Médio', maxMeters: 18, maxSquares: 12, color: '#f5c451' },
+    { id: 'longo', label: 'Longo', maxMeters: 36, maxSquares: 24, color: '#fb923c' },
+    { id: 'extremo', label: 'Extremo', maxMeters: 90, maxSquares: 60, color: '#f87171' }
+  ];
+
+  function classifyOrdemRange(distPx, gridSize = 60) {
+    const g = Math.max(10, Number(gridSize) || 60);
+    const squares = Math.round((distPx / g) * 10) / 10;
+    const wholeSquares = Math.max(0, Math.round(distPx / g));
+    const meters = Math.round(wholeSquares * 1.5 * 10) / 10;
+
+    let band = { id: 'fora', label: 'Fora de Alcance (>90m)', maxMeters: Infinity, maxSquares: Infinity, color: '#94a3b8' };
+    for (const b of ORDEM_RANGE_BANDS) {
+      if (meters <= b.maxMeters) {
+        band = b;
+        break;
+      }
+    }
+    return {
+      distPx: Math.round(distPx),
+      squares: wholeSquares,
+      exactSquares: squares,
+      meters,
+      bandId: band.id,
+      bandLabel: band.label,
+      color: band.color,
+      pillText: `${meters.toFixed(1).replace('.0', '')}m (${wholeSquares}q) • ${band.label}`
+    };
+  }
+
+  /**
+   * Identifica quais tokens estão dentro de um template AoE ('circle' ou 'cone').
+   */
+  function getTokensInAoE(tokens, template, gridSize = 60) {
+    if (!Array.isArray(tokens) || !template) return [];
+    const g = Math.max(10, Number(gridSize) || 60);
+    const radiusPx = ((Number(template.radiusMeters) || 6) / 1.5) * g;
+
+    return tokens.filter(tok => {
+      if (!tok) return false;
+      const dx = tok.x - template.x;
+      const dy = tok.y - template.y;
+      const dist = Math.hypot(dx, dy);
+      const tokRadius = (tok.size || g) * 0.4;
+
+      if (template.type === 'circle') {
+        return dist <= (radiusPx + tokRadius);
+      }
+
+      if (template.type === 'cone') {
+        if (dist > radiusPx + tokRadius) return false;
+        if (dist < 4) return true;
+        const coneAngle = Math.atan2(template.endY - template.y, template.endX - template.x);
+        const tokAngle = Math.atan2(dy, dx);
+        let diff = tokAngle - coneAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        // Cone padrão 60 graus (meio-ângulo ~30 graus = PI/6)
+        const halfSpread = (template.spreadRad || (Math.PI / 3)) / 2;
+        return Math.abs(diff) <= halfSpread + 0.08;
+      }
+      return false;
+    });
+  }
+
+  // ==========================================================================
+  // 2. PRESENÇA PERTURBADORA EM 1 CLIQUE (Livro 1.3 p. 180 + SaH p. 104)
+  // ==========================================================================
+  function parseDisturbingPresence(threat) {
+    const dp = threat?.disturbingPresence;
+    if (!dp) return null;
+    if (typeof dp === 'object') {
+      return {
+        dt: parseInt(dp.dt, 10) || 20,
+        damage: String(dp.damage || dp.dmg || '2d6').trim(),
+        immunityNex: dp.immunityNex !== undefined ? parseInt(dp.immunityNex, 10) : 99,
+        threatName: threat.name || 'Criatura Paranormal'
+      };
+    }
+    const str = String(dp);
+    const dtM = str.match(/DT\s*(\d+)/i);
+    const dmgM = str.match(/(\d+d\d+(?:\s*[+-]\s*\d+)?)/i);
+    const nexM = str.match(/NEX\s*(\d+)%/i);
+    return {
+      dt: dtM ? parseInt(dtM[1], 10) : 20,
+      damage: dmgM ? dmgM[1] : '2d6',
+      immunityNex: nexM ? parseInt(nexM[1], 10) : 99,
+      threatName: threat.name || 'Criatura Paranormal'
+    };
+  }
+
+  function resolveDisturbingPresenceForAgent(agent, dpConfig, options = {}) {
+    if (!agent || !dpConfig) return null;
+    const agentNex = getCharNexNumber(agent);
+    const immunityNex = parseInt(dpConfig.immunityNex, 10);
+    if (!isNaN(immunityNex) && immunityNex > 0 && agentNex >= immunityNex) {
+      return {
+        agentId: agent.id,
+        agentName: agent.name,
+        immune: true,
+        agentNex,
+        immunityNex,
+        passed: true,
+        finalDamage: 0,
+        pool: agent.isPdOn ? 'PD' : 'SAN',
+        summary: `🛡️ Imune por NEX (${agentNex}% ≥ ${immunityNex}%)`
+      };
+    }
+
+    const ce = getCrisEngine();
+    const sah = getSahEngine();
+    const willRoll = options.forcedWillTotal !== undefined
+      ? { total: options.forcedWillTotal, output: String(options.forcedWillTotal) }
+      : (ce ? ce.rollSkill(agent, 'Vontade', 0) : { total: Math.floor(Math.random() * 20) + 1, output: '1d20' });
+
+    const passed = willRoll.total >= dpConfig.dt;
+    const effectiveFormula = (agent.isPdOn && sah)
+      ? sah.convertMentalDamageFormulaToPd(dpConfig.damage, 'creature')
+      : dpConfig.damage;
+
+    const dmgRoll = options.forcedDamageTotal !== undefined
+      ? { total: options.forcedDamageTotal, rolls: [options.forcedDamageTotal], formula: effectiveFormula }
+      : rollDiceFormula(effectiveFormula);
+
+    const rawDamage = dmgRoll.total;
+    const finalDamage = passed ? Math.floor(rawDamage / 2) : rawDamage;
+    const pool = agent.isPdOn ? 'PD' : 'SAN';
+
+    let reachedZero = false;
+    let fearEffect = null;
+
+    if (finalDamage > 0) {
+      if (agent.isPdOn) {
+        const curPd = Number(agent.currentPd ?? agent.pd ?? agent.maxPd ?? 0);
+        agent.currentPd = Math.max(0, curPd - finalDamage);
+        agent.pd = agent.currentPd;
+        reachedZero = agent.currentPd === 0;
+      } else {
+        const curSan = Number(agent.currentSan ?? agent.san ?? agent.maxSan ?? 0);
+        agent.currentSan = Math.max(0, curSan - finalDamage);
+        agent.san = agent.currentSan;
+        reachedZero = agent.currentSan === 0;
+      }
+      if (reachedZero && sah && sah.isSahActive(agent)) {
+        fearEffect = sah.rollFearEffect2d10(agent);
+      }
+    }
+
+    return {
+      agentId: agent.id,
+      agentName: agent.name,
+      immune: false,
+      dt: dpConfig.dt,
+      willRoll,
+      passed,
+      effectiveFormula,
+      rawDamage,
+      finalDamage,
+      pool,
+      reachedZero,
+      fearEffect,
+      summary: `${passed ? '✓ Passou (½ dano)' : '✕ Falhou'} • Vontade ${willRoll.total} vs DT ${dpConfig.dt} → -${finalDamage} ${pool}`
+    };
+  }
+
+  // ==========================================================================
+  // 3. ATAQUE VS. DEFESA + REAÇÕES ESPECIAIS (1 POR RODADA — Livro 1.3 p. 88)
+  // ==========================================================================
+  const tacticsState = {
+    currentRound: 1,
+    targetedTokenId: null,
+    targetedCharId: null
+  };
+
+  function getCurrentRound() {
+    if (isBrowser && window.CombatTracker && typeof window.CombatTracker.getState === 'function') {
+      const st = window.CombatTracker.getState();
+      if (st && st.round) return st.round;
+    }
+    return tacticsState.currentRound;
+  }
+
+  function hasUsedReactionThisRound(char) {
+    if (!char) return false;
+    return char._reactionUsedRound === getCurrentRound();
+  }
+
+  function markReactionUsed(char) {
+    if (!char) return;
+    char._reactionUsedRound = getCurrentRound();
+  }
+
+  function resetAllReactions(charactersMap) {
+    tacticsState.currentRound += 1;
+    if (!charactersMap) return;
+    Object.values(charactersMap).forEach(ch => {
+      if (ch) delete ch._reactionUsedRound;
+    });
+  }
+
+  function evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, isCrit = false) {
+    if (!target) return null;
+    const tc = getTokenConditions();
+    const condMods = tc ? tc.getModifiersForCharacter(target) : { autoFailReflexos: false, cannotAct: false, speedMode: 'normal' };
+
+    const passiveDefense = Number(target.defense) || 10;
+    const refl = getSkillInfo(target, 'Reflexos');
+    const fort = getSkillInfo(target, 'Fortitude');
+    const luta = getSkillInfo(target, 'Luta');
+
+    const alreadyReacted = hasUsedReactionThisRound(target);
+    const canDodge = !alreadyReacted && refl.trained && !condMods.autoFailReflexos && !condMods.cannotAct && condMods.speedMode !== '0m';
+    const canBlock = !alreadyReacted && fort.trained && !condMods.cannotAct;
+    const canCounter = !alreadyReacted && luta.trained && !condMods.cannotAct;
+
+    const hitsPassive = isCrit || (attackTotal >= passiveDefense);
+    const dodgeDefense = passiveDefense + refl.bonus;
+    const blockRd = fort.bonus;
+
+    return {
+      attackerName: attacker?.name || 'Atacante',
+      targetId: target.id,
+      targetName: target.name || 'Alvo',
+      attackTotal,
+      damageTotal: Math.max(0, Number(damageTotal) || 0),
+      isCrit: Boolean(isCrit),
+      passiveDefense,
+      hitsPassive,
+      alreadyReacted,
+      canDodge,
+      dodgeBonus: refl.bonus,
+      dodgeDefense,
+      canBlock,
+      blockRd,
+      canCounter
+    };
+  }
+
+  function applySpecialReaction(target, evalObj, reactionType = 'none') {
+    if (!target || !evalObj) return null;
+    const dmg = evalObj.damageTotal;
+
+    if (reactionType === 'esquiva') {
+      if (!evalObj.canDodge) return { error: 'Alvo não pode Esquivar (sem treinamento em Reflexos, já usou reação ou impedido por condição).' };
+      markReactionUsed(target);
+      const stillHits = evalObj.isCrit || (evalObj.attackTotal >= evalObj.dodgeDefense);
+      const appliedDmg = stillHits ? dmg : 0;
+      if (appliedDmg > 0) applyHpDamage(target, appliedDmg);
+      return {
+        reactionType: 'esquiva',
+        hit: stillHits,
+        finalDefense: evalObj.dodgeDefense,
+        appliedDmg,
+        summary: stillHits
+          ? `💨 Esquivou (Def ${evalObj.dodgeDefense}), mas o golpe ainda acertou (${evalObj.attackTotal}) → -${appliedDmg} PV`
+          : `💨 ESQUIVA PERFEITA! Defesa subiu para ${evalObj.dodgeDefense} contra ${evalObj.attackTotal} (0 dano!)`
+      };
+    }
+
+    if (reactionType === 'bloqueio') {
+      if (!evalObj.canBlock) return { error: 'Alvo não pode Bloquear (sem treinamento em Fortitude ou já usou reação).' };
+      markReactionUsed(target);
+      const reduced = Math.max(0, dmg - evalObj.blockRd);
+      if (reduced > 0) applyHpDamage(target, reduced);
+      return {
+        reactionType: 'bloqueio',
+        hit: true,
+        rdApplied: evalObj.blockRd,
+        appliedDmg: reduced,
+        summary: `🛡️ BLOQUEIO! RD ${evalObj.blockRd} (Fortitude) reduziu ${dmg} → -${reduced} PV`
+      };
+    }
+
+    if (reactionType === 'contra_ataque') {
+      if (!evalObj.canCounter) return { error: 'Alvo não pode Contra-Atacar (sem treinamento em Luta ou já usou reação).' };
+      if (evalObj.hitsPassive) return { error: 'Contra-Ataque só pode ser declarado quando o ataque inimigo ERRA a Defesa!' };
+      markReactionUsed(target);
+      return {
+        reactionType: 'contra_ataque',
+        hit: false,
+        appliedDmg: 0,
+        triggerCounter: true,
+        summary: `⚔️ CONTRA-ATAQUE declarado por ${target.name} após o erro (${evalObj.attackTotal} vs Def ${evalObj.passiveDefense})!`
+      };
+    }
+
+    // Sem reação: aceita resultado passivo
+    const applied = evalObj.hitsPassive ? dmg : 0;
+    if (applied > 0) applyHpDamage(target, applied);
+    return {
+      reactionType: 'none',
+      hit: evalObj.hitsPassive,
+      appliedDmg: applied,
+      summary: evalObj.hitsPassive
+        ? `🩸 Impacto direto (${evalObj.attackTotal} vs Def ${evalObj.passiveDefense}) → -${applied} PV`
+        : `🛡️ Ataque errou a Defesa Passiva (${evalObj.attackTotal} vs Def ${evalObj.passiveDefense})`
+    };
+  }
+
+  function applyHpDamage(char, amount) {
+    const cur = Number(char.currentPv ?? char.hp ?? 0);
+    const next = Math.max(0, cur - Math.max(0, amount));
+    char.currentPv = next;
+    char.hp = next;
+    if (next === 0 && cur > 0) char.deathMode = true;
+    return next;
+  }
+
+  // ==========================================================================
+  // 4. PAINEL DE CENA DE INTERLÚDIO OFICIAL (Livro 1.3 p. 92–94 + SaH p. 104)
+  // ==========================================================================
+  const SLEEP_CONDITIONS = {
+    precaria: { label: 'Precária (½× Limite PE)', mult: 0.5 },
+    normal: { label: 'Normal (1× Limite PE)', mult: 1 },
+    confortavel: { label: 'Confortável (2× Limite PE)', mult: 2 },
+    luxuosa: { label: 'Luxuosa (3× Limite PE)', mult: 3 }
+  };
+
+  const MEAL_DISHES = {
+    nutritivo: { label: 'Nutritivo (+1d6 PV)', stat: 'pv', formula: '1d6' },
+    energetico: { label: 'Energético (+1d6 PE/PD)', stat: 'pe', formula: '1d6' },
+    saboroso: { label: 'Saboroso (+1d6 SAN/PD)', stat: 'san', formula: '1d6' },
+    favorito: { label: 'Prato Favorito (+2 SAN/PD)', stat: 'san', formula: '2' },
+    reconstituinte: { label: 'Reconstituinte (+1 Degrau no Sono)', stat: 'sleep_boost', formula: '0' }
+  };
+
+  function getInterludeActionsLeft(char) {
+    if (!char) return 0;
+    if (char._interludeActionsLeft === undefined) char._interludeActionsLeft = 2;
+    return char._interludeActionsLeft;
+  }
+
+  function resetInterludeScene(char) {
+    if (!char) return;
+    char._interludeActionsLeft = 2;
+    char._interludeSleepBoost = false;
+  }
+
+  function performInterludeAction(char, actionType, options = {}) {
+    if (!char) return null;
+    const left = getInterludeActionsLeft(char);
+    if (left <= 0) {
+      return { success: false, error: `${char.name} já utilizou as 2 ações desta cena de Interlúdio! Clique em "Nova Cena de Interlúdio" para reiniciar.` };
+    }
+
+    const peTurn = getCharPeTurnLimit(char);
+    const maxPv = Number(char.maxPv ?? char.max_hp ?? 20);
+    const maxPe = Number(char.maxPe ?? char.max_pe ?? 10);
+    const maxSan = Number(char.maxSan ?? char.max_san ?? 20);
+    const maxPd = Number(char.maxPd ?? 10);
+    let summary = '';
+
+    if (actionType === 'dormir') {
+      const order = ['precaria', 'normal', 'confortavel', 'luxuosa'];
+      let idx = Math.max(0, order.indexOf(options.condition || 'normal'));
+      if (char._interludeSleepBoost && idx < order.length - 1) {
+        idx += 1;
+        char._interludeSleepBoost = false;
+      }
+      const condObj = SLEEP_CONDITIONS[order[idx]];
+      const recAmount = Math.max(1, Math.floor(peTurn * condObj.mult));
+
+      const prevPv = Number(char.currentPv ?? char.hp ?? 0);
+      char.currentPv = Math.min(maxPv, prevPv + recAmount);
+      char.hp = char.currentPv;
+
+      if (char.isPdOn) {
+        // Regra Oficial SaH p. 104: Dormir recupera APENAS PV no modo PD!
+        summary = `🛏️ Dormir (${condObj.label}): recuperou +${char.currentPv - prevPv} PV (no modo PD, use Relaxar para recuperar PD).`;
+      } else {
+        const prevPe = Number(char.currentPe ?? char.pe ?? 0);
+        char.currentPe = Math.min(maxPe, prevPe + recAmount);
+        char.pe = char.currentPe;
+        summary = `🛏️ Dormir (${condObj.label}): recuperou +${char.currentPv - prevPv} PV e +${char.currentPe - prevPe} PE.`;
+      }
+    } else if (actionType === 'relaxar') {
+      const allies = Math.max(0, parseInt(options.alliesCount, 10) || 0);
+      const recAmount = peTurn + allies;
+      if (char.isPdOn) {
+        // Regra Oficial SaH p. 104: Relaxar recupera PD!
+        const prevPd = Number(char.currentPd ?? char.pd ?? 0);
+        char.currentPd = Math.min(maxPd, prevPd + recAmount);
+        char.pd = char.currentPd;
+        summary = `☕ Relaxar${allies ? ` (+${allies} aliado(s))` : ''}: recuperou +${char.currentPd - prevPd} PD!`;
+      } else {
+        const prevSan = Number(char.currentSan ?? char.san ?? 0);
+        char.currentSan = Math.min(maxSan, prevSan + recAmount);
+        char.san = char.currentSan;
+        summary = `☕ Relaxar${allies ? ` (+${allies} aliado(s))` : ''}: recuperou +${char.currentSan - prevSan} SAN!`;
+      }
+    } else if (actionType === 'alimentar') {
+      const dish = MEAL_DISHES[options.dish || 'nutritivo'] || MEAL_DISHES.nutritivo;
+      if (dish.stat === 'sleep_boost') {
+        char._interludeSleepBoost = true;
+        summary = `🍲 Alimentar-se (${dish.label}): sua próxima ação Dormir nesta cena sobe 1 degrau de conforto!`;
+      } else {
+        const rolled = rollDiceFormula(dish.formula).total;
+        if (dish.stat === 'pv') {
+          const prev = Number(char.currentPv ?? char.hp ?? 0);
+          char.currentPv = Math.min(maxPv, prev + rolled);
+          char.hp = char.currentPv;
+          summary = `🍲 Alimentar-se (${dish.label}): recuperou +${char.currentPv - prev} PV!`;
+        } else if (char.isPdOn) {
+          const prev = Number(char.currentPd ?? char.pd ?? 0);
+          char.currentPd = Math.min(maxPd, prev + rolled);
+          char.pd = char.currentPd;
+          summary = `🍲 Alimentar-se (${dish.label}): recuperou +${char.currentPd - prev} PD!`;
+        } else if (dish.stat === 'pe') {
+          const prev = Number(char.currentPe ?? char.pe ?? 0);
+          char.currentPe = Math.min(maxPe, prev + rolled);
+          char.pe = char.currentPe;
+          summary = `🍲 Alimentar-se (${dish.label}): recuperou +${char.currentPe - prev} PE!`;
+        } else {
+          const prev = Number(char.currentSan ?? char.san ?? 0);
+          char.currentSan = Math.min(maxSan, prev + rolled);
+          char.san = char.currentSan;
+          summary = `🍲 Alimentar-se (${dish.label}): recuperou +${char.currentSan - prev} SAN!`;
+        }
+      }
+    } else if (actionType === 'exercitar') {
+      char._interludePhysicalBonus = (char._interludePhysicalBonus || 0) + 1;
+      summary = `🏋️ Exercitar-se: ganhou +1d6 para gastar em um teste de AGI, FOR ou VIG até o fim da próxima cena!`;
+    } else if (actionType === 'ler') {
+      char._interludeMentalBonus = (char._interludeMentalBonus || 0) + 1;
+      summary = `📚 Ler: ganhou +1d6 para gastar em um teste de INT ou PRE até o fim da próxima cena!`;
+    } else if (actionType === 'manutencao') {
+      summary = `🔧 Manutenção: equipamento reparado (ou avance 1 ação de Fabricação em Campo em Sobrevivendo ao Horror).`;
+    }
+
+    char._interludeActionsLeft = Math.max(0, left - 1);
+    return {
+      success: true,
+      actionType,
+      actionsLeft: char._interludeActionsLeft,
+      summary
+    };
+  }
+
+  // ==========================================================================
+  // 5. RASTREADOR DE LIMITE DE PE POR TURNO (peTurn — Livro 1.3 p. 78)
+  // ==========================================================================
+  function getPeTurnStatus(char) {
+    if (!char) return { spent: 0, limit: 1, remaining: 1, exceeded: false };
+    const limit = getCharPeTurnLimit(char);
+    const spent = Math.max(0, parseInt(char._peSpentThisTurn, 10) || 0);
+    return {
+      spent,
+      limit,
+      remaining: Math.max(0, limit - spent),
+      exceeded: spent > limit
+    };
+  }
+
+  function checkPeTurnBudget(char, incomingCost) {
+    const cost = Math.max(0, parseInt(incomingCost, 10) || 0);
+    const st = getPeTurnStatus(char);
+    const wouldBe = st.spent + cost;
+    return {
+      cost,
+      spent: st.spent,
+      limit: st.limit,
+      wouldBe,
+      withinLimit: wouldBe <= st.limit,
+      exceededBy: Math.max(0, wouldBe - st.limit)
+    };
+  }
+
+  function recordPeTurnSpend(char, amount) {
+    if (!char) return null;
+    const cost = Math.max(0, parseInt(amount, 10) || 0);
+    char._peSpentThisTurn = (parseInt(char._peSpentThisTurn, 10) || 0) + cost;
+    return getPeTurnStatus(char);
+  }
+
+  function resetPeTurnForChar(char) {
+    if (!char) return;
+    char._peSpentThisTurn = 0;
+  }
+
+  function resetPeTurnAll(charactersMap) {
+    if (!charactersMap) return;
+    Object.values(charactersMap).forEach(ch => {
+      if (ch) ch._peSpentThisTurn = 0;
+    });
+  }
+
+  // ==========================================================================
+  // 6. MODAIS INTERATIVOS STITCH (PRESENÇA PERTURBADORA, REAÇÃO, INTERLÚDIO)
+  // ==========================================================================
+  function syncCharUI(char) {
+    if (!isBrowser || !char) return;
+    if (typeof window.saveLocalChar === 'function') {
+      try { window.saveLocalChar(char.id, char); } catch (_) {}
+    }
+    if (typeof window.broadcastCharUpdate === 'function') {
+      try { window.broadcastCharUpdate(char.id, char); } catch (_) {}
+    }
+    if (window.tabletopApp && typeof window.tabletopApp.renderDossier === 'function' && window.state?.activeDossierId === char.id) {
+      try { window.tabletopApp.renderDossier(char.id); } catch (_) {}
+    }
+    if (window.state?.canvasEngine) {
+      const tok = window.state.canvasEngine.tokens.find(t => t.character_id === char.id);
+      if (tok) {
+        tok.hp = char.currentPv ?? char.hp;
+        tok.san = char.currentSan ?? char.san;
+        tok.pe = char.currentPe ?? char.pe;
+      }
+      window.state.canvasEngine.render();
+    }
+  }
+
+  function openDisturbingPresenceModal(threatOrConfig, agentsList = null) {
+    if (!isBrowser) return;
+    const dp = threatOrConfig?.dt ? threatOrConfig : parseDisturbingPresence(threatOrConfig);
+    if (!dp) {
+      window.showToast?.('Esta ameaça não possui Presença Perturbadora configurada.', 'info');
+      return;
+    }
+
+    const agents = Array.isArray(agentsList) && agentsList.length > 0
+      ? agentsList
+      : Object.values(window.state?.data?.characters || {}).filter(c =>
+          c && (c.category === 'player' || (!c.category && !c.vd && !c.is_boss))
+        );
+
+    let backdrop = document.getElementById('ordo-dp-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'ordo-dp-modal';
+      backdrop.className = 'enigma-modal-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('is-open'); });
+    }
+
+    const resultsMap = {};
+
+    function renderModal() {
+      backdrop.innerHTML = `
+        <div class="enigma-modal-card" style="width:min(680px, 95vw);" role="dialog" aria-modal="true">
+          <div class="enigma-modal-header">
+            <div>
+              <div style="font-size:10px; letter-spacing:1.2px; color:#c084fc; text-transform:uppercase; font-weight:700;">
+                C.R.I.S // TESTE DE PRESENÇA PERTURBADORA (LIVRO 1.3 p. 180)
+              </div>
+              <h3 style="margin:2px 0 0; font-family:Oswald,sans-serif; font-size:18px; color:#f8fafc;">
+                😱 ${escapeHtml(dp.threatName)} — Vontade DT ${dp.dt} • ${escapeHtml(dp.damage)} Mental
+              </h3>
+            </div>
+            <button type="button" class="enigma-modal-close" id="btn-close-dp">✕</button>
+          </div>
+          <div class="enigma-modal-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+            <div class="sah-status-strip">
+              Imunidade automática para agentes com <strong>NEX ≥ ${dp.immunityNex}%</strong>. Passar em Vontade reduz o dano mental pela metade.
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              ${agents.length === 0 ? '<div class="sah-empty">Nenhum agente cadastrado na operação.</div>' : agents.map(ag => {
+                const res = resultsMap[ag.id];
+                return `
+                  <div class="sah-runner-row ${res ? (res.immune || res.passed ? 'status-won' : 'status-lost') : ''}">
+                    <div class="sah-runner-info">
+                      <strong>${escapeHtml(ag.name)}</strong>
+                      <span class="sah-pill-gold">NEX ${getCharNexNumber(ag)}%</span>
+                      <span class="sah-pill-cyan">${ag.isPdOn ? `PD ${ag.currentPd ?? 0}/${ag.maxPd ?? 1}` : `SAN ${ag.currentSan ?? ag.san ?? 0}/${ag.maxSan ?? ag.max_san ?? 1}`}</span>
+                    </div>
+                    <div>
+                      ${res
+                        ? `<span style="font-size:11.5px; color:#f8fafc;">${escapeHtml(res.summary)}</span>`
+                        : `<button type="button" class="btn-sah-gold btn-dp-roll-one" data-ag-id="${escapeHtml(ag.id)}">🎲 Rolar Vontade</button>`
+                      }
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="enigma-modal-footer">
+            <button type="button" class="btn-sah-gold" id="btn-dp-roll-all">⚡ Rolar Todos os Agentes</button>
+            <button type="button" class="btn-enigma-save" id="btn-done-dp">Concluir</button>
+          </div>
+        </div>
+      `;
+
+      backdrop.querySelector('#btn-close-dp')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+      backdrop.querySelector('#btn-done-dp')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+
+      const runOne = (ag) => {
+        if (!ag || resultsMap[ag.id]) return;
+        const res = resolveDisturbingPresenceForAgent(ag, dp);
+        resultsMap[ag.id] = res;
+        syncCharUI(ag);
+        window.addBattleLogEntry?.(ag.name, 'roll-ritual', `😱 Presença Perturbadora (${dp.threatName})`, res.summary, res.immune ? 'IMUNE' : `-${res.finalDamage} ${res.pool}`, false);
+      };
+
+      backdrop.querySelectorAll('.btn-dp-roll-one').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ag = agents.find(a => a.id === btn.getAttribute('data-ag-id'));
+          runOne(ag);
+          renderModal();
+        });
+      });
+
+      backdrop.querySelector('#btn-dp-roll-all')?.addEventListener('click', () => {
+        agents.forEach(runOne);
+        renderModal();
+      });
+    }
+
+    renderModal();
+    backdrop.classList.add('is-open');
+  }
+
+  function openDefenseReactionModal(attacker, target, attackTotal, damageTotal, isCrit = false, onCounterCallback = null) {
+    if (!isBrowser || !target) return;
+    const ev = evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, isCrit);
+    if (!ev) return;
+
+    let backdrop = document.getElementById('ordo-reaction-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'ordo-reaction-modal';
+      backdrop.className = 'enigma-modal-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('is-open'); });
+    }
+
+    backdrop.innerHTML = `
+      <div class="enigma-modal-card" style="width:min(540px, 95vw);" role="dialog" aria-modal="true">
+        <div class="enigma-modal-header">
+          <div>
+            <div style="font-size:10px; letter-spacing:1.2px; color:#f5c451; text-transform:uppercase; font-weight:700;">
+              ATAQUE VS. DEFESA // REAÇÃO ESPECIAL (1 POR RODADA)
+            </div>
+            <h3 style="margin:2px 0 0; font-family:Oswald,sans-serif; font-size:18px; color:#f8fafc;">
+              ⚔️ ${escapeHtml(ev.attackerName)} → 🎯 ${escapeHtml(ev.targetName)}
+            </h3>
+          </div>
+          <button type="button" class="enigma-modal-close" id="btn-close-react">✕</button>
+        </div>
+        <div class="enigma-modal-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+          <div class="sah-event-banner" style="border-color:${ev.hitsPassive ? '#f87171' : '#34d399'};">
+            <div>Ataque: <strong>${ev.attackTotal}</strong>${ev.isCrit ? ' <strong style="color:#f5c451;">(CRÍTICO!)</strong>' : ''} vs Defesa Passiva: <strong>${ev.passiveDefense}</strong> →
+              <strong style="color:${ev.hitsPassive ? '#fca5a5' : '#6ee7b7'};">${ev.hitsPassive ? `ACERTOU (${ev.damageTotal} de dano)` : 'ERROU A DEFESA PASSIVA!'}</strong>
+            </div>
+            ${ev.alreadyReacted ? '<div style="font-size:11px; color:#fb923c; margin-top:4px;">⚠️ Este alvo já gastou sua 1 Reação Especial nesta rodada!</div>' : ''}
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-sah-act" id="btn-react-dodge" ${ev.canDodge ? '' : 'disabled'}>
+              💨 Esquivar (Def → ${ev.dodgeDefense})
+            </button>
+            <button type="button" class="btn-sah-act" id="btn-react-block" ${ev.canBlock ? '' : 'disabled'}>
+              🛡️ Bloquear (RD ${ev.blockRd} → ${Math.max(0, ev.damageTotal - ev.blockRd)} dano)
+            </button>
+            <button type="button" class="btn-sah-gold" id="btn-react-counter" ${ev.canCounter && !ev.hitsPassive ? '' : 'disabled'}>
+              ⚔️ Contra-Atacar (se errou)
+            </button>
+            <button type="button" class="btn-sah-danger" id="btn-react-none">
+              ${ev.hitsPassive ? `🩸 Aceitar Dano (-${ev.damageTotal} PV)` : '✓ Encerrar (Sem Dano)'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const finish = (type) => {
+      const res = applySpecialReaction(target, ev, type);
+      if (res && !res.error) {
+        syncCharUI(target);
+        window.addBattleLogEntry?.(target.name, 'roll-attack', `🛡️ Resolução vs ${ev.attackerName}`, res.summary, res.appliedDmg > 0 ? `-${res.appliedDmg} PV` : '0 DANO', false);
+        window.showToast?.(res.summary, res.appliedDmg > 0 ? 'warning' : 'success');
+        backdrop.classList.remove('is-open');
+        if (res.triggerCounter && typeof onCounterCallback === 'function') {
+          onCounterCallback(target, attacker);
+        }
+      }
+    };
+
+    backdrop.querySelector('#btn-close-react')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+    backdrop.querySelector('#btn-react-dodge')?.addEventListener('click', () => finish('esquiva'));
+    backdrop.querySelector('#btn-react-block')?.addEventListener('click', () => finish('bloqueio'));
+    backdrop.querySelector('#btn-react-counter')?.addEventListener('click', () => finish('contra_ataque'));
+    backdrop.querySelector('#btn-react-none')?.addEventListener('click', () => finish('none'));
+    backdrop.classList.add('is-open');
+  }
+
+  function openInterludeModal(charOverride = null) {
+    if (!isBrowser) return;
+    const char = charOverride
+      || (window.state?.data?.characters?.[window.state?.activeDossierId])
+      || window.state?.currentChar;
+    if (!char) {
+      window.showToast?.('Selecione um agente para abrir a Cena de Interlúdio.', 'warning');
+      return;
+    }
+
+    let backdrop = document.getElementById('ordo-interlude-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'ordo-interlude-modal';
+      backdrop.className = 'enigma-modal-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('is-open'); });
+    }
+
+    function renderInterlude() {
+      const left = getInterludeActionsLeft(char);
+      const peTurn = getCharPeTurnLimit(char);
+      const isSah = getSahEngine()?.isSahActive(char);
+
+      backdrop.innerHTML = `
+        <div class="enigma-modal-card" style="width:min(760px, 95vw);" role="dialog" aria-modal="true">
+          <div class="enigma-modal-header">
+            <div>
+              <div style="font-size:10px; letter-spacing:1.2px; color:#f5c451; text-transform:uppercase; font-weight:700;">
+                C.R.I.S // CENA DE INTERLÚDIO OFICIAL (LIVRO 1.3 p. 92–94)
+              </div>
+              <h3 style="margin:2px 0 0; font-family:Oswald,sans-serif; font-size:18px; color:#f8fafc;">
+                ⛺ Interlúdio — ${escapeHtml(char.name)} (${left}/2 Ações Restantes • Limite ${peTurn})
+              </h3>
+            </div>
+            <button type="button" class="enigma-modal-close" id="btn-close-interlude">✕</button>
+          </div>
+          <div class="enigma-modal-body" style="padding:14px 16px; display:flex; flex-direction:column; gap:10px;">
+            <div class="sah-status-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span>
+                🩸 PV: <strong>${char.currentPv ?? char.hp ?? 0}/${char.maxPv ?? char.max_hp ?? 1}</strong> •
+                ${char.isPdOn
+                  ? `💠 PD: <strong>${char.currentPd ?? 0}/${char.maxPd ?? 1}</strong>`
+                  : `🧠 SAN: <strong>${char.currentSan ?? char.san ?? 0}/${char.maxSan ?? char.max_san ?? 1}</strong> • ⚡ PE: <strong>${char.currentPe ?? char.pe ?? 0}/${char.maxPe ?? char.max_pe ?? 1}</strong>`
+                }
+              </span>
+              <button type="button" class="btn-sah-ghost" id="btn-reset-interlude">↺ Nova Cena de Interlúdio (2 Ações)</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px;">
+              <div class="sah-card">
+                <strong>🛏️ Dormir (${char.isPdOn ? 'Apenas PV em PD' : 'Recupera PV & PE'})</strong>
+                <select id="sel-int-sleep" class="sah-select">
+                  ${Object.entries(SLEEP_CONDITIONS).map(([k, v]) => `<option value="${k}" ${k === 'normal' ? 'selected' : ''}>${v.label}</option>`).join('')}
+                </select>
+                <button type="button" class="btn-sah-gold" id="btn-int-sleep" ${left <= 0 ? 'disabled' : ''}>🛏️ Executar Dormir</button>
+              </div>
+
+              <div class="sah-card">
+                <strong>🍲 Alimentar-se (Pratos Especiais)</strong>
+                <select id="sel-int-meal" class="sah-select">
+                  ${Object.entries(MEAL_DISHES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
+                </select>
+                <button type="button" class="btn-sah-gold" id="btn-int-meal" ${left <= 0 ? 'disabled' : ''}>🍲 Executar Alimentar-se</button>
+              </div>
+
+              <div class="sah-card">
+                <strong>☕ Relaxar (${char.isPdOn ? 'Recupera PD' : 'Recupera SAN'})</strong>
+                <label style="font-size:11px; color:#cbd5e1;">Aliados relaxando junto (+1 cada):
+                  <input type="number" id="in-int-allies" class="sah-num-in" min="0" max="8" value="0">
+                </label>
+                <button type="button" class="btn-sah-gold" id="btn-int-relax" ${left <= 0 ? 'disabled' : ''}>☕ Executar Relaxar</button>
+              </div>
+
+              <div class="sah-card">
+                <strong>🎯 Preparo & Manutenção</strong>
+                <div class="sah-inline-row">
+                  <button type="button" class="btn-sah-act" id="btn-int-exercise" ${left <= 0 ? 'disabled' : ''}>🏋️ Exercitar (+1d6 Fís)</button>
+                  <button type="button" class="btn-sah-act" id="btn-int-read" ${left <= 0 ? 'disabled' : ''}>📚 Ler (+1d6 Ment)</button>
+                  <button type="button" class="btn-sah-act" id="btn-int-maint" ${left <= 0 ? 'disabled' : ''}>🔧 Manutenção</button>
+                  ${isSah ? `<button type="button" class="btn-sah-emerald" id="btn-int-craft">🔨 Fabricar (SaH)</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="enigma-modal-footer">
+            <span style="font-size:11px; color:#94a3b8;">Cada agente realiza até 2 ações por cena de Interlúdio.</span>
+            <button type="button" class="btn-enigma-save" id="btn-done-interlude">Concluir</button>
+          </div>
+        </div>
+      `;
+
+      const exec = (act, opts = {}) => {
+        const res = performInterludeAction(char, act, opts);
+        if (res && res.success) {
+          syncCharUI(char);
+          window.addBattleLogEntry?.(char.name, 'chat-msg', `⛺ Ação de Interlúdio`, res.summary, `${res.actionsLeft}/2`, false);
+          window.showToast?.(res.summary, 'success');
+          renderInterlude();
+        } else if (res?.error) {
+          window.showToast?.(res.error, 'warning');
+        }
+      };
+
+      backdrop.querySelector('#btn-close-interlude')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+      backdrop.querySelector('#btn-done-interlude')?.addEventListener('click', () => backdrop.classList.remove('is-open'));
+      backdrop.querySelector('#btn-reset-interlude')?.addEventListener('click', () => { resetInterludeScene(char); renderInterlude(); });
+      backdrop.querySelector('#btn-int-sleep')?.addEventListener('click', () => exec('dormir', { condition: backdrop.querySelector('#sel-int-sleep')?.value }));
+      backdrop.querySelector('#btn-int-meal')?.addEventListener('click', () => exec('alimentar', { dish: backdrop.querySelector('#sel-int-meal')?.value }));
+      backdrop.querySelector('#btn-int-relax')?.addEventListener('click', () => exec('relaxar', { alliesCount: backdrop.querySelector('#in-int-allies')?.value }));
+      backdrop.querySelector('#btn-int-exercise')?.addEventListener('click', () => exec('exercitar'));
+      backdrop.querySelector('#btn-int-read')?.addEventListener('click', () => exec('ler'));
+      backdrop.querySelector('#btn-int-maint')?.addEventListener('click', () => exec('manutencao'));
+      backdrop.querySelector('#btn-int-craft')?.addEventListener('click', () => {
+        backdrop.classList.remove('is-open');
+        getSahEngine()?.openSahModal(char, 'fabricacao');
+      });
+    }
+
+    renderInterlude();
+    backdrop.classList.add('is-open');
+  }
+
+  return {
+    ORDEM_RANGE_BANDS,
+    SLEEP_CONDITIONS,
+    MEAL_DISHES,
+    tacticsState,
+    classifyOrdemRange,
+    getTokensInAoE,
+    parseDisturbingPresence,
+    resolveDisturbingPresenceForAgent,
+    getCurrentRound,
+    hasUsedReactionThisRound,
+    markReactionUsed,
+    resetAllReactions,
+    evaluateAttackVsTarget,
+    applySpecialReaction,
+    getInterludeActionsLeft,
+    resetInterludeScene,
+    performInterludeAction,
+    getCharPeTurnLimit,
+    getPeTurnStatus,
+    checkPeTurnBudget,
+    recordPeTurnSpend,
+    resetPeTurnForChar,
+    resetPeTurnAll,
+    openDisturbingPresenceModal,
+    openDefenseReactionModal,
+    openInterludeModal
+  };
+});

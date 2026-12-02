@@ -192,8 +192,7 @@
 
   let duckTimer = null;
 
-  function applyDucking(durationSeconds = 2.0, duckRatio = 0.35) {
-    if (!state.isPlaying || state.isPaused) return;
+  function applyDucking(durationSeconds = 2.0, duckRatio = 0.25) {
     state.duckRatio = Math.max(0.1, Math.min(1.0, duckRatio));
 
     // 1. YouTube ducking
@@ -289,9 +288,10 @@
 
   function applyMasterGainSmooth() {
     if (!state.masterGainNode || !state.audioCtx) return;
+    const dRatio = (typeof state.duckRatio === 'number') ? state.duckRatio : 1.0;
     const now = state.audioCtx.currentTime;
     state.masterGainNode.gain.cancelScheduledValues(now);
-    state.masterGainNode.gain.setTargetAtTime(state.masterVolume, now, 0.05);
+    state.masterGainNode.gain.setTargetAtTime(state.masterVolume * dRatio, now, 0.05);
   }
 
   // Desbloqueio suave de política de áudio
@@ -1540,9 +1540,10 @@
 
   function setMasterVolumeLocally(vol) {
     state.masterVolume = Math.max(0, Math.min(1, parseFloat(vol)));
+    const dRatio = (typeof state.duckRatio === 'number') ? state.duckRatio : 1.0;
     applyMasterGainSmooth();
     if (state.activeAudioElement && !state.audioSourceNode) {
-      state.activeAudioElement.volume = state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume);
+      state.activeAudioElement.volume = Math.max(0, Math.min(1, state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume) * dRatio));
     }
     applyYouTubeVolume();
     updateUI();
@@ -1550,12 +1551,13 @@
 
   function setLocalVolume(vol) {
     state.localVolume = Math.max(0, Math.min(1, parseFloat(vol)));
+    const dRatio = (typeof state.duckRatio === 'number') ? state.duckRatio : 1.0;
     try {
       localStorage.setItem('tabletop_ambient_local_vol', String(state.localVolume));
     } catch (e) {}
     applyLocalGainSmooth();
     if (state.activeAudioElement && !state.audioSourceNode) {
-      state.activeAudioElement.volume = state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume);
+      state.activeAudioElement.volume = Math.max(0, Math.min(1, state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume) * dRatio));
     }
     applyYouTubeVolume();
     updateUI();
@@ -1563,12 +1565,13 @@
 
   function toggleLocalMute() {
     state.isLocallyMuted = !state.isLocallyMuted;
+    const dRatio = (typeof state.duckRatio === 'number') ? state.duckRatio : 1.0;
     try {
       localStorage.setItem('tabletop_ambient_local_mute', String(state.isLocallyMuted));
     } catch (e) {}
     applyLocalGainSmooth();
     if (state.activeAudioElement && !state.audioSourceNode) {
-      state.activeAudioElement.volume = state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume);
+      state.activeAudioElement.volume = Math.max(0, Math.min(1, state.masterVolume * (state.isLocallyMuted ? 0 : state.localVolume) * dRatio));
     }
     if (state.isLocallyMuted) {
       sendYouTubeCommand('mute');

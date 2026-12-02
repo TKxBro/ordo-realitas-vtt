@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="ordo-design-system.css?v=20261124_01">
   <link rel="stylesheet" href="tabletop-cris.css?v=20261105_09">
   <link rel="stylesheet" href="modules/rituals-engine.css?v=20261109_01">
-  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261124_01">
+  <link rel="stylesheet" href="modules/token-conditions.css?v=20261129_01">
+  <link rel="stylesheet" href="modules/modules-stitch.css?v=20261129_03">
   <link rel="stylesheet" href="tabletop-cris-stitch.css?v=20261124_01">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>👁️</text></svg>">
 </head>
@@ -191,10 +192,10 @@
           </div>
         </div>
 
-        <!-- SUBPASTAS DE MONSTROS (Monstros Comuns, Bosses, Elementos) -->
+        <!-- SUBPASTAS DE MONSTROS (Monstros Comuns, Bosses, Elementos, Realidade & SaH) -->
         <div class="folder-subtabs-strip">
           <button class="folder-subtab-btn active" data-subfilter="all">📁 Todas as Ameaças (<span id="count-monsters-all">0</span>)</button>
-          <button class="folder-subtab-btn" data-subfilter="comum">📁 Monstros Comuns (<span id="count-monsters-comum">0</span>)</button>
+          <button class="folder-subtab-btn" data-subfilter="comum">📁 Ameaças Comuns (<span id="count-monsters-comum">0</span>)</button>
           <button class="folder-subtab-btn" data-subfilter="boss">📁 Bosses & Relíquias (<span id="count-monsters-boss">0</span>)</button>
           <span class="subtab-divider">|</span>
           <button class="folder-subtab-btn elem-tag elem-sangue" data-subfilter="elem:Sangue">🩸 Sangue</button>
@@ -202,6 +203,9 @@
           <button class="folder-subtab-btn elem-tag elem-energia" data-subfilter="elem:Energia">⚡ Energia</button>
           <button class="folder-subtab-btn elem-tag elem-conhecimento" data-subfilter="elem:Conhecimento">👁️ Conhecimento</button>
           <button class="folder-subtab-btn elem-tag elem-medo" data-subfilter="elem:Medo">🌀 Medo</button>
+          <button class="folder-subtab-btn elem-tag elem-realidade" data-subfilter="realidade">🔪 Realidade & Animais</button>
+          <button class="folder-subtab-btn elem-tag" data-subfilter="enigma">🔒 Com Enigma</button>
+          <button class="folder-subtab-btn elem-tag elem-sah" id="subtab-monsters-sah" data-subfilter="sah" style="display: none;">☣️ Exclusivos SaH (<span id="count-monsters-sah">0</span>)</button>
         </div>
       </div>
 
@@ -272,7 +276,7 @@
         <label for="cris-char-selector" class="header-lbl">AGENTE / ENTIDADE:</label>
         <select id="cris-char-selector" class="cris-select-char" title="Selecione o agente ou criatura">
           <!-- Populado dinamicamente via JS -->
-          <option value="arthur_cervero">Arthur Cervero (Especialista)</option>
+          <option value="">Carregando...</option>
         </select>
       </div>
 
@@ -287,15 +291,15 @@
         <div class="info-field-row">
           <div class="field-item name-field">
             <span class="field-lbl">NOME DO AGENTE</span>
-            <input type="text" id="cris-header-name" class="cris-in-name" value="Arthur Cervero" placeholder="Nome do Personagem" title="Clique para editar o nome">
+            <input type="text" id="cris-header-name" class="cris-in-name" value="" placeholder="Nome do Personagem" title="Clique para editar o nome">
           </div>
           <div class="field-item class-field">
             <span class="field-lbl">CLASSE & TRILHA</span>
-            <input type="text" id="cris-header-class" class="cris-in-class" value="Especialista (Negociador)" placeholder="Classe / Trilha">
+            <input type="text" id="cris-header-class" class="cris-in-class" value="" placeholder="Classe / Trilha">
           </div>
           <div class="field-item origin-field">
             <span class="field-lbl">ORIGEM</span>
-            <input type="text" id="cris-header-origin" class="cris-in-origin" value="Músico" placeholder="Origem">
+            <input type="text" id="cris-header-origin" class="cris-in-origin" value="" placeholder="Origem">
           </div>
         </div>
 
@@ -391,7 +395,7 @@
       <section class="cris-card card-portrait">
         <div class="portrait-wrapper">
           <div id="cris-portrait-frame" class="portrait-frame state-normal">
-            <img id="cris-portrait-img" src="assets/thumbnails/arthur_cervero.webp" alt="Foto do Agente" class="portrait-img">
+            <img id="cris-portrait-img" src="assets/icon.svg" alt="Foto do Agente" class="portrait-img">
             <div id="cris-reactive-badge" class="reactive-badge badge-normal">NORMAL</div>
           </div>
         </div>
@@ -606,6 +610,8 @@
             </div>
           </div>
         </div>
+
+        <div id="cris-sah-sheet-toolbar" style="display: none; margin-top: 8px;"></div>
       </section>
 
       <!-- MARCAS DE MORTE E LOUCURA -->
@@ -699,6 +705,12 @@
         </div>
       </section>
 
+      <!-- FAIXA DE 38 CONDIÇÕES OFICIAIS & AUTOMAÇÃO -->
+      <div id="cris-sheet-conditions-strip"></div>
+
+      <!-- ENIGMA DE MEDO & BUFFS (Monstros / Chefes) -->
+      <div id="cris-sheet-enigma-widget" style="display: none;"></div>
+
     </aside>
 
     <!-- ============================================================= -->
@@ -788,9 +800,14 @@
                 <h4 class="pane-title">ARMAS & ATAQUES PREPARADOS</h4>
                 <span class="pane-sub">Clique em "Rolar" para calcular teste e dano com CrisEngine</span>
               </div>
-              <button id="btn-add-attack" class="btn-cris-primary">
-                <span>+ Novo Ataque</span>
-              </button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-cris-attacks-arsenal" class="btn-open-arsenal-main" type="button">
+                  <span>🛡️ Requisitar Arma do Arsenal</span>
+                </button>
+                <button id="btn-add-attack" class="btn-cris-primary" type="button">
+                  <span>+ Ataque Manual</span>
+                </button>
+              </div>
             </div>
 
             <div id="cris-attacks-list" class="cris-items-grid">
@@ -807,9 +824,14 @@
                 <h4 class="pane-title">HABILIDADES DE CLASSE & PODERES PARANORMAIS</h4>
                 <span class="pane-sub">Poderes ativos gastam Pontos de Esforço (PE)</span>
               </div>
-              <button id="btn-add-ability" class="btn-cris-primary">
-                <span>+ Novo Poder</span>
-              </button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-cris-open-progression" class="btn-open-arsenal-main" type="button">
+                  <span>⚡ Trilhas & Poderes Oficiais</span>
+                </button>
+                <button id="btn-add-ability" class="btn-cris-primary" type="button">
+                  <span>+ Poder Manual</span>
+                </button>
+              </div>
             </div>
 
             <div id="cris-abilities-list" class="cris-items-grid">
@@ -829,9 +851,14 @@
                   <span class="dt-badge-calc" id="cris-rituals-dt-calc">(10 + PE/Turno 5 + PRE 2)</span>
                 </div>
               </div>
-              <button id="btn-add-ritual" class="btn-cris-primary">
-                <span>+ Novo Ritual</span>
-              </button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-cris-open-grimoire" class="btn-open-arsenal-main" type="button">
+                  <span>📖 Grimório Oficial</span>
+                </button>
+                <button id="btn-add-ritual" class="btn-cris-primary" type="button">
+                  <span>+ Ritual Manual</span>
+                </button>
+              </div>
             </div>
 
             <div id="cris-rituals-list" class="cris-items-grid">
@@ -869,9 +896,14 @@
                 </div>
               </div>
 
-              <button id="btn-add-item" class="btn-cris-primary btn-add-item">
-                <span>+ Novo Item</span>
-              </button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-cris-open-arsenal" class="btn-open-arsenal-main" type="button">
+                  <span>🛡️ Arsenal Oficial</span>
+                </button>
+                <button id="btn-add-item" class="btn-cris-primary btn-add-item" type="button">
+                  <span>+ Item Manual</span>
+                </button>
+              </div>
             </div>
 
             <div id="cris-inventory-list" class="cris-items-grid">
@@ -954,7 +986,7 @@
     <div class="toast-header">
       <div class="toast-title-group">
         <span class="toast-action-tag" id="toast-action-tag">TESTE DE ATRIBUTO</span>
-        <h4 class="toast-title" id="toast-title">Arthur Cervero • Pontaria</h4>
+        <h4 class="toast-title" id="toast-title">Agente • Perícia</h4>
       </div>
       <button id="toast-btn-close" class="toast-close">&times;</button>
     </div>
@@ -1011,67 +1043,83 @@
       <div class="modal-body-scroll">
         <p class="modal-intro">
           O C.R.I.S altera a foto do agente automaticamente de acordo com seus pontos de Vida e Sanidade.
-          Insira caminhos locais (ex: <code>assets/thumbnails/arthur_cervero.webp</code>) ou URLs diretas.
+          Insira caminhos locais (ex: <code>assets/icon.svg</code>) ou URLs diretas.
         </p>
 
+        <input type="file" id="cris-portrait-file-picker" accept="image/*" style="display:none;">
         <div class="portrait-config-list">
           <!-- 1. Normal -->
           <div class="portrait-config-item">
             <div class="pic-preview-box">
-              <img id="preview-pic-normal" src="assets/thumbnails/arthur_cervero.webp" alt="Normal">
+              <img id="preview-pic-normal" src="assets/icon.svg" alt="Normal">
               <span class="pic-state-tag normal">NORMAL (>50% PV/SAN)</span>
             </div>
             <div class="pic-input-group">
-              <label for="input-pic-normal">URL da Foto Normal</label>
-              <input type="text" id="input-pic-normal" class="modal-input" placeholder="URL da foto em estado são e saudável">
+              <label for="input-pic-normal">URL da Foto Normal (Padrão)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="input-pic-normal" class="modal-input" placeholder="URL da foto em estado são e saudável" style="flex:1;">
+                <button type="button" class="btn-cris-secondary btn-upload-portrait" data-target-input="input-pic-normal" data-target-preview="preview-pic-normal" style="white-space:nowrap;padding:6px 10px;">📁 Enviar</button>
+              </div>
             </div>
           </div>
 
           <!-- 2. Ferido -->
           <div class="portrait-config-item">
             <div class="pic-preview-box">
-              <img id="preview-pic-hurt" src="assets/thumbnails/arthur_cervero.webp" alt="Ferido">
+              <img id="preview-pic-hurt" src="assets/icon.svg" alt="Ferido">
               <span class="pic-state-tag hurt">FERIDO (&le;50% PV)</span>
             </div>
             <div class="pic-input-group">
               <label for="input-pic-hurt">URL da Foto Ferido</label>
-              <input type="text" id="input-pic-hurt" class="modal-input" placeholder="URL da foto ferido / machucado">
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="input-pic-hurt" class="modal-input" placeholder="URL da foto ferido / machucado" style="flex:1;">
+                <button type="button" class="btn-cris-secondary btn-upload-portrait" data-target-input="input-pic-hurt" data-target-preview="preview-pic-hurt" style="white-space:nowrap;padding:6px 10px;">📁 Enviar</button>
+              </div>
             </div>
           </div>
 
           <!-- 3. Morrendo -->
           <div class="portrait-config-item">
             <div class="pic-preview-box">
-              <img id="preview-pic-dying" src="assets/thumbnails/arthur_cervero.webp" alt="Morrendo">
+              <img id="preview-pic-dying" src="assets/icon.svg" alt="Morrendo">
               <span class="pic-state-tag dying">MORRENDO (0 PV)</span>
             </div>
             <div class="pic-input-group">
               <label for="input-pic-dying">URL da Foto Morrendo</label>
-              <input type="text" id="input-pic-dying" class="modal-input" placeholder="URL da foto em estado de morte iminente">
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="input-pic-dying" class="modal-input" placeholder="URL da foto em estado de morte iminente" style="flex:1;">
+                <button type="button" class="btn-cris-secondary btn-upload-portrait" data-target-input="input-pic-dying" data-target-preview="preview-pic-dying" style="white-space:nowrap;padding:6px 10px;">📁 Enviar</button>
+              </div>
             </div>
           </div>
 
           <!-- 4. Perturbado -->
           <div class="portrait-config-item">
             <div class="pic-preview-box">
-              <img id="preview-pic-disturbed" src="assets/thumbnails/arthur_cervero.webp" alt="Perturbado">
+              <img id="preview-pic-disturbed" src="assets/icon.svg" alt="Perturbado">
               <span class="pic-state-tag disturbed">PERTURBADO (&le;50% SAN)</span>
             </div>
             <div class="pic-input-group">
               <label for="input-pic-disturbed">URL da Foto Perturbado</label>
-              <input type="text" id="input-pic-disturbed" class="modal-input" placeholder="URL da foto abalado psicologicamente">
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="input-pic-disturbed" class="modal-input" placeholder="URL da foto abalado psicologicamente" style="flex:1;">
+                <button type="button" class="btn-cris-secondary btn-upload-portrait" data-target-input="input-pic-disturbed" data-target-preview="preview-pic-disturbed" style="white-space:nowrap;padding:6px 10px;">📁 Enviar</button>
+              </div>
             </div>
           </div>
 
           <!-- 5. Enlouquecendo -->
           <div class="portrait-config-item">
             <div class="pic-preview-box">
-              <img id="preview-pic-crazy" src="assets/thumbnails/arthur_cervero.webp" alt="Enlouquecendo">
+              <img id="preview-pic-crazy" src="assets/icon.svg" alt="Enlouquecendo">
               <span class="pic-state-tag crazy">ENLOUQUECENDO (0 SAN)</span>
             </div>
             <div class="pic-input-group">
               <label for="input-pic-crazy">URL da Foto Enlouquecendo</label>
-              <input type="text" id="input-pic-crazy" class="modal-input" placeholder="URL da foto em insanidade irreversível">
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="input-pic-crazy" class="modal-input" placeholder="URL da foto em insanidade irreversível" style="flex:1;">
+                <button type="button" class="btn-cris-secondary btn-upload-portrait" data-target-input="input-pic-crazy" data-target-preview="preview-pic-crazy" style="white-space:nowrap;padding:6px 10px;">📁 Enviar</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1392,9 +1440,18 @@
   </aside>
 
   <!-- MOTOR C.R.I.S E SCRIPTS -->
-  <script src="cris-engine.js?v=20261105_09"></script>
-  <script src="tabletop-cris.js?v=20261105_09"></script>
-  <script src="modules/official-rituals-catalog.js?v=20261109_01"></script>
-  <script src="modules/rituals-engine.js?v=20261109_01"></script>
+  <script src="modules/power-automations.js?v=20261202_01"></script>
+  <script src="cris-engine.js?v=20261129_01"></script>
+  <script src="modules/official-threats-catalog.js?v=20261128_01"></script>
+  <script src="modules/bestiary-engine.js?v=20261128_03"></script>
+  <script src="modules/official-progression-catalog.js?v=20261129_03"></script>
+  <script src="modules/progression-engine.js?v=20261129_03"></script>
+  <script src="modules/sah-subsystems-engine.js?v=20261129_03"></script>
+  <script src="modules/token-conditions.js?v=20261129_03"></script>
+  <script src="tabletop-cris.js?v=20261129_03"></script>
+  <script src="modules/official-rituals-catalog.js?v=20261129_01"></script>
+  <script src="modules/rituals-engine.js?v=20261129_01"></script>
+  <script src="modules/official-arsenal-catalog.js?v=20261125_01"></script>
+  <script src="modules/arsenal-engine.js?v=20261125_01"></script>
 </body>
 </html>

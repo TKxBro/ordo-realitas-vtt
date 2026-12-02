@@ -186,35 +186,53 @@
   }
 
   // -------------------------------------------------------------------
-  // 3. REPRODUÇÃO LOCAL COM DUCKING
+  // 3. REPRODUÇÃO LOCAL COM DUCKING DE DURAÇÃO REAL (TODOS OS SFX)
   // -------------------------------------------------------------------
-  async function playSfxLocally(sfxItem, customVolume = null) {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  let activeDuckedSfxCount = 0;
 
+  function beginSfxDucking(durationSec) {
+    if (!window.AmbientAudio || typeof window.AmbientAudio.applyDucking !== 'function') return false;
+    activeDuckedSfxCount++;
+    // Usa duração real + margem de segurança; o onended também restaura exatamente ao terminar o último SFX
+    const safeDur = Math.max(1.2, (Number(durationSec) || 2.5) + 0.35);
+    window.AmbientAudio.applyDucking(safeDur, 0.25);
+    return true;
+  }
+
+  function finishSfxDucking() {
+    activeDuckedSfxCount = Math.max(0, activeDuckedSfxCount - 1);
+    if (activeDuckedSfxCount === 0 && window.AmbientAudio && typeof window.AmbientAudio.restoreDucking === 'function') {
+      window.AmbientAudio.restoreDucking();
+    }
+  }
+
+  async function playSfxLocally(sfxItem, customVolume = null, forceDucking = null) {
+    const ctx = getAudioContext();
     const baseVol = (typeof customVolume === 'number') ? customVolume : (sfxItem.volume || 1.0);
     const finalGain = Math.max(0, Math.min(1.5, baseVol * state.masterSfxVolume));
+    const shouldDuck = (typeof forceDucking === 'boolean') ? forceDucking : Boolean(state.isDuckingEnabled);
 
-    // Ducking automático na música de fundo/ambiência
-    if (state.isDuckingEnabled && window.AmbientAudio && typeof window.AmbientAudio.applyDucking === 'function') {
-      const dur = sfxItem.duration || 1.5;
-      window.AmbientAudio.applyDucking(dur + 0.2, 0.35);
-    }
-
-    // Tenta tocar via AudioBuffer (zero latência)
-    let buffer = state.audioBuffers.get(sfxItem.url);
-    if (!buffer) {
+    // Tenta tocar via AudioBuffer (zero latência e duração exata!)
+    let buffer = ctx ? state.audioBuffers.get(sfxItem.url) : null;
+    if (!buffer && ctx) {
       buffer = await loadAudioBuffer(sfxItem.url);
     }
 
-    if (buffer) {
+    if (buffer && ctx) {
       try {
+        const realDuration = buffer.duration || sfxItem.duration || 2.0;
+        sfxItem.duration = Math.round(realDuration * 10) / 10;
+        const didDuck = shouldDuck ? beginSfxDucking(realDuration) : false;
+
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         const gainNode = ctx.createGain();
         gainNode.gain.setValueAtTime(finalGain, ctx.currentTime);
         source.connect(gainNode);
         gainNode.connect(ctx.destination);
+        if (didDuck) {
+          source.onended = () => finishSfxDucking();
+        }
         source.start(0);
         return;
       } catch (err) {
@@ -222,11 +240,31 @@
       }
     }
 
-    // Fallback via HTMLAudioElement
+    // Fallback via HTMLAudioElement (com Ducking sincronizado em loadedmetadata + ended)
     try {
       const audioEl = new Audio(sfxItem.url);
       audioEl.volume = Math.max(0, Math.min(1.0, finalGain));
-      audioEl.play().catch(e => console.warn('Erro ao tocar HTMLAudio SFX:', e));
+      let didDuckFallback = false;
+      if (shouldDuck) {
+        didDuckFallback = beginSfxDucking(sfxItem.duration || 4.0);
+        audioEl.addEventListener('loadedmetadata', () => {
+          if (isFinite(audioEl.duration) && audioEl.duration > 0 && window.AmbientAudio?.applyDucking) {
+            window.AmbientAudio.applyDucking(audioEl.duration + 0.35, 0.25);
+          }
+        }, { once: true });
+        const release = () => {
+          if (didDuckFallback) {
+            didDuckFallback = false;
+            finishSfxDucking();
+          }
+        };
+        audioEl.addEventListener('ended', release, { once: true });
+        audioEl.addEventListener('error', release, { once: true });
+      }
+      audioEl.play().catch(e => {
+        if (didDuckFallback) finishSfxDucking();
+        console.warn('Erro ao tocar HTMLAudio SFX:', e);
+      });
     } catch (e) {}
   }
 
@@ -278,7 +316,10 @@
       postSfxSync('SFX_PAD_PULSE', { sfxId: sfxItem.id, duration: sfxItem.duration || 1.2 });
     }
 
-    // Notifica todos os participantes conectados via WebSocket
+    // Notifica todos os participantes conectados via WebSocket (ou aciona Teste de Escutar seletivo no servidor)
+    const listenMode = sfxItem.listenMode === 'listen' ? 'listen' : 'general';
+    const listenDt = Math.max(1, Math.min(99, parseInt(sfxItem.listenDt ?? 15, 10) || 15));
+
     if (typeof window.broadcastSocketAction === 'function') {
       window.broadcastSocketAction({
         type: 'SFX_TRIGGER',
@@ -286,25 +327,136 @@
         name: sfxItem.name,
         url: sfxItem.url,
         volume: sfxItem.volume || 1.0,
-        duration: sfxItem.duration || 1.5
+        duration: sfxItem.duration || 1.5,
+        ducking: Boolean(state.isDuckingEnabled),
+        listenMode,
+        listenDt
       });
     }
 
-    // Registra discretamente no battle log se houver
-    if (typeof window.addBattleLogEntry === 'function') {
-      window.addBattleLogEntry('Mestre', 'chat-msg', `${sfxItem.icon || '🔊'} ${sfxItem.name}`, `Efeito sonoro disparado na cena.`, '', false, false, false);
+    // Registra discretamente no battle log se for modo geral (no modo Escutar, o servidor devolve SFX_LISTEN_REPORT completo)
+    if (listenMode !== 'listen' && typeof window.addBattleLogEntry === 'function') {
+      window.addBattleLogEntry('Mestre', 'chat-msg', `${sfxItem.icon || '🔊'} ${sfxItem.name}`, `Efeito sonoro geral disparado na cena.`, '', false, false, false);
+    }
+  }
+
+  function showListenReportCard(titleHtml, bodyHtml, variant = 'gm') {
+    let container = document.getElementById('sfx-listen-toast-stack');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'sfx-listen-toast-stack';
+      container.className = 'sfx-listen-toast-stack';
+      document.body.appendChild(container);
+    }
+    const card = document.createElement('div');
+    card.className = `sfx-listen-report-card is-${variant}`;
+    card.innerHTML = `
+      <div class="sfx-lrc-head">
+        <span class="sfx-lrc-title">${titleHtml}</span>
+        <button type="button" class="sfx-lrc-close" title="Fechar">✕</button>
+      </div>
+      <div class="sfx-lrc-body">${bodyHtml}</div>
+    `;
+    card.querySelector('.sfx-lrc-close').addEventListener('click', () => card.remove());
+    container.appendChild(card);
+    setTimeout(() => {
+      if (card.parentNode) card.remove();
+    }, variant === 'gm' ? 9000 : 6500);
+  }
+
+  function renderGmListenReport(msg) {
+    const results = Array.isArray(msg.results) ? msg.results : [];
+    const dt = msg.listenDt || 15;
+    let bodyHtml = '';
+    let plainSummary = '';
+
+    if (results.length === 0) {
+      bodyHtml = `<div class="sfx-lrc-empty">Nenhum jogador conectado na sala no momento — som reproduzido apenas para o Mestre.</div>`;
+      plainSummary = 'Nenhum jogador presente na sala.';
+    } else {
+      bodyHtml = `<div class="sfx-lrc-list">` + results.map(r => {
+        const badge = r.passed
+          ? `<span class="sfx-lrc-pill pass">👂 ESCUTOU</span>`
+          : `<span class="sfx-lrc-pill fail">🔇 NÃO OUVIU</span>`;
+        return `
+          <div class="sfx-lrc-row ${r.passed ? 'is-pass' : 'is-fail'}">
+            <span class="sfx-lrc-who"><strong>${r.characterName || r.playerName}</strong></span>
+            <span class="sfx-lrc-roll">${r.formulaText}</span>
+            ${badge}
+          </div>
+        `;
+      }).join('') + `</div>`;
+      plainSummary = results.map(r => `${r.passed ? '👂' : '🔇'} ${r.characterName}: ${r.formulaText} (${r.passed ? 'Escutou' : 'Falhou'})`).join(' • ');
+    }
+
+    showListenReportCard(
+      `👂 ESCUTAR (DT ${dt}) — ${msg.name || 'SFX'} (${msg.passedCount || 0}/${results.length})`,
+      bodyHtml,
+      'gm'
+    );
+
+    if (!isPopoutMode && typeof window.addBattleLogEntry === 'function') {
+      // false, false, true => entrada local exclusiva do Mestre (secreta) sem retransmitir aos jogadores
+      window.addBattleLogEntry(
+        'Mestre (Secreto)',
+        'skill-roll',
+        `👂 Teste de Escutar (DT ${dt}) — ${msg.name || 'SFX'}`,
+        plainSummary,
+        `${msg.passedCount || 0}/${results.length}`,
+        false,
+        false,
+        false,
+        true
+      );
     }
   }
 
   // -------------------------------------------------------------------
-  // 5. RECEBIMENTO VIA WEBSOCKET (RECEPÇÃO NOS PLAYERS)
+  // 5. RECEBIMENTO VIA WEBSOCKET (RECEPÇÃO NOS PLAYERS E RELATÓRIO GM)
   // -------------------------------------------------------------------
   function handleIncomingSocketMessage(msg) {
-    if (!msg || msg.type !== 'SFX_TRIGGER') return;
+    if (!msg) return;
+
+    if (msg.type === 'SFX_LISTEN_REPORT') {
+      if (!isGmUser()) return;
+      renderGmListenReport(msg);
+      if (!isPopoutMode && sfxChannel) {
+        postSfxSync('SFX_LISTEN_REPORT', { report: msg });
+      }
+      return;
+    }
+
+    if (msg.type === 'SFX_LISTEN_SELF_RESULT') {
+      if (isGmUser()) return;
+      const r = msg.personalListenRoll;
+      if (!r) return;
+      const dt = msg.listenDt || r.dt || 15;
+      showListenReportCard(
+        `🔇 TESTE DE ESCUTAR (DT ${dt})`,
+        `<div class="sfx-lrc-self fail"><strong>${r.characterName || 'Investigador'}</strong> rolou <code>${r.formulaText}</code> — Você não percebeu nenhum som anormal.</div>`,
+        'fail'
+      );
+      if (typeof window.addBattleLogEntry === 'function') {
+        window.addBattleLogEntry(
+          r.characterName || 'Investigador',
+          'skill-roll',
+          `🔇 Teste de Escutar (DT ${dt})`,
+          `${r.formulaText} — Falhou no teste de Percepção (não escutou).`,
+          String(r.total ?? 0),
+          false,
+          false,
+          false
+        );
+      }
+      return;
+    }
+
+    if (msg.type !== 'SFX_TRIGGER') return;
     // O Mestre já tocou instantaneamente no clique local
     if (isGmUser() && msg.sender?.isGM && msg.sender?.clientId === window.TabletopState?.myClientId) {
       return;
     }
+
     const item = {
       id: msg.sfxId,
       name: msg.name,
@@ -312,7 +464,31 @@
       volume: msg.volume || 1.0,
       duration: msg.duration || 1.5
     };
-    playSfxLocally(item);
+    const forceDuck = (typeof msg.ducking === 'boolean') ? msg.ducking : Boolean(state.isDuckingEnabled);
+    playSfxLocally(item, null, forceDuck);
+
+    // Se foi um SFX com Teste de Escutar e este jogador passou, exibe feedback de sucesso!
+    if (msg.listenMode === 'listen' && msg.personalListenRoll && !isGmUser()) {
+      const r = msg.personalListenRoll;
+      const dt = msg.listenDt || r.dt || 15;
+      showListenReportCard(
+        `👂 ESCUTAR: SUCESSO! (${r.total} ≥ DT ${dt})`,
+        `<div class="sfx-lrc-self pass"><strong>${r.characterName || 'Investigador'}</strong> passou em Percepção (<code>${r.formulaText}</code>) e captou o som!</div>`,
+        'pass'
+      );
+      if (typeof window.addBattleLogEntry === 'function') {
+        window.addBattleLogEntry(
+          r.characterName || 'Investigador',
+          'skill-roll',
+          `👂 Escutar: Sucesso! (DT ${dt})`,
+          `${r.formulaText} — Você captou um som no ambiente!`,
+          String(r.total ?? 0),
+          false,
+          false,
+          false
+        );
+      }
+    }
   }
 
   // -------------------------------------------------------------------
@@ -437,6 +613,8 @@
             icon: metadata.icon || '🔊',
             hotkey: metadata.hotkey || '',
             volume: metadata.volume || 1.0,
+            listenMode: metadata.listenMode === 'listen' ? 'listen' : 'general',
+            listenDt: metadata.listenDt || 15,
             url: fileOrUrl
           })
         });
@@ -456,6 +634,8 @@
         formData.append('icon', metadata.icon || '🔊');
         formData.append('hotkey', metadata.hotkey || '');
         formData.append('volume', metadata.volume || 1.0);
+        formData.append('listenMode', metadata.listenMode === 'listen' ? 'listen' : 'general');
+        formData.append('listenDt', String(metadata.listenDt || 15));
 
         const resp = await fetch('/api/sfx/upload', {
           method: 'POST',
@@ -488,6 +668,8 @@
         formData.append('icon', metadata.icon || '🔊');
         formData.append('hotkey', metadata.hotkey || '');
         formData.append('volume', metadata.volume || 1.0);
+        formData.append('listenMode', metadata.listenMode === 'listen' ? 'listen' : 'general');
+        formData.append('listenDt', String(metadata.listenDt || 15));
 
         const resp = await fetch('/api/sfx/edit', {
           method: 'POST',
@@ -509,7 +691,9 @@
           category: metadata.category || 'custom',
           icon: metadata.icon || '🔊',
           hotkey: metadata.hotkey || '',
-          volume: metadata.volume || 1.0
+          volume: metadata.volume || 1.0,
+          listenMode: metadata.listenMode === 'listen' ? 'listen' : 'general',
+          listenDt: metadata.listenDt || 15
         };
         if (typeof fileOrUrlOrNull === 'string' && fileOrUrlOrNull) {
           payload.url = fileOrUrlOrNull;
@@ -774,6 +958,36 @@
             </div>
           </div>
 
+          <!-- Modo de Audição: Geral vs Teste de Escutar (Percepção) -->
+          <div class="sfx-form-row sfx-listen-config-box">
+            <label class="sfx-form-label">Modo de Audição na Mesa (Quem Escuta?):</label>
+            <div class="sfx-listen-mode-cards" id="sfx-listen-mode-cards">
+              <label class="sfx-lmode-card is-selected" data-lmode="general">
+                <input type="radio" name="sfx-listen-mode" value="general" checked />
+                <div class="sfx-lmode-head">🔊 Geral (Todos)</div>
+                <div class="sfx-lmode-sub">Todos os players na mesa escutam imediatamente.</div>
+              </label>
+              <label class="sfx-lmode-card" data-lmode="listen">
+                <input type="radio" name="sfx-listen-mode" value="listen" />
+                <div class="sfx-lmode-head">👂 Teste de Escutar</div>
+                <div class="sfx-lmode-sub">Roda Percepção em todos; só quem passar escuta!</div>
+              </label>
+            </div>
+            <div id="sfx-listen-dt-row" class="sfx-listen-dt-row" style="display: none;">
+              <div class="sfx-dt-left">
+                <label for="sfx-input-listen-dt">DT do Teste de Escutar:</label>
+                <input type="number" id="sfx-input-listen-dt" class="sfx-form-input sfx-dt-input" min="5" max="50" value="15" />
+              </div>
+              <div class="sfx-dt-presets">
+                <button type="button" class="btn-sfx-dt-preset" data-dt="10">DT 10</button>
+                <button type="button" class="btn-sfx-dt-preset is-active" data-dt="15">DT 15</button>
+                <button type="button" class="btn-sfx-dt-preset" data-dt="20">DT 20</button>
+                <button type="button" class="btn-sfx-dt-preset" data-dt="25">DT 25</button>
+                <button type="button" class="btn-sfx-dt-preset" data-dt="30">DT 30</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Ações do Modal -->
           <div class="sfx-upload-actions">
             <button id="btn-sfx-cancel-upload" class="btn-sfx-cancel" type="button">Cancelar</button>
@@ -817,9 +1031,14 @@
     grid.innerHTML = filtered.map(sfx => {
       const hotkey = getEffectiveHotkey(sfx);
       const isBinding = (state.bindingHotkeySfxId === sfx.id);
+      const isListenOnly = sfx.listenMode === 'listen';
+      const listenDt = sfx.listenDt || 15;
 
       return `
-        <div class="sfx-pad-card" data-sfx-id="${sfx.id}" title="Clique para disparar som na cena">
+        <div class="sfx-pad-card ${isListenOnly ? 'is-listen-pad' : ''}" data-sfx-id="${sfx.id}" title="${isListenOnly ? `Teste de Escutar (DT ${listenDt}): Roda Percepção nos players antes de tocar` : 'Geral: Todos os players escutam ao clicar'}">
+          <div class="sfx-pad-mode-pill ${isListenOnly ? 'listen' : 'general'}" title="Modo de audição configurado">
+            ${isListenOnly ? `👂 DT ${listenDt}` : '🔊 Geral'}
+          </div>
           <div class="sfx-pad-icon">${sfx.icon || '🔊'}</div>
           <div class="sfx-pad-name" title="${sfx.name}">${sfx.name}</div>
           <div class="sfx-pad-footer">
@@ -899,6 +1118,24 @@
     const volVal = document.getElementById('sfx-modal-volume-val');
     const fsBadge = document.getElementById('sfx-freesound-badge');
     const newCatBox = document.getElementById('sfx-new-category-box');
+    const dtInput = document.getElementById('sfx-input-listen-dt');
+
+    const applyListenModeUI = (mode, dtVal = 15) => {
+      const isListen = mode === 'listen';
+      document.querySelectorAll('.sfx-lmode-card').forEach(card => {
+        const m = card.getAttribute('data-lmode');
+        const radio = card.querySelector('input[type="radio"]');
+        const active = (m === (isListen ? 'listen' : 'general'));
+        card.classList.toggle('is-selected', active);
+        if (radio) radio.checked = active;
+      });
+      const dtRow = document.getElementById('sfx-listen-dt-row');
+      if (dtRow) dtRow.style.display = isListen ? 'flex' : 'none';
+      if (dtInput) dtInput.value = dtVal;
+      document.querySelectorAll('.btn-sfx-dt-preset').forEach(b => {
+        b.classList.toggle('is-active', parseInt(b.getAttribute('data-dt'), 10) === Number(dtVal));
+      });
+    };
 
     if (newCatBox) newCatBox.classList.remove('is-open');
     if (fsBadge) fsBadge.classList.remove('is-visible');
@@ -922,6 +1159,7 @@
       if (dropzoneLabel) {
         dropzoneLabel.textContent = `🎵 Arquivo atual: ${existingSfx.fileName || existingSfx.name} (clique para substituir se desejar)`;
       }
+      applyListenModeUI(existingSfx.listenMode || 'general', existingSfx.listenDt || 15);
     } else {
       state.editingSfxId = null;
       if (titleEl) titleEl.textContent = 'ADICIONAR NOVO EFEITO SONORO';
@@ -933,6 +1171,7 @@
       if (volSlider) volSlider.value = 100;
       if (volVal) volVal.textContent = '100%';
       if (dropzoneLabel) dropzoneLabel.textContent = '📁 Clique ou arraste um arquivo de áudio aqui';
+      applyListenModeUI('general', 15);
     }
 
     uploadModal.classList.add('is-open');
@@ -1109,6 +1348,37 @@
       });
     }
 
+    // Seletor de Modo de Audição (Geral vs Teste de Escutar) e Presets de DT
+    document.querySelectorAll('.sfx-lmode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const mode = card.getAttribute('data-lmode') || 'general';
+        document.querySelectorAll('.sfx-lmode-card').forEach(c => {
+          const isSel = c === card;
+          c.classList.toggle('is-selected', isSel);
+          const r = c.querySelector('input[type="radio"]');
+          if (r) r.checked = isSel;
+        });
+        const dtRow = document.getElementById('sfx-listen-dt-row');
+        if (dtRow) dtRow.style.display = mode === 'listen' ? 'flex' : 'none';
+      });
+    });
+
+    document.querySelectorAll('.btn-sfx-dt-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dt = parseInt(btn.getAttribute('data-dt'), 10) || 15;
+        const dtInput = document.getElementById('sfx-input-listen-dt');
+        if (dtInput) dtInput.value = dt;
+        document.querySelectorAll('.btn-sfx-dt-preset').forEach(b => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    document.getElementById('sfx-input-listen-dt')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      document.querySelectorAll('.btn-sfx-dt-preset').forEach(b => {
+        b.classList.toggle('is-active', parseInt(b.getAttribute('data-dt'), 10) === v);
+      });
+    });
+
     // Salvar Efeito (Upload ou Edição)
     document.getElementById('btn-sfx-save-upload')?.addEventListener('click', async () => {
       const name = document.getElementById('sfx-input-name').value.trim();
@@ -1117,6 +1387,9 @@
       const hotkey = document.getElementById('sfx-input-hotkey').value.trim().toUpperCase();
       const volume = parseInt(document.getElementById('sfx-input-volume').value, 10) / 100;
       const category = document.getElementById('sfx-input-category')?.value || 'custom';
+      const checkedRadio = document.querySelector('input[name="sfx-listen-mode"]:checked');
+      const listenMode = checkedRadio && checkedRadio.value === 'listen' ? 'listen' : 'general';
+      const listenDt = Math.max(1, Math.min(99, parseInt(document.getElementById('sfx-input-listen-dt')?.value || '15', 10) || 15));
 
       if (!name) {
         alert('Por favor, informe o nome do efeito sonoro.');
@@ -1138,10 +1411,10 @@
       let res = null;
       if (isEdit) {
         const target = state.selectedUploadFile || url || null;
-        res = await editCustomSfx(state.editingSfxId, target, { name, category, icon, hotkey, volume });
+        res = await editCustomSfx(state.editingSfxId, target, { name, category, icon, hotkey, volume, listenMode, listenDt });
       } else {
         const target = state.selectedUploadFile || url;
-        res = await uploadCustomSfx(target, { name, category, icon, hotkey, volume });
+        res = await uploadCustomSfx(target, { name, category, icon, hotkey, volume, listenMode, listenDt });
       }
 
       if (saveBtn) {
@@ -1234,6 +1507,11 @@
         return;
       }
 
+      if (msg.type === 'SFX_LISTEN_REPORT' && isPopoutMode && msg.report) {
+        renderGmListenReport(msg.report);
+        return;
+      }
+
       if (msg.type === 'SFX_POPOUT_REINCORPORATE' && !isPopoutMode) {
         openDrawer();
         return;
@@ -1273,8 +1551,24 @@
   // -------------------------------------------------------------------
   // 12. INICIALIZAÇÃO DO MÓDULO
   // -------------------------------------------------------------------
+  function setupAudioGestureUnlock() {
+    const unlock = () => {
+      try {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      } catch (_) {}
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+  }
+
   function init() {
     buildDOM();
+    setupAudioGestureUnlock();
     preloadDefaultBuffers();
     setupGlobalHotkeyListener();
     setupSyncChannel();

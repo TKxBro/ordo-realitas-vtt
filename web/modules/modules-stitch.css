@@ -194,3 +194,1983 @@
   border-color: #ecc246 !important;
   background: rgba(236, 194, 70, 0.08) !important;
 }
+
+
+/* ============================================================================
+   ETAPA 2: ARSENAL & BANCADA DA ORDO REALITAS (STITCH OBSIDIANA & ÂMBAR)
+   ============================================================================ */
+.arsenal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(5, 7, 12, 0.82);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.arsenal-modal-backdrop.active {
+  display: flex;
+}
+
+.arsenal-modal-window {
+  width: min(1120px, 96vw);
+  max-height: 90vh;
+  background: linear-gradient(180deg, #0d1119 0%, #090c13 100%);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e5e7eb;
+  font-family: 'Inter', sans-serif;
+}
+
+.arsenal-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(15, 20, 30, 0.92);
+  border-bottom: 1px solid rgba(245, 196, 81, 0.2);
+}
+
+.arsenal-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arsenal-shield-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(245, 196, 81, 0.14);
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.arsenal-header-brand h3 {
+  margin: 0;
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: #f5c451;
+}
+
+.arsenal-subtitle {
+  margin: 2px 0 0;
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #9ca3af;
+  letter-spacing: 0.05em;
+}
+
+.arsenal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-arsenal-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-arsenal-ghost:hover {
+  border-color: #f5c451;
+  color: #f5c451;
+  background: rgba(245, 196, 81, 0.08);
+}
+
+.btn-arsenal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d1d5db;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn-arsenal-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.arsenal-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 20px;
+  background: rgba(9, 13, 21, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.arsenal-status-left,
+.arsenal-status-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.arsenal-agent-pill,
+.arsenal-patent-pill,
+.arsenal-lim-chip,
+.arsenal-load-chip {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d1d5db;
+  font-family: 'Courier Prime', monospace;
+}
+
+.arsenal-patent-pill {
+  border-color: rgba(245, 196, 81, 0.35);
+  color: #f5c451;
+}
+
+.arsenal-lim-chip.over,
+.arsenal-load-chip.over,
+.lim-pill.over-limit,
+.patent-chip.over-limit {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+
+.arsenal-catalog-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.arsenal-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 20px 6px;
+}
+
+.arsenal-tab-btn {
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(17, 24, 39, 0.7);
+  color: #9ca3af;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.arsenal-tab-btn:hover {
+  color: #f3f4f6;
+  border-color: rgba(245, 196, 81, 0.35);
+}
+
+.arsenal-tab-btn.active {
+  background: #f5c451;
+  border-color: #f5c451;
+  color: #090c13;
+  font-weight: 700;
+}
+
+.arsenal-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 20px 10px;
+}
+
+.arsenal-search-input {
+  flex: 1;
+  min-width: 200px;
+  background: #070a10;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #f9fafb;
+  font-size: 13px;
+}
+
+.arsenal-search-input:focus,
+.arsenal-select:focus {
+  outline: none;
+  border-color: #f5c451;
+}
+
+.arsenal-select {
+  background: #070a10;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: #e5e7eb;
+  font-size: 12px;
+}
+
+.arsenal-items-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 20px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.arsenal-card {
+  background: rgba(17, 23, 35, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.arsenal-card:hover {
+  border-color: rgba(245, 196, 81, 0.45);
+}
+
+.arsenal-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.arsenal-card-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arsenal-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f9fafb;
+}
+
+.arsenal-badge-sah {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+  letter-spacing: 0.05em;
+}
+
+.arsenal-card-meta-pills {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.arsenal-cat-pill,
+.arsenal-slot-pill {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(245, 196, 81, 0.12);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  color: #f5c451;
+}
+
+.arsenal-slot-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+.arsenal-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.astat {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.astat.dmg {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.astat.crit {
+  color: #fde047;
+  border-color: rgba(234, 179, 8, 0.35);
+}
+
+.astat.def {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.arsenal-card-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #9ca3af;
+  flex: 1;
+}
+
+.arsenal-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.btn-arsenal-bench,
+.btn-arsenal-equip {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-arsenal-bench {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.btn-arsenal-bench:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.btn-arsenal-equip {
+  background: #f5c451;
+  border: 1px solid #f5c451;
+  color: #090c13;
+}
+
+.btn-arsenal-equip:hover {
+  background: #fbbf24;
+}
+
+/* Bancada de Modificações & Maldições */
+.arsenal-workbench-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px 20px;
+}
+
+.bench-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.bench-mode-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  color: #f5c451;
+  letter-spacing: 0.06em;
+}
+
+.bench-preview-box {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.bench-preview-title {
+  margin: 0 0 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 19px;
+  color: #fff;
+}
+
+.bench-preview-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bprev-pill {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e7eb;
+}
+
+.bprev-pill.dmg { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.bprev-pill.crit { border-color: rgba(245, 196, 81, 0.45); color: #fde047; }
+.bprev-pill.def { border-color: rgba(96, 165, 250, 0.45); color: #93c5fd; }
+
+.bench-alert {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 11.5px;
+}
+
+.bench-alert.error {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid #ef4444;
+  color: #fecaca;
+}
+
+.bench-alert.warn {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+}
+
+.bench-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 780px) {
+  .bench-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bench-col h5 {
+  margin: 0 0 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: #f5c451;
+}
+
+.bench-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bench-option-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+.bench-option-chip.selected {
+  background: rgba(245, 196, 81, 0.1);
+  border-color: #f5c451;
+  color: #e5e7eb;
+}
+
+.bench-opt-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bench-opt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f3f4f6;
+}
+
+.bench-cost-tag {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: #f5c451;
+}
+
+.bench-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bench-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.bench-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #d1d5db;
+  cursor: pointer;
+}
+
+.btn-arsenal-confirm {
+  background: #f5c451;
+  border: 1px solid #f5c451;
+  color: #090c13;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-arsenal-confirm:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.arsenal-empty,
+.bench-empty-note {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* Botões e controles enriquecidos da Aba 4 (Inventário) na Mesa e no C.R.I.S */
+.btn-open-arsenal-main {
+  background: linear-gradient(135deg, #f5c451 0%, #d99b26 100%) !important;
+  color: #090c13 !important;
+  border: 1px solid #f5c451 !important;
+  font-weight: 700 !important;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inv-patent-select {
+  width: 100%;
+  background: transparent;
+  color: #f5c451;
+  border: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.inv-patent-select option {
+  background: #0d1119;
+  color: #f3f4f6;
+}
+
+.inv-card-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-inv-mini {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.btn-inv-mini:hover {
+  border-color: #f5c451;
+  color: #f5c451;
+}
+
+.btn-inv-mini.danger:hover {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+#cris-inventory-items .inv-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px;
+  padding: 9px 10px;
+}
+
+.inv-card-top-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inv-card-bottom-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   ETAPA 3 — BESTIÁRIO CANÔNICO (99 FICHAS, ISOLAMENTO SaH & ENIGMA DE MEDO)
+   ========================================================================== */
+.roster-threat-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  background: rgba(9, 12, 19, 0.72);
+  border-bottom: 1px solid rgba(245, 196, 81, 0.14);
+}
+
+.roster-threat-search-input {
+  width: 100%;
+  padding: 5px 8px !important;
+  font-size: 11.5px !important;
+  height: 28px;
+}
+
+.roster-threat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.roster-elem-chip {
+  background: rgba(17, 24, 39, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.roster-elem-chip:hover {
+  border-color: rgba(245, 196, 81, 0.55);
+  color: #f8fafc;
+}
+
+.roster-elem-chip.active {
+  background: rgba(245, 196, 81, 0.18);
+  border-color: #f5c451;
+  color: #f5c451;
+}
+
+.roster-chip-sah.active {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: #fb923c;
+  color: #fdba74;
+}
+
+.bestiary-sah-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(249, 115, 22, 0.22);
+  border: 1px solid rgba(251, 146, 60, 0.65);
+  color: #fdba74;
+  font-family: 'Courier Prime', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.bestiary-enigma-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.24);
+  border: 1px solid rgba(192, 132, 252, 0.7);
+  color: #e9d5ff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.m-pill-elem.elem-realidade,
+.elem-tag.elem-realidade {
+  background: rgba(71, 85, 105, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.55) !important;
+  color: #e2e8f0 !important;
+}
+
+.elem-tag.elem-sah {
+  background: rgba(194, 65, 12, 0.28) !important;
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  color: #fdba74 !important;
+}
+
+.stitch-enigma-callout {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(88, 28, 135, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #e9d5ff;
+}
+
+.stitch-m-top-pills {
+  max-width: calc(100% - 78px);
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* ==========================================================================
+   SISTEMA UNIVERSAL DE ENIGMA DE MEDO & DESATIVAÇÃO DE BUFFS
+   ========================================================================== */
+.enigma-dossier-box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  background: linear-gradient(145deg, rgba(46, 16, 101, 0.34), rgba(15, 23, 42, 0.88));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.enigma-dossier-box.state-solved {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.34), rgba(15, 23, 42, 0.88));
+}
+
+.enigma-dossier-box.is-empty {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.52);
+  padding: 8px 10px;
+}
+
+.enigma-empty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.enigma-empty-lbl {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.btn-enigma-cfg-open {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  color: #e9d5ff;
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-enigma-cfg-open:hover {
+  background: rgba(168, 85, 247, 0.35);
+}
+
+.enigma-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.enigma-box-title {
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f3e8ff;
+}
+
+.enigma-dossier-box.state-solved .enigma-box-title {
+  color: #a7f3d0;
+}
+
+.enigma-status-tag {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.enigma-status-tag.active {
+  background: rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(192, 132, 252, 0.65);
+  color: #e9d5ff;
+}
+
+.enigma-status-tag.solved {
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(52, 211, 153, 0.7);
+  color: #6ee7b7;
+}
+
+.enigma-desc-text {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #e2e8f0;
+}
+
+.enigma-desc-text.is-redacted {
+  font-style: italic;
+  color: #94a3b8;
+}
+
+.enigma-buff-pills-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.enigma-buff-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.enigma-buff-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(192, 132, 252, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #f3e8ff;
+}
+
+.enigma-buff-pill.is-off {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+  text-decoration: line-through;
+}
+
+.enigma-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.btn-enigma-toggle-solve {
+  flex: 1;
+  min-width: 170px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-enigma-toggle-solve.is-active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: 1px solid #34d399;
+  color: #052e16;
+}
+
+.btn-enigma-toggle-solve.is-active:hover {
+  filter: brightness(1.08);
+}
+
+.btn-enigma-toggle-solve.is-solved {
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.6);
+  color: #e9d5ff;
+}
+
+.btn-enigma-edit {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-enigma-edit:hover {
+  border-color: #f5c451;
+  color: #f5c451;
+}
+
+.bestiary-enigma-badge.is-solved {
+  background: rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(52, 211, 153, 0.8) !important;
+  color: #a7f3d0 !important;
+}
+
+.stitch-enigma-callout.is-solved {
+  background: rgba(6, 78, 59, 0.28);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.btn-card-enigma-quick {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(109, 40, 217, 0.26);
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  color: #f3e8ff;
+}
+
+.btn-card-enigma-quick.is-solved {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.7);
+  color: #6ee7b7;
+}
+
+.btn-card-enigma-quick.is-add {
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.cris-accordion-card.is-enigma-disabled,
+.ability-card.is-enigma-disabled {
+  opacity: 0.58;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+/* Modal de Configuração de Enigma de Medo */
+.enigma-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.enigma-modal-backdrop.is-open {
+  display: flex;
+}
+
+.enigma-modal-window {
+  width: min(620px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0d111a;
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+}
+
+.enigma-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(90deg, rgba(88, 28, 135, 0.35), transparent);
+}
+
+.enigma-modal-kicker {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: #c084fc;
+  letter-spacing: 0.08em;
+}
+
+.enigma-modal-title {
+  margin: 2px 0 0;
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.enigma-modal-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.enigma-modal-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.enigma-buffs-section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5c451;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(245, 196, 81, 0.22);
+  padding-bottom: 4px;
+}
+
+.enigma-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.enigma-form-group label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.enigma-form-group input,
+.enigma-form-group textarea {
+  background: #141a26;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 6px;
+  color: #f8fafc;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.enigma-toggles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.enigma-chk-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(88, 28, 135, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.32);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.enigma-num-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.enigma-abilities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 135px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 6px;
+  background: #111622;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.enigma-ab-chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.enigma-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(9, 12, 19, 0.8);
+}
+
+.btn-enigma-save {
+  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  border: 1px solid #c084fc;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.btn-enigma-cancel {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-enigma-remove {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   ETAPA 4 — FAIXA DE CONDIÇÕES ATIVAS NA FICHA & ESCALONAMENTO DE CONDIÇÕES
+   ========================================================================== */
+.sheet-conditions-widget {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(245, 196, 81, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-cond-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sheet-cond-title {
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f5c451;
+}
+
+.btn-sheet-open-conds {
+  background: rgba(245, 196, 81, 0.16);
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  color: #f5c451;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-sheet-open-conds:hover {
+  background: rgba(245, 196, 81, 0.28);
+}
+
+.sheet-cond-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sheet-cond-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid #f59e0b;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.sheet-cond-rm {
+  background: transparent;
+  border: none;
+  color: #fca5a5;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.sheet-cond-none {
+  font-size: 11px;
+  color: #64748b;
+  font-style: italic;
+}
+
+.sheet-cond-auto-line {
+  font-size: 10.5px;
+  color: #fde68a;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(245, 196, 81, 0.22);
+}
+
+.btn-tc-escalate {
+  margin-top: 5px;
+  align-self: flex-start;
+  background: rgba(220, 38, 38, 0.24);
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-tc-escalate:hover {
+  background: rgba(220, 38, 38, 0.4);
+}
+
+
+/* ==========================================================================
+   ETAPA 5 — PACOTE D: SUBSISTEMAS EXCLUSIVOS DE SOBREVIVENDO AO HORROR
+   ========================================================================== */
+.sah-sheet-box {
+  background: linear-gradient(145deg, rgba(8, 47, 73, 0.34), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(34, 211, 238, 0.42);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sah-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sah-sheet-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #67e8f9;
+}
+
+.btn-sah-hub-open {
+  background: linear-gradient(135deg, #0891b2, #22d3ee);
+  color: #04131c;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sah-sheet-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sah-mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.sah-mini-toggle.is-on {
+  background: rgba(8, 145, 178, 0.22);
+  border-color: rgba(34, 211, 238, 0.7);
+  color: #a5f3fc;
+  font-weight: 600;
+}
+
+.sah-sheet-quick-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.btn-sah-quick {
+  background: rgba(17, 24, 39, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e2e8f0;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-sah-quick:hover {
+  border-color: #22d3ee;
+  color: #67e8f9;
+}
+
+.btn-sah-quick.btn-sah-injury {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.cris-vital-bar.bar-pd .vital-fill,
+.vital-bar-fill.pd-fill {
+  background: linear-gradient(90deg, #0e7490 0%, #06b6d4 55%, #67e8f9 100%) !important;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+.cris-vital-bar.bar-pd .vital-text {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95) !important;
+  font-weight: 700;
+}
+
+.sah-modal-card {
+  width: min(920px, 95vw) !important;
+  max-height: 88vh !important;
+}
+
+.sah-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(9, 13, 22, 0.9);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.btn-sah-tab {
+  background: rgba(17, 24, 39, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-sah-tab.active {
+  background: rgba(8, 145, 178, 0.28);
+  border-color: #22d3ee;
+  color: #a5f3fc;
+}
+
+.sah-modal-body {
+  padding: 14px 16px !important;
+  overflow-y: auto;
+}
+
+.sah-pane-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sah-card {
+  background: rgba(13, 18, 30, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sah-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.sah-help {
+  margin: 0;
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.sah-visions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.btn-sah-vision {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  color: #f1f5f9;
+  font-size: 11.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.btn-sah-vision span {
+  font-size: 10px;
+  color: #67e8f9;
+}
+
+.btn-sah-vision:hover {
+  border-color: #22d3ee;
+  background: rgba(8, 47, 73, 0.45);
+}
+
+.sah-inline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-sah-act,
+.btn-sah-ghost,
+.btn-sah-gold,
+.btn-sah-danger,
+.btn-sah-emerald,
+.btn-sah-role {
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+}
+
+.btn-sah-gold {
+  background: linear-gradient(135deg, #c9a227, #f5c451);
+  border-color: #f5c451;
+  color: #090d16;
+}
+
+.btn-sah-emerald {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+.btn-sah-danger {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+.btn-sah-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sah-pill-cyan {
+  background: rgba(8, 145, 178, 0.24);
+  border: 1px solid rgba(34, 211, 238, 0.6);
+  color: #a5f3fc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sah-pill-gold {
+  background: rgba(201, 162, 39, 0.22);
+  border: 1px solid rgba(245, 196, 81, 0.6);
+  color: #fde68a;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sah-status-strip,
+.sah-event-banner {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+}
+
+.sah-runners-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sah-runner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(17, 24, 39, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.sah-runner-row.status-won {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(6, 78, 59, 0.26);
+}
+
+.sah-runner-row.status-lost {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(127, 29, 29, 0.26);
+}
+
+.sah-runner-info,
+.sah-runner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sah-score-pill {
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sah-score-pill.ok {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.sah-score-pill.fail {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.sah-badge-win {
+  background: #059669;
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sah-badge-lose {
+  background: rgba(220, 38, 38, 0.3);
+  border: 1px solid #f87171;
+  color: #fecaca;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.vis-pip {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+.vis-pip.lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #f87171);
+}
+
+.sah-craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.sah-craft-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #f1f5f9;
+  font-size: 12px;
+}
+
+.sah-select,
+.sah-num-in,
+.sah-search-in {
+  background: #090d16;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.sah-num-in {
+  width: 62px;
+}
+
+.sah-search-in {
+  flex: 1;
+  min-width: 240px;
+}
+
+.sah-alterations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.sah-alt-item {
+  background: rgba(88, 28, 135, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.38);
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 11px;
+  color: #e9d5ff;
+}
+
+.sah-empty {
+  font-size: 11px;
+  color: #64748b;
+  font-style: italic;
+}
+
+
+/* Barra flutuante do Pincel de Névoa (60fps + modo Revelar/Cobrir + Raio) */
+.fog-brush-floating-bar {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.94);
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.fog-bar-kicker {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f5c451;
+  white-space: nowrap;
+}
+
+.fog-mode-btn,
+.fog-exit-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fog-mode-btn.active-reveal {
+  background: rgba(8, 145, 178, 0.28);
+  border-color: #22d3ee;
+  color: #a5f3fc;
+}
+
+.fog-mode-btn.active-hide {
+  background: rgba(220, 38, 38, 0.28);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.fog-exit-btn {
+  background: linear-gradient(135deg, #c9a227, #f5c451);
+  border-color: #f5c451;
+  color: #090d16;
+}
+
+.fog-size-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.fog-size-wrap input[type="range"] {
+  width: 92px;
+  accent-color: #f5c451;
+  cursor: pointer;
+}
+
+#btn-fog-brush.active {
+  border-color: #22d3ee !important;
+  background: rgba(8, 145, 178, 0.24) !important;
+  color: #a5f3fc !important;
+}
+
+
+/* =========================================================================
+   ETAPA 7: MODO COMPANION 4G + MEMBRANA DINÂMICA + BOTTOM-SHEETS MOBILE
+   ========================================================================= */
+
+/* 1. Seletor e Pill do Estado da Membrana */
+.membrane-pill-sep {
+  opacity: 0.45;
+  margin: 0 4px;
+}
+
+.membrane-state-select {
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  outline: none;
+}
+
+.membrane-state-select:focus {
+  border-color: #f5c451;
+}
+
+.membrane-state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(9, 13, 22, 0.72);
+  color: #e2e8f0;
+  font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Quando o Mestre está ativo, exibe apenas o select; para jogadores exibe o pill */
+body.gm-mode .membrane-state-pill,
+body:not(.player-mode) .membrane-state-pill {
+  display: none;
+}
+
+body.player-mode .membrane-state-select {
+  display: none !important;
+}
+
+/* Vinheta atmosférica sutil do Estado da Membrana */
+.membrane-ambient-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: box-shadow 0.45s ease, background 0.45s ease;
+  box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+}
+
+#viewport-container[data-membrane="intacta"] .membrane-ambient-vignette {
+  box-shadow: inset 0 0 55px rgba(56, 189, 248, 0.10);
+}
+
+#viewport-container[data-membrane="estavel"] .membrane-ambient-vignette {
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.14);
+}
+
+#viewport-container[data-membrane="danificada"] .membrane-ambient-vignette {
+  box-shadow: inset 0 0 95px rgba(245, 158, 11, 0.24), inset 0 0 180px rgba(88, 28, 135, 0.18);
+}
+
+#viewport-container[data-membrane="arruinada"] .membrane-ambient-vignette {
+  box-shadow: inset 0 0 115px rgba(220, 38, 38, 0.34), inset 0 0 210px rgba(15, 23, 42, 0.48);
+}
+
+#viewport-container[data-membrane="rompida"] .membrane-ambient-vignette {
+  box-shadow: inset 0 0 130px rgba(168, 85, 247, 0.42), inset 0 0 240px rgba(220, 38, 38, 0.30);
+}
+
+/* 2. Modo Companion 4G / Mesa Presencial */
+body.companion-4g-mode #meet-participants-container,
+body.companion-4g-mode .mobile-cams-strip,
+body.companion-4g-mode .meet-video-tile video {
+  display: none !important;
+}
+
+#btn-companion-mode.active {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-color: #10b981 !important;
+  color: #6ee7b7 !important;
+}
+
+#btn-tap-to-move.active {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border-color: #38bdf8 !important;
+  color: #bae6fd !important;
+}
+
+/* 3. Bottom-Sheets Deslizantes + Alvos de Toque >= 44px no Mobile (<= 900px) */
+@media (max-width: 900px) {
+  .modal-overlay,
+  .modal-dialog,
+  #modal-token-conditions,
+  .enigma-modal-overlay,
+  .enigma-modal-backdrop,
+  .token-conditions-modal-overlay,
+  .cris-grimoire-overlay,
+  .arsenal-modal-overlay {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .token-conditions-modal-content,
+  .cris-grimoire-modal,
+  .arsenal-modal-window,
+  .enigma-modal-window,
+  .enigma-modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88dvh !important;
+    margin: 0 !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-bottom: none !important;
+    position: relative;
+    padding-top: 14px !important;
+    will-change: transform;
+  }
+
+  .token-conditions-modal-content::before,
+  .cris-grimoire-modal::before,
+  .arsenal-modal-window::before,
+  .enigma-modal-window::before,
+  .enigma-modal-card::before {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.55);
+    margin: 0 auto 10px auto;
+    flex-shrink: 0;
+  }
+
+  /* Alvos de toque acessíveis >= 44px */
+  .m-nav-btn,
+  .map-btn,
+  .page-tab,
+  .folder-tab,
+  .arsenal-tab-btn,
+  .enigma-modal-close,
+  .modal-close-btn,
+  .btn-m-back-map {
+    min-height: 44px !important;
+  }
+}
