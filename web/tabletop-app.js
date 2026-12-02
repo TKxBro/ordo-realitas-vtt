@@ -4673,6 +4673,25 @@
   }
 
   function rollAttackAction(char, atk) {
+    // Validação automática de alcance contra o Alvo Marcado (🎯) no mapa
+    if (window.TabletopTacticsEngine && typeof window.TabletopTacticsEngine.checkAttackDistance === 'function' && state.canvasEngine?.targetedTokenId) {
+      const atkTok = state.canvasEngine.tokens.find(t => t.character_id === char.id || t.id === 'tok_' + char.id);
+      const tgtTok = state.canvasEngine.tokens.find(t =>
+        t.id === state.canvasEngine.targetedTokenId || t.character_id === state.canvasEngine.targetedTokenId
+      );
+      if (atkTok && tgtTok && atkTok.id !== tgtTok.id) {
+        const distCheck = window.TabletopTacticsEngine.checkAttackDistance(atkTok, tgtTok, atk, state.canvasEngine.gridSize || 60);
+        if (!distCheck.inRange) {
+          showToast(`🚫 <strong>Fora de Alcance!</strong> ${distCheck.warningText}`, 'warning', 5000);
+          if (distCheck.isMelee && state.mode !== 'gm') {
+            return;
+          }
+          const allowOverride = confirm(`🚫 FORA DE ALCANCE!\n\n${distCheck.warningText}\n\nDeseja forçar a rolagem mesmo assim?`);
+          if (!allowOverride) return;
+        }
+      }
+    }
+
     const isThreatOrNpc = Boolean(
       char.category === 'enemy' ||
       char.category === 'boss' ||

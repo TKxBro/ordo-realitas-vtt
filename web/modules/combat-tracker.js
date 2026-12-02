@@ -284,11 +284,14 @@
 
     sortCombatants();
 
-    // Etapa 6: Reseta Limite de PE/Turno e Reações ao iniciar combate
+    // Etapa 6: Reseta Limite de PE/Turno, Reações e Movimentação ao iniciar combate
     const tState = getTabletopState();
     if (window.TabletopTacticsEngine && tState.data?.characters) {
       window.TabletopTacticsEngine.resetPeTurnAll(tState.data.characters);
       Object.values(tState.data.characters).forEach(ch => { if (ch) delete ch._reactionUsedRound; });
+      if (tState.canvasEngine?.tokens) {
+        window.TabletopTacticsEngine.resetMovementForAllTokens(tState.canvasEngine.tokens);
+      }
       if (tState.activeDossierId && tState.data.characters[tState.activeDossierId]) {
         window.tabletopApp?.renderCrisPage1?.(tState.data.characters[tState.activeDossierId]);
       }
@@ -352,6 +355,9 @@
       const tState = getTabletopState();
       if (window.TabletopTacticsEngine && tState.data?.characters) {
         window.TabletopTacticsEngine.resetPeTurnAll(tState.data.characters);
+        if (tState.canvasEngine?.tokens) {
+          window.TabletopTacticsEngine.resetMovementForAllTokens(tState.canvasEngine.tokens);
+        }
       }
       logToBattle('Mestre', 'chat-msg', '⚠️ Nova Rodada!', `Início da Rodada ${nextRound}!`, `Rodada ${nextRound}`, false);
       toast(`⚠️ Início da Rodada ${nextRound}!`);
@@ -363,11 +369,13 @@
 
     const current = combatState.combatants[nextIndex];
     if (current) {
-      // Etapa 6: Reseta o Limite de PE por Turno do combatente que está assumindo o turno!
+      // Etapa 6: Reseta o Limite de PE por Turno e Movimentação do combatente que está assumindo o turno!
       const tState = getTabletopState();
       const activeChar = current.characterId ? tState.data?.characters?.[current.characterId] : null;
       if (activeChar && window.TabletopTacticsEngine) {
         window.TabletopTacticsEngine.resetPeTurnForChar(activeChar);
+        const activeTok = tState.canvasEngine?.tokens?.find(t => t.id === current.tokenId || t.character_id === current.characterId);
+        if (activeTok) window.TabletopTacticsEngine.resetMovementForToken(activeTok);
         if (tState.activeDossierId === activeChar.id) {
           window.tabletopApp?.renderCrisPage1?.(activeChar);
         }

@@ -830,16 +830,54 @@ class TabletopCanvas {
         if (this.onTokenTransform) this.onTokenTransform(clickedToken);
       }
 
-      // PRINCÍPIO 3 (Atlas VTT): Token Glide - Interpolação suave ao centro da grade
+      // PRINCÍPIO 3 (Atlas VTT): Token Glide - Interpolação suave ao centro da grade + Limite de Deslocamento em Combate
       if (this.isDraggingToken && this.draggedToken) {
         const tok = this.draggedToken;
-        if (!e.shiftKey) {
-          const center = this.getGridCenter(tok.x, tok.y, tok.size || this.gridSize);
-          this.glideTokenTo(tok, center.x, center.y, 120);
-        } else {
-          // Placement livre segurando Shift
-          if (this.onTokenMoved) this.onTokenMoved(tok);
-          if (this.onTokenTransform) this.onTokenTransform(tok);
+        const center = !e.shiftKey
+          ? this.getGridCenter(tok.x, tok.y, tok.size || this.gridSize)
+          : { x: tok.x, y: tok.y };
+
+        let blockedByMovement = false;
+        const tactics = window.TabletopTacticsEngine;
+        const combatActive = Boolean(window.CombatTracker?.state?.isActive);
+        if (this.dragStartPos && tactics && typeof tactics.getTokenMovementBudget === 'function') {
+          const startC = this.getGridCenter(this.dragStartPos.x, this.dragStartPos.y, tok.size || this.gridSize);
+          const squaresMoved = Math.round(Math.hypot(center.x - startC.x, center.y - startC.y) / (this.gridSize || 60));
+          const metersMoved = Number((squaresMoved * 1.5).toFixed(1));
+          const ch = tok.character_id ? window.state?.data?.characters?.[tok.character_id] : null;
+          const budget = tactics.getTokenMovementBudget(tok, ch);
+          const totalAfter = Number((budget.moved + metersMoved).toFixed(1));
+
+          if (combatActive && metersMoved > 0) {
+            if (totalAfter > budget.maxPerTurn) {
+              if (!this.isGM) {
+                blockedByMovement = true;
+                this.glideTokenTo(tok, startC.x, startC.y, 120);
+                window.showToast?.(
+                  `🚫 Deslocamento excedido! ${tok.name} tentou mover ${totalAfter}m neste turno (limite: ${budget.maxPerAction}m/ação • máx ${budget.maxPerTurn}m com 2 ações).`,
+                  'warning'
+                );
+              } else {
+                tok._movedMetersThisTurn = totalAfter;
+                window.showToast?.(
+                  `⚠️ [Mestre] ${tok.name} já percorreu ${totalAfter}m neste turno (deslocamento base ${budget.maxPerAction}m/ação).`,
+                  'info'
+                );
+              }
+            } else {
+              tok._movedMetersThisTurn = totalAfter;
+            }
+          }
+        }
+
+        if (!blockedByMovement) {
+          if (!e.shiftKey) {
+            this.glideTokenTo(tok, center.x, center.y, 120);
+          } else {
+            // Placement livre segurando Shift
+            if (this.onTokenMoved) this.onTokenMoved(tok);
+            if (this.onTokenTransform) this.onTokenTransform(tok);
+          }
         }
       }
 
@@ -1527,11 +1565,33 @@ class TabletopCanvas {
         const meters = (squares * 1.5).toFixed(1);
 
         if (squares > 0) {
+          const tactics = window.TabletopTacticsEngine;
+          const ch = this.draggedToken.character_id ? window.state?.data?.characters?.[this.draggedToken.character_id] : null;
+          const budget = (tactics && typeof tactics.getTokenMovementBudget === 'function')
+            ? tactics.getTokenMovementBudget(this.draggedToken, ch)
+            : { maxPerAction: 9, maxPerTurn: 18, moved: 0 };
+          const combatActive = Boolean(window.CombatTracker?.state?.isActive);
+          const stepMeters = Number(meters);
+          const totalTurnMeters = Number(((combatActive ? budget.moved : 0) + stepMeters).toFixed(1));
+
+          let lineColor = '#c9a227';
+          let textColor = '#f1c40f';
+          let pillText = `${meters}m / ${budget.maxPerAction}m (${squares}q)`;
+          if (totalTurnMeters > budget.maxPerTurn) {
+            lineColor = '#ef4444';
+            textColor = '#fca5a5';
+            pillText = `🚫 ${totalTurnMeters}m (Máx ${budget.maxPerTurn}m / 2 ações)`;
+          } else if (totalTurnMeters > budget.maxPerAction) {
+            lineColor = '#f59e0b';
+            textColor = '#fde68a';
+            pillText = `⚠️ ${totalTurnMeters}m / ${budget.maxPerAction}m (2ª Ação Mov.)`;
+          }
+
           // Laser line
           ctx.beginPath();
           ctx.moveTo(startCenter.x, startCenter.y);
           ctx.lineTo(snapCenter.x, snapCenter.y);
-          ctx.strokeStyle = '#c9a227';
+          ctx.strokeStyle = lineColor;
           ctx.lineWidth = 3 / this.scale;
           ctx.setLineDash([6 / this.scale, 4 / this.scale]);
           ctx.stroke();
@@ -1540,10 +1600,9 @@ class TabletopCanvas {
           const midX = (startCenter.x + snapCenter.x) / 2;
           const midY = (startCenter.y + snapCenter.y) / 2;
           ctx.setLineDash([]);
-          ctx.fillStyle = 'rgba(10, 10, 15, 0.9)';
-          ctx.strokeStyle = '#c9a227';
+          ctx.fillStyle = 'rgba(10, 10, 15, 0.92)';
+          ctx.strokeStyle = lineColor;
           ctx.lineWidth = 1.5 / this.scale;
-          const pillText = `${meters}m (${squares}q)`;
           ctx.font = `bold ${Math.round(13 / this.scale)}px Oswald, sans-serif`;
           const textW = ctx.measureText(pillText).width;
           const pad = 6 / this.scale;
@@ -1551,7 +1610,7 @@ class TabletopCanvas {
 
           ctx.fillRect(midX - textW / 2 - pad, midY - pillH / 2, textW + pad * 2, pillH);
           ctx.strokeRect(midX - textW / 2 - pad, midY - pillH / 2, textW + pad * 2, pillH);
-          ctx.fillStyle = '#f1c40f';
+          ctx.fillStyle = textColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(pillText, midX, midY);

@@ -1252,6 +1252,95 @@
     backdrop.classList.add('is-open');
   }
 
+  // ==========================================================================
+  // 8. ALCANCE DE ATAQUE & LIMITE DE MOVIMENTAÇÃO POR TURNO EM COMBATE
+  // ==========================================================================
+  function getTokenMovementBudget(token, char) {
+    let base = 9;
+    if (char) {
+      if (typeof char.movement === 'number' && !isNaN(char.movement)) base = char.movement;
+      else if (char.speed) {
+        const m = String(char.speed).match(/(\d+(?:[.,]\d+)?)/);
+        if (m) base = parseFloat(m[1].replace(',', '.')) || 9;
+      }
+      if (char.currentLoad !== undefined && char.maxLoad !== undefined && Number(char.currentLoad) > Number(char.maxLoad)) {
+        base = Math.max(1.5, base - 3);
+      }
+      const tc = getTokenConditions();
+      const cm = tc ? tc.getModifiersForCharacter(char) : null;
+      if (cm?.speedMode === '0m') base = 0;
+      else if (cm?.speedMode === 'half') base = Math.max(1.5, Math.floor((base / 2) / 1.5) * 1.5);
+    }
+    const moved = Math.max(0, Number(token?._movedMetersThisTurn || 0));
+    const maxPerTurn = base * 2; // até 2 ações de movimento (Movimento + Padrão convertida em Movimento)
+    return {
+      maxPerAction: base,
+      maxPerTurn,
+      moved,
+      remainingAction: Math.max(0, Number((base - moved).toFixed(1))),
+      remainingTurn: Math.max(0, Number((maxPerTurn - moved).toFixed(1)))
+    };
+  }
+
+  function resetMovementForToken(token) {
+    if (token) token._movedMetersThisTurn = 0;
+  }
+
+  function resetMovementForAllTokens(tokens) {
+    if (!Array.isArray(tokens)) return;
+    tokens.forEach(t => { if (t) t._movedMetersThisTurn = 0; });
+  }
+
+  function resolveAttackMaxRangeMeters(attack) {
+    const rawRange = String(attack?.range || '').toLowerCase();
+    const skill = String(attack?.skillUsed || attack?.skill || '').toLowerCase();
+    const nameDesc = `${attack?.name || ''} ${attack?.description || ''} ${attack?.type || ''}`.toLowerCase();
+
+    const isExplicitRanged = skill.includes('pontaria') || /dist[aâ]ncia|bal[ií]stico|curto|m[eé]dio|longo|extremo/.test(`${rawRange} ${nameDesc}`);
+    const isMelee = !isExplicitRanged && (skill.includes('luta') || /corpo a corpo|adjacente|toque|1[,.]5\s*m/.test(`${rawRange} ${nameDesc}`) || rawRange === '-' || rawRange === '');
+
+    if (isMelee) {
+      const isReach = /alongad|lan[cç]a|bast[aã]o|chicote|3\s*m/.test(`${rawRange} ${nameDesc}`);
+      return { isMelee: true, maxMeters: isReach ? 3 : 1.5, label: isReach ? 'Alongada (3m)' : 'Corpo a Corpo (1,5m)' };
+    }
+    if (/extremo|90\s*m/.test(rawRange)) return { isMelee: false, maxMeters: 90, label: 'Extremo (90m)' };
+    if (/longo|36\s*m/.test(rawRange)) return { isMelee: false, maxMeters: 36, label: 'Longo (36m)' };
+    if (/m[eé]dio|18\s*m/.test(rawRange)) return { isMelee: false, maxMeters: 18, label: 'Médio (18m)' };
+    if (/curto|9\s*m/.test(rawRange)) return { isMelee: false, maxMeters: 9, label: 'Curto (9m)' };
+    const mNum = rawRange.match(/(\d+(?:[.,]\d+)?)\s*m/);
+    if (mNum) {
+      const val = parseFloat(mNum[1].replace(',', '.')) || 9;
+      return { isMelee: val <= 3, maxMeters: val, label: `${val}m` };
+    }
+    return { isMelee: false, maxMeters: 18, label: 'Médio (18m)' };
+  }
+
+  function checkAttackDistance(attackerTok, targetTok, attack, gridSize = 60) {
+    if (!attackerTok || !targetTok) return { inRange: true };
+    const g = Math.max(10, Number(gridSize) || 60);
+    const r1 = (attackerTok.size || g) / 2;
+    const r2 = (targetTok.size || g) / 2;
+    const centerDist = Math.hypot((targetTok.x || 0) - (attackerTok.x || 0), (targetTok.y || 0) - (attackerTok.y || 0));
+    // Distância borda-a-borda + 1 célula (tokens adjacentes colados = 1,5m / 1q)
+    const edgeGapPx = Math.max(0, centerDist - r1 - r2);
+    const squares = Math.max(1, Math.round((edgeGapPx + g) / g));
+    const distanceMeters = Number((squares * 1.5).toFixed(1));
+
+    const spec = resolveAttackMaxRangeMeters(attack);
+    const inRange = distanceMeters <= (spec.maxMeters + 0.01);
+    return {
+      inRange,
+      isMelee: spec.isMelee,
+      distanceMeters,
+      distanceSquares: squares,
+      maxRangeMeters: spec.maxMeters,
+      rangeLabel: spec.label,
+      warningText: inRange
+        ? ''
+        : `${attack?.name || 'Ataque'} tem alcance ${spec.label}, mas ${targetTok.name || 'o alvo'} está a ${distanceMeters}m (${squares}q)!`
+    };
+  }
+
   return {
     ORDEM_RANGE_BANDS,
     SLEEP_CONDITIONS,
@@ -1281,6 +1370,11 @@
     openInterludeModal,
     classifyUsableItem,
     calcExplosiveDt,
-    openGrenadeModal
+    openGrenadeModal,
+    getTokenMovementBudget,
+    resetMovementForToken,
+    resetMovementForAllTokens,
+    resolveAttackMaxRangeMeters,
+    checkAttackDistance
   };
 });
