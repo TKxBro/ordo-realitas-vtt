@@ -144,8 +144,12 @@
     }
     const overlay = sheetEl.closest('.modal-overlay, .modal-dialog, .enigma-modal-overlay, .enigma-modal-backdrop, .token-conditions-modal-overlay, .cris-grimoire-overlay, .arsenal-modal-overlay');
     if (overlay) {
-      overlay.style.display = 'none';
-      overlay.classList.remove('open', 'active', 'visible');
+      if (overlay.classList.contains('enigma-modal-backdrop') || overlay.classList.contains('modal-dialog')) {
+        overlay.classList.remove('is-open', 'open', 'active', 'visible');
+      } else {
+        overlay.style.display = 'none';
+        overlay.classList.remove('is-open', 'open', 'active', 'visible');
+      }
     }
   }
 

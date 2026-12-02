@@ -370,19 +370,26 @@ class TabletopCanvas {
       }
     }
 
-    // 1º toque -> calcula distância em metros/quadrados e exibe preview tático
+    // 1º toque -> calcula distância em metros/quadrados e faixa oficial de alcance (Ordem 1.3 p. 84)
     const tactics = window.TabletopTacticsEngine;
+    const distPx = Math.hypot(target.x - tok.x, target.y - tok.y);
     let meters = 0;
     let squares = 0;
     let rangeLabel = 'Adjacente';
-    if (tactics && typeof tactics.measureDistance === 'function') {
-      const m = tactics.measureDistance(tok.x, tok.y, target.x, target.y, g);
+    if (tactics && typeof tactics.classifyOrdemRange === 'function') {
+      const m = tactics.classifyOrdemRange(distPx, g);
       meters = m.meters;
       squares = m.squares;
-      rangeLabel = m.band?.label || 'Curto';
+      rangeLabel = m.bandLabel || 'Curto';
     } else {
-      squares = Math.max(Math.round(Math.abs(target.x - tok.x) / g), Math.round(Math.abs(target.y - tok.y) / g));
+      squares = Math.max(0, Math.round(distPx / g));
       meters = Number((squares * 1.5).toFixed(1));
+      if (meters <= 1.5) rangeLabel = 'Adjacente';
+      else if (meters <= 9) rangeLabel = 'Curto';
+      else if (meters <= 18) rangeLabel = 'Médio';
+      else if (meters <= 36) rangeLabel = 'Longo';
+      else if (meters <= 90) rangeLabel = 'Extremo';
+      else rangeLabel = 'Fora de Alcance';
     }
 
     this.tapMovePreview = {

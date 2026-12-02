@@ -516,8 +516,14 @@
 
   function triggerCharSync(char) {
     if (!isBrowser || !char) return;
+    if (window.tabletopApp && typeof window.tabletopApp.syncTokenElementalAuras === 'function') {
+      window.tabletopApp.syncTokenElementalAuras();
+    }
     if (typeof modalState.onUpdate === 'function') {
       modalState.onUpdate(char);
+      if (window.tabletopApp && typeof window.tabletopApp.syncTokenElementalAuras === 'function') {
+        window.tabletopApp.syncTokenElementalAuras();
+      }
       return;
     }
     if (typeof window.saveLocalChar === 'function') {
@@ -528,6 +534,9 @@
     }
     if (window.state?.activeDossierId === char.id && typeof window.refreshActiveDossierConditions === 'function') {
       window.refreshActiveDossierConditions(char.id);
+    }
+    if (window.tabletopApp && typeof window.tabletopApp.syncTokenElementalAuras === 'function') {
+      window.tabletopApp.syncTokenElementalAuras();
     }
   }
 

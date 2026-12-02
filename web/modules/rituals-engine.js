@@ -872,6 +872,24 @@
       if (peSt && peSt.exceeded && typeof window.showToast === 'function') {
         window.showToast(`⚠️ <strong>Limite de PE/Turno excedido</strong> por ${char.name}: <strong>${peSt.spent}/${peSt.limit} ${resourceLabel}</strong> neste turno!`, 'warning');
       }
+      if (window.tabletopApp && typeof window.tabletopApp.renderCrisPage1 === 'function' && window.state?.activeDossierId === char.id) {
+        window.tabletopApp.renderCrisPage1(char);
+      }
+    }
+
+    // Etapa 7: Se o ritual possui duração Sustentada, projeta Aura Elemental no token do conjurador!
+    const rawDuration = String(chosenVersion.duration || ritual.duration || '').toLowerCase();
+    if (rawDuration.includes('sustentad')) {
+      char.sustainedElement = elemMeta.name;
+      if (typeof window.saveLocalChar === 'function') {
+        try { window.saveLocalChar(char.id, char); } catch (_) {}
+      }
+      if (typeof window.broadcastCharUpdate === 'function') {
+        try { window.broadcastCharUpdate(char.id, char); } catch (_) {}
+      }
+      if (window.tabletopApp && typeof window.tabletopApp.syncTokenElementalAuras === 'function') {
+        window.tabletopApp.syncTokenElementalAuras();
+      }
     }
 
     // DT de Resistência do alvo (10 + Limite PE + PRE + Perturbador)

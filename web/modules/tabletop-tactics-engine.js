@@ -300,9 +300,10 @@
   };
 
   function getCurrentRound() {
-    if (isBrowser && window.CombatTracker && typeof window.CombatTracker.getState === 'function') {
-      const st = window.CombatTracker.getState();
-      if (st && st.round) return st.round;
+    if (isBrowser && window.CombatTracker) {
+      const st = window.CombatTracker.state
+        || (typeof window.CombatTracker.getState === 'function' ? window.CombatTracker.getState() : null);
+      if (st && st.isActive && st.round) return Number(st.round) || 1;
     }
     return tacticsState.currentRound;
   }
@@ -325,22 +326,31 @@
     });
   }
 
-  function evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, isCrit = false) {
+  function evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, critOrOptions = false) {
     if (!target) return null;
     const tc = getTokenConditions();
     const condMods = tc ? tc.getModifiersForCharacter(target) : { autoFailReflexos: false, cannotAct: false, speedMode: 'normal' };
+
+    const opts = (critOrOptions && typeof critOrOptions === 'object')
+      ? critOrOptions
+      : { isCrit: Boolean(critOrOptions), isNatural20: false, isFumble: false };
+    const isCrit = Boolean(opts.isCrit);
+    const isNatural20 = Boolean(opts.isNatural20);
+    const isFumble = Boolean(opts.isFumble);
 
     const passiveDefense = Number(target.defense) || 10;
     const refl = getSkillInfo(target, 'Reflexos');
     const fort = getSkillInfo(target, 'Fortitude');
     const luta = getSkillInfo(target, 'Luta');
 
+    // Regra Oficial Livro 1.3 p. 86/88: apenas 20 natural é sucesso automático; 1 natural é falha automática;
+    // ameaça crítica (ex: 18–19) só acerta se o total igualar ou superar a Defesa!
+    const hitsPassive = isFumble ? false : (isNatural20 || (attackTotal >= passiveDefense));
     const alreadyReacted = hasUsedReactionThisRound(target);
-    const canDodge = !alreadyReacted && refl.trained && !condMods.autoFailReflexos && !condMods.cannotAct && condMods.speedMode !== '0m';
-    const canBlock = !alreadyReacted && fort.trained && !condMods.cannotAct;
-    const canCounter = !alreadyReacted && luta.trained && !condMods.cannotAct;
+    const canDodge = hitsPassive && !alreadyReacted && refl.trained && !condMods.autoFailReflexos && !condMods.cannotAct && condMods.speedMode !== '0m';
+    const canBlock = hitsPassive && !alreadyReacted && fort.trained && !condMods.cannotAct;
+    const canCounter = !hitsPassive && !alreadyReacted && luta.trained && !condMods.cannotAct;
 
-    const hitsPassive = isCrit || (attackTotal >= passiveDefense);
     const dodgeDefense = passiveDefense + refl.bonus;
     const blockRd = fort.bonus;
 
@@ -350,7 +360,9 @@
       targetName: target.name || 'Alvo',
       attackTotal,
       damageTotal: Math.max(0, Number(damageTotal) || 0),
-      isCrit: Boolean(isCrit),
+      isCrit,
+      isNatural20,
+      isFumble,
       passiveDefense,
       hitsPassive,
       alreadyReacted,
@@ -368,9 +380,9 @@
     const dmg = evalObj.damageTotal;
 
     if (reactionType === 'esquiva') {
-      if (!evalObj.canDodge) return { error: 'Alvo não pode Esquivar (sem treinamento em Reflexos, já usou reação ou impedido por condição).' };
+      if (!evalObj.canDodge) return { error: 'Alvo não pode Esquivar (ataque já errou, sem treinamento em Reflexos, já usou reação ou impedido por condição).' };
       markReactionUsed(target);
-      const stillHits = evalObj.isCrit || (evalObj.attackTotal >= evalObj.dodgeDefense);
+      const stillHits = evalObj.isNatural20 || (!evalObj.isFumble && evalObj.attackTotal >= evalObj.dodgeDefense);
       const appliedDmg = stillHits ? dmg : 0;
       if (appliedDmg > 0) applyHpDamage(target, appliedDmg);
       return {
@@ -736,9 +748,9 @@
     backdrop.classList.add('is-open');
   }
 
-  function openDefenseReactionModal(attacker, target, attackTotal, damageTotal, isCrit = false, onCounterCallback = null) {
+  function openDefenseReactionModal(attacker, target, attackTotal, damageTotal, critOrOptions = false, onCounterCallback = null) {
     if (!isBrowser || !target) return;
-    const ev = evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, isCrit);
+    const ev = evaluateAttackVsTarget(attacker, target, attackTotal, damageTotal, critOrOptions);
     if (!ev) return;
 
     let backdrop = document.getElementById('ordo-reaction-modal');

@@ -284,6 +284,16 @@
 
     sortCombatants();
 
+    // Etapa 6: Reseta Limite de PE/Turno e Reações ao iniciar combate
+    const tState = getTabletopState();
+    if (window.TabletopTacticsEngine && tState.data?.characters) {
+      window.TabletopTacticsEngine.resetPeTurnAll(tState.data.characters);
+      Object.values(tState.data.characters).forEach(ch => { if (ch) delete ch._reactionUsedRound; });
+      if (tState.activeDossierId && tState.data.characters[tState.activeDossierId]) {
+        window.tabletopApp?.renderCrisPage1?.(tState.data.characters[tState.activeDossierId]);
+      }
+    }
+
     // Notifica outros participantes via WebSocket
     broadcast({
       type: 'COMBAT_START',
@@ -339,6 +349,10 @@
     if (nextIndex >= combatState.combatants.length) {
       nextIndex = 0;
       nextRound += 1;
+      const tState = getTabletopState();
+      if (window.TabletopTacticsEngine && tState.data?.characters) {
+        window.TabletopTacticsEngine.resetPeTurnAll(tState.data.characters);
+      }
       logToBattle('Mestre', 'chat-msg', '⚠️ Nova Rodada!', `Início da Rodada ${nextRound}!`, `Rodada ${nextRound}`, false);
       toast(`⚠️ Início da Rodada ${nextRound}!`);
     }
@@ -349,6 +363,15 @@
 
     const current = combatState.combatants[nextIndex];
     if (current) {
+      // Etapa 6: Reseta o Limite de PE por Turno do combatente que está assumindo o turno!
+      const tState = getTabletopState();
+      const activeChar = current.characterId ? tState.data?.characters?.[current.characterId] : null;
+      if (activeChar && window.TabletopTacticsEngine) {
+        window.TabletopTacticsEngine.resetPeTurnForChar(activeChar);
+        if (tState.activeDossierId === activeChar.id) {
+          window.tabletopApp?.renderCrisPage1?.(activeChar);
+        }
+      }
       logToBattle('Mestre', 'chat-msg', `Turno: ${current.name}`, `É a vez de ${current.name} agir (Iniciativa ${current.initiative || '--'})`, '', false);
       centerCameraOnToken(current.tokenId, current.characterId);
     }
@@ -570,9 +593,17 @@
 
         const current = getCurrentCombatant();
         if (current) {
+          const tState = getTabletopState();
+          const activeChar = current.characterId ? tState.data?.characters?.[current.characterId] : null;
+          if (activeChar && window.TabletopTacticsEngine) {
+            window.TabletopTacticsEngine.resetPeTurnForChar(activeChar);
+            if (tState.activeDossierId === activeChar.id) {
+              window.tabletopApp?.renderCrisPage1?.(activeChar);
+            }
+          }
           const localCharId = getLocalCharacterId();
           if (localCharId && (current.characterId === localCharId || current.id === localCharId)) {
-            toast('⚔️ É O SEU TURNO! Faça sua ação!');
+            toast('⚔️ É O SEU TURNO! Seu Limite de PE por Turno foi renovado!');
           }
         }
         break;
@@ -1013,6 +1044,7 @@
   // API GLOBAL EXPOSTA
   window.CombatTracker = {
     get state() { return combatState; },
+    getState() { return combatState; },
     startCombat,
     endCombat,
     nextTurn,

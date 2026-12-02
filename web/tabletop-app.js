@@ -1997,6 +1997,8 @@
     }
 
     if (src.peTurn !== undefined) target.peTurn = src.peTurn;
+    if (src.affinity !== undefined) target.affinity = src.affinity;
+    if (src.sustainedElement !== undefined) target.sustainedElement = src.sustainedElement;
     if (src.defense !== undefined) target.defense = src.defense;
     if (src.ritualsDt !== undefined || src.rituals_dt !== undefined) {
       target.rituals_dt = src.ritualsDt || src.rituals_dt;
@@ -4648,7 +4650,11 @@
             tgtChar,
             res.totalAttack,
             dmgTotal,
-            Boolean(res.isCritical),
+            {
+              isCrit: Boolean(res.isCritical),
+              isNatural20: res.attackRoll?.naturalDie === 20,
+              isFumble: Boolean(res.isFumble || res.attackRoll?.naturalDie === 1)
+            },
             (counterChar) => {
               const meleeAtk = (counterChar.attacks || []).find(a => /luta|corpo/i.test(`${a.skillUsed || a.skill || ''} ${a.type || ''}`)) || counterChar.attacks?.[0];
               if (meleeAtk) rollAttackAction(counterChar, meleeAtk);
@@ -6161,6 +6167,7 @@
 
     state.canvasEngine.tokens.push(newToken);
     state.canvasEngine.selectedToken = newToken;
+    if (typeof syncTokenElementalAuras === 'function') syncTokenElementalAuras();
     state.canvasEngine.render();
     syncMapTokensToServer();
 
@@ -6212,6 +6219,7 @@
 
     state.canvasEngine.tokens.push(newToken);
     state.canvasEngine.selectedToken = newToken;
+    if (typeof syncTokenElementalAuras === 'function') syncTokenElementalAuras();
     state.canvasEngine.render();
     syncMapTokensToServer();
   }
@@ -7472,6 +7480,10 @@
       syncPlayerVisionAndToken(state.mode, false);
     }
 
+    if (typeof syncTokenElementalAuras === 'function') {
+      syncTokenElementalAuras();
+    }
+
     renderDynamicCams();
   }
 
@@ -8542,6 +8554,9 @@
       // Aplica o cenário e tokens persistidos no servidor (evita F5 resetar para mansão leone ou spawn original)
       if (msg.activeScenarioId || msg.scenarioTokens || msg.fogState) {
         loadActiveScenario(false, msg.activeScenarioId || state.activeScenarioId, msg.scenarioTokens, msg.fogState);
+      }
+      if (msg.membraneState && typeof setMembraneState === 'function') {
+        setMembraneState(msg.membraneState, false);
       }
 
       if (msg.isGM === false) {

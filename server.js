@@ -1495,7 +1495,8 @@ const server = Bun.serve({
           assignedCharacter: client.character,
           activeScenarioId: activeScenObj ? activeScenObj.id : (matchedCamp?.active_scenario_id || null),
           scenarioTokens: activeScenObj && Array.isArray(activeScenObj.tokens) ? activeScenObj.tokens : null,
-          fogState: activeScenObj?.fog_state || null
+          fogState: activeScenObj?.fog_state || null,
+          membraneState: matchedCamp?.membrane_state || data?.membrane_state || "estavel"
         }));
 
         // Send current room members directly to the joined client
@@ -1987,11 +1988,24 @@ const server = Bun.serve({
         }
       }
 
-      // Trava de Segurança: Apenas o Mestre pode mutar jogadores ou iniciar conversa privada
-      if (msg.type === "GM_MUTE_PLAYER" || msg.type === "GM_SET_PRIVATE_AUDIO") {
+      // Trava de Segurança: Apenas o Mestre pode mutar jogadores, iniciar conversa privada ou alterar o Estado da Membrana
+      if (msg.type === "GM_MUTE_PLAYER" || msg.type === "GM_SET_PRIVATE_AUDIO" || msg.type === "MEMBRANE_STATE_UPDATE") {
         if (!client.isGM) {
           console.warn(`[Security] Jogador não-mestre (${client.userName}) tentou usar ${msg.type}. Ação bloqueada.`);
           return;
+        }
+      }
+
+      if (msg.type === "MEMBRANE_STATE_UPDATE" && msg.membraneState) {
+        const validStates = new Set(["intacta", "estavel", "danificada", "arruinada", "rompida"]);
+        const nextMem = validStates.has(String(msg.membraneState)) ? String(msg.membraneState) : "estavel";
+        msg.membraneState = nextMem;
+        const data = getCampaignsData();
+        if (data) {
+          data.membrane_state = nextMem;
+          const camp = (data.campaigns || []).find(c => c.id === campId);
+          if (camp) camp.membrane_state = nextMem;
+          saveCampaignsData(data);
         }
       }
 
