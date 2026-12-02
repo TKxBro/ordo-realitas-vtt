@@ -363,6 +363,28 @@ class TabletopCanvas {
       if (distToPreview <= g * 0.75) {
         const destX = this.tapMovePreview.x;
         const destY = this.tapMovePreview.y;
+        const stepMeters = Number(this.tapMovePreview.meters || 0);
+        const tactics = window.TabletopTacticsEngine;
+        const combatActive = Boolean(window.CombatTracker?.state?.isActive);
+        if (combatActive && stepMeters > 0 && tactics && typeof tactics.getTokenMovementBudget === 'function') {
+          const ch = tok.character_id ? window.state?.data?.characters?.[tok.character_id] : null;
+          const budget = tactics.getTokenMovementBudget(tok, ch);
+          const totalAfter = Number((budget.moved + stepMeters).toFixed(1));
+          if (totalAfter > budget.maxPerTurn) {
+            this.tapMovePreview = null;
+            this.requestRender();
+            window.showToast?.(`🚫 Movimento bloqueado! ${tok.name} tentou percorrer ${totalAfter}m (máx ${budget.maxPerTurn}m em 2 ações).`, 'warning');
+            return true;
+          }
+          tok._movedMetersThisTurn = totalAfter;
+          if (totalAfter > budget.maxPerAction && window.CombatTracker?.state?.combatants?.length) {
+            const cur = window.CombatTracker.state.combatants[window.CombatTracker.state.activeIndex];
+            if (cur && (cur.tokenId === tok.id || (cur.characterId && cur.characterId === tok.character_id))) {
+              window.showToast?.(`⚡ ${tok.name} gastou a 2ª Ação de Movimento (${totalAfter}m) — passando turno automaticamente!`, 'info');
+              setTimeout(() => { if (window.CombatTracker?.state?.isActive) window.CombatTracker.nextTurn(); }, 650);
+            }
+          }
+        }
         this.tapMovePreview = null;
         this.glideTokenTo(tok, destX, destY, 180);
         this.requestRender();
@@ -838,6 +860,7 @@ class TabletopCanvas {
           : { x: tok.x, y: tok.y };
 
         let blockedByMovement = false;
+        let usedSecondMoveAction = false;
         const tactics = window.TabletopTacticsEngine;
         const combatActive = Boolean(window.CombatTracker?.state?.isActive);
         if (this.dragStartPos && tactics && typeof tactics.getTokenMovementBudget === 'function') {
@@ -847,25 +870,21 @@ class TabletopCanvas {
           const ch = tok.character_id ? window.state?.data?.characters?.[tok.character_id] : null;
           const budget = tactics.getTokenMovementBudget(tok, ch);
           const totalAfter = Number((budget.moved + metersMoved).toFixed(1));
+          const gmFreeOverride = Boolean(this.isGM && e.shiftKey);
 
-          if (combatActive && metersMoved > 0) {
+          if (combatActive && metersMoved > 0 && !gmFreeOverride) {
             if (totalAfter > budget.maxPerTurn) {
-              if (!this.isGM) {
-                blockedByMovement = true;
-                this.glideTokenTo(tok, startC.x, startC.y, 120);
-                window.showToast?.(
-                  `🚫 Deslocamento excedido! ${tok.name} tentou mover ${totalAfter}m neste turno (limite: ${budget.maxPerAction}m/ação • máx ${budget.maxPerTurn}m com 2 ações).`,
-                  'warning'
-                );
-              } else {
-                tok._movedMetersThisTurn = totalAfter;
-                window.showToast?.(
-                  `⚠️ [Mestre] ${tok.name} já percorreu ${totalAfter}m neste turno (deslocamento base ${budget.maxPerAction}m/ação).`,
-                  'info'
-                );
-              }
+              blockedByMovement = true;
+              this.glideTokenTo(tok, startC.x, startC.y, 120);
+              window.showToast?.(
+                `🚫 Movimento bloqueado! ${tok.name} tentou percorrer ${totalAfter}m (limite: ${budget.maxPerAction}m/ação • máx ${budget.maxPerTurn}m em 2 ações).${this.isGM ? ' (Mestre: segure Shift para teletransportar livremente)' : ''}`,
+                'warning'
+              );
             } else {
               tok._movedMetersThisTurn = totalAfter;
+              if (totalAfter > budget.maxPerAction) {
+                usedSecondMoveAction = true;
+              }
             }
           }
         }
@@ -877,6 +896,23 @@ class TabletopCanvas {
             // Placement livre segurando Shift
             if (this.onTokenMoved) this.onTokenMoved(tok);
             if (this.onTokenTransform) this.onTokenTransform(tok);
+          }
+
+          // Se consumiu a 2ª Ação de Movimento (converteu Ação Padrão em Movimento) e é o turno deste combatente -> avança o turno!
+          if (usedSecondMoveAction && combatActive && window.CombatTracker?.state?.combatants?.length) {
+            const cur = window.CombatTracker.state.combatants[window.CombatTracker.state.activeIndex];
+            const isCurrentTurnTok = cur && (
+              cur.tokenId === tok.id ||
+              (cur.characterId && cur.characterId === tok.character_id)
+            );
+            if (isCurrentTurnTok && typeof window.CombatTracker.nextTurn === 'function') {
+              window.showToast?.(`⚡ ${tok.name} gastou a 2ª Ação de Movimento (${tok._movedMetersThisTurn}m) — passando turno automaticamente!`, 'info');
+              setTimeout(() => {
+                if (window.CombatTracker?.state?.isActive) {
+                  window.CombatTracker.nextTurn();
+                }
+              }, 650);
+            }
           }
         }
       }
