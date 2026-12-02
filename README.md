@@ -12,12 +12,16 @@
 
 <br />
 
-<img src="docs/screenshots/01-lobby-terminal.png" alt="Terminal de Recepção C.R.I.S. — Ordo Realitas VTT" width="100%" />
+### 🎬 Trailer Oficial
+
+<a href="https://github.com/TKxBro/ordo-realitas-vtt/releases/download/v1.0.0/ordo-realitas-vtt-trailer.mp4" title="Clique para assistir/baixar o Trailer Oficial em 1080p com áudio">
+  <img src="docs/ordo-realitas-vtt-trailer-preview.webp" alt="Trailer Oficial — Ordo Realitas VTT" width="100%" />
+</a>
 
 <br />
-<br />
 
-[![Assistir Trailer Oficial](https://img.shields.io/badge/🎬_Assistir_Trailer_Oficial-1080p_MP4-f5c451?style=for-the-badge)](./docs/ordo-realitas-vtt-trailer.mp4)
+[![Assistir Trailer Oficial 1080p com Áudio](https://img.shields.io/badge/🎬_Trailer_Oficial_(1080p_MP4_com_Áudio)-f5c451?style=for-the-badge)](https://github.com/TKxBro/ordo-realitas-vtt/releases/download/v1.0.0/ordo-realitas-vtt-trailer.mp4)
+[![Ver Arquivo no Repositório](https://img.shields.io/badge/📁_Ver_MP4_no_Repo-docs%2Ftrailer.mp4-1e293b?style=for-the-badge)](./docs/ordo-realitas-vtt-trailer.mp4)
 
 </div>
 
