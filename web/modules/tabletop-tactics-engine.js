@@ -1044,7 +1044,9 @@
     const dtInfo = calcExplosiveDt(thrower, spec.dtAttr);
     const eng = window.state?.canvasEngine;
     const g = eng?.gridSize || 60;
-    const mapTokens = (eng?.tokens || []).filter(t => t && t.type !== 'prop');
+    const mapTokens = (eng?.tokens || [])
+      .filter(t => t && t.type !== 'prop')
+      .sort((a, b) => (a.type === 'player' ? 1 : 0) - (b.type === 'player' ? 1 : 0));
 
     // Se já houver um template AoE fixado no mapa, pré-seleciona quem está dentro dele!
     const lastTpl = eng?.pinnedTemplates?.length ? eng.pinnedTemplates[eng.pinnedTemplates.length - 1] : null;

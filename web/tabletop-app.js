@@ -7427,7 +7427,13 @@
       if (state.canvasEngine && state.canvasEngine.tokens.length > 0) {
         players = state.canvasEngine.tokens.filter(t => t.type === 'player');
       } else if (state.data.tokens) {
-        players = state.data.tokens.filter(t => t.type === 'player');
+        const campPlayers = Array.isArray(camp.players) && camp.players.length > 0 ? new Set(camp.players) : null;
+        players = state.data.tokens.filter(t =>
+          t.type === 'player' &&
+          t.character_id &&
+          state.data.characters?.[t.character_id] &&
+          (!campPlayers || campPlayers.has(t.character_id))
+        );
       }
 
       // Position players in formation at the scenario's spawn point ONLY if resetPositionsToSpawn is true!
