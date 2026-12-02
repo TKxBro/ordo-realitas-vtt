@@ -1708,6 +1708,7 @@
     let totalDiceSum = 0;
     let lancinanteSum = 0;
     const allDiceValues = [];
+    const allDiceDetails = [];
     let formulaStaticBonus = 0;
     const formulaParts = [];
     const baseType = (options && options.damageType) ? String(options.damageType).trim() : "";
@@ -1756,6 +1757,7 @@
         for (let i = 0; i < count; i++) {
           const roll = useMax ? sides : (Math.floor(Math.random() * sides) + 1);
           allDiceValues.push(roll);
+          allDiceDetails.push({ value: roll, sides, sign });
           totalDiceSum += sign * roll;
           if (isLancinanteThisTerm) lancinanteSum += sign * roll;
         }
@@ -1812,6 +1814,7 @@
       total,
       diceTotal: totalDiceSum,
       diceRolls: allDiceValues,
+      diceDetails: allDiceDetails,
       staticBonus: formulaStaticBonus,
       attrBonus,
       baseFormula: formula,
@@ -2053,11 +2056,29 @@
       finalDmgFormula = `${finalDmgFormula} + ${pendingBuffs.extraDamageDice.join(" + ")}`;
     }
 
-    const damageRoll = rollDamage(finalDmgFormula, attackRoll.isCritical, critMult, attrBonus + (passiveAtk.damageBonus || 0) + buffDmgBonus, {
+    const passiveDmgBonus = passiveAtk.damageBonus || 0;
+    const totalFlatDmgMod = attrBonus + passiveDmgBonus + buffDmgBonus;
+    const damageRoll = rollDamage(finalDmgFormula, attackRoll.isCritical, critMult, totalFlatDmgMod, {
       lancinante: hasLancinante,
       damageType: attack.damageType || "Físico",
       maxDamage: Boolean(pendingBuffs && pendingBuffs.maxDamage)
     });
+
+    // Breakdown 100% auditável de ataque e dano (exibe cada fonte separadamente!)
+    const attackBreakdown = [];
+    if (resolvedSkillBonus !== 0) attackBreakdown.push({ label: skillName, value: resolvedSkillBonus });
+    if (flatWeaponAtkBonus !== 0) attackBreakdown.push({ label: "Arma", value: flatWeaponAtkBonus });
+    if (parseInt(attack.bonus, 10)) attackBreakdown.push({ label: "Bônus", value: parseInt(attack.bonus, 10) });
+    if (passiveAtk.attackBonus) attackBreakdown.push({ label: (passiveAtk.reasons || []).join(", ") || "Passivas", value: passiveAtk.attackBonus });
+    if (buffAtkBonus !== 0) attackBreakdown.push({ label: (pendingBuffs?.labels || []).join(", ") || "Buff Ativo", value: buffAtkBonus });
+
+    const damageBreakdown = [];
+    if (damageRoll.staticBonus) damageBreakdown.push({ label: "Fórmula", value: damageRoll.staticBonus });
+    if (attrBonus !== 0) damageBreakdown.push({ label: dmgAttr || "Atributo", value: attrBonus });
+    if (passiveDmgBonus !== 0) damageBreakdown.push({ label: (passiveAtk.reasons || []).join(", ") || "Passivas", value: passiveDmgBonus });
+    if (buffDmgBonus !== 0) damageBreakdown.push({ label: (pendingBuffs?.labels || []).join(", ") || "Buff Ativo", value: buffDmgBonus });
+
+    damageRoll.breakdown = damageBreakdown;
 
     return {
       attackRoll,
@@ -2068,6 +2089,8 @@
       isCritical: attackRoll.isCritical,
       isFumble: attackRoll.isFumble,
       appliedBuffs: appliedBuffLabels,
+      attackBreakdown,
+      damageBreakdown,
       attackTooltip: attackRoll.output,
       damageTooltip: damageRoll.output
     };

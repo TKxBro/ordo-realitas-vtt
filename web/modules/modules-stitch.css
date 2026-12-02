@@ -2186,3 +2186,73 @@ body.companion-4g-mode .meet-video-tile video {
   filter: grayscale(0.75) !important;
   pointer-events: none !important;
 }
+
+
+/* Auditabilidade de Buffs + Destaque de Resultado 1 (Afortunado) nos dados de dano */
+.blog-buffs-strip {
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.crt-dmg-breakdown {
+  margin-top: 5px;
+  font-size: 11px;
+  color: #fde68a;
+  line-height: 1.35;
+}
+
+.crt-dmg-die small,
+.blog-die.dmg small {
+  font-size: 9px;
+  opacity: 0.72;
+  margin-left: 2px;
+}
+
+.crt-dmg-die.is-one,
+.blog-die.dmg.is-one {
+  border-color: #c084fc !important;
+  background: rgba(168, 85, 247, 0.28) !important;
+  color: #f3e8ff !important;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.5);
+}
+
+.crt-dmg-die.is-max,
+.blog-die.dmg.is-max {
+  border-color: #f5c451 !important;
+  color: #fef08a !important;
+}
+
+.blog-die.dmg.is-rerolled {
+  border-color: #34d399 !important;
+  background: rgba(16, 185, 129, 0.25) !important;
+  color: #a7f3d0 !important;
+}
+
+.btn-reroll-one {
+  margin-top: 6px;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid #c084fc;
+  color: #f3e8ff;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.btn-reroll-one:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.38);
+}
+
+.btn-reroll-one:disabled {
+  opacity: 0.75;
+  border-color: #34d399;
+  color: #a7f3d0;
+  cursor: default;
+}

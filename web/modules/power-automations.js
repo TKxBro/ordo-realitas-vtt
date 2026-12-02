@@ -107,15 +107,42 @@
 
   function spendCharacterPe(char, peAmount, powerName, ctx) {
     if (!peAmount || peAmount <= 0) return true;
-    const cur = parseInt(char.currentPe ?? char.pe ?? 0, 10) || 0;
+    const usePd = Boolean(char.isPdOn);
+    const resLbl = usePd ? 'PD' : 'PE';
+    const cur = parseInt(usePd ? (char.currentPd ?? char.pd ?? 0) : (char.currentPe ?? char.pe ?? 0), 10) || 0;
     if (cur < peAmount) {
-      const msg = `Pontos de Esforço insuficientes! ${char.name} possui ${cur} PE, mas "${powerName}" exige ${peAmount} PE.`;
+      const msg = `${usePd ? 'Pontos de Determinação' : 'Pontos de Esforço'} insuficientes! ${char.name} possui ${cur} ${resLbl}, mas "${powerName}" exige ${peAmount} ${resLbl}.`;
       if (ctx?.alertFn) ctx.alertFn(msg);
       return false;
     }
-    char.currentPe = cur - peAmount;
-    char.pe = char.currentPe;
+
+    // Verificação oficial de Limite de PE por Turno (Livro 1.3 p. 78)
+    const tac = (typeof globalThis !== 'undefined' && globalThis.TabletopTacticsEngine) ? globalThis.TabletopTacticsEngine : null;
+    if (tac && typeof tac.checkPeTurnBudget === 'function') {
+      const budget = tac.checkPeTurnBudget(char, peAmount);
+      if (!budget.withinLimit) {
+        const warnMsg = `⚠️ LIMITE DE ${resLbl}/TURNO EXCEDIDO!\n\n${char.name} já gastou ${budget.spent}/${budget.limit} ${resLbl} neste turno.\nGastar +${peAmount} ${resLbl} com "${powerName}" levaria o total para ${budget.wouldBe}/${budget.limit} ${resLbl}.\n\nDeseja forçar o gasto mesmo assim?`;
+        const ok = (typeof confirm === 'function') ? confirm(warnMsg) : false;
+        if (!ok) return false;
+      }
+    }
+
+    if (usePd) {
+      char.currentPd = cur - peAmount;
+      char.pd = char.currentPd;
+    } else {
+      char.currentPe = cur - peAmount;
+      char.pe = char.currentPe;
+    }
+
+    if (tac && typeof tac.recordPeTurnSpend === 'function') {
+      tac.recordPeTurnSpend(char, peAmount);
+    }
+
     if (ctx?.renderVitals) ctx.renderVitals();
+    if (typeof window !== 'undefined' && window.tabletopApp?.renderCrisPage1 && window.state?.activeDossierId === char.id) {
+      window.tabletopApp.renderCrisPage1(char);
+    }
     if (ctx?.broadcastVitals) ctx.broadcastVitals();
     if (ctx?.saveChar) ctx.saveChar();
     return true;

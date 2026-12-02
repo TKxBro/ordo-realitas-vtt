@@ -4048,9 +4048,27 @@
           dom.crtDmgMultBadge.textContent = roll.damageRoll.isCritical ? `(CRÍTICO x${roll.damageRoll.critMult}!)` : '';
           dom.crtDmgMultBadge.style.color = '#eab308';
         }
-        if (dom.crtDmgPool && (roll.damageRoll.diceRolls || roll.damageRoll.rolls)) {
-          const dRolls = roll.damageRoll.diceRolls || roll.damageRoll.rolls || [];
-          dom.crtDmgPool.innerHTML = dRolls.map(r => `<span class="crt-dmg-die">${r}</span>`).join(' ');
+        if (dom.crtDmgPool && (roll.damageRoll.diceDetails || roll.damageRoll.diceRolls || roll.damageRoll.rolls)) {
+          const details = Array.isArray(roll.damageRoll.diceDetails) && roll.damageRoll.diceDetails.length > 0
+            ? roll.damageRoll.diceDetails
+            : (roll.damageRoll.diceRolls || roll.damageRoll.rolls || []).map(v => ({ value: v, sides: 0 }));
+          const pillsHtml = details.map(d => {
+            const isOne = d.value === 1;
+            const isMax = d.sides > 0 && d.value === d.sides;
+            const cls = `crt-dmg-die${isOne ? ' is-one' : ''}${isMax ? ' is-max' : ''}`;
+            const title = d.sides ? `d${d.sides}${isOne ? ' (Resultado 1 — elegível p/ Afortunado)' : ''}` : '';
+            return `<span class="${cls}" title="${title}">${d.value}${d.sides ? `<small>d${d.sides}</small>` : ''}</span>`;
+          }).join(' ');
+
+          const dmgBd = Array.isArray(roll.damageBreakdown) && roll.damageBreakdown.length > 0
+            ? roll.damageBreakdown
+            : (Array.isArray(roll.damageRoll.breakdown) ? roll.damageRoll.breakdown : []);
+          const bdHtml = dmgBd.length > 0
+            ? `<div class="crt-dmg-breakdown">${dmgBd.map(b => `${b.value >= 0 ? '+' : ''}${b.value} <em>${b.label}</em>`).join(' • ')}</div>`
+            : ((roll.damageRoll.attrBonus || roll.damageRoll.staticBonus)
+              ? `<div class="crt-dmg-breakdown">+${(roll.damageRoll.attrBonus || 0) + (roll.damageRoll.staticBonus || 0)} <em>modificadores</em></div>`
+              : '');
+          dom.crtDmgPool.innerHTML = pillsHtml + bdHtml;
         }
         if (dom.crtDmgVal) {
           dom.crtDmgVal.textContent = roll.damageRoll.total;
@@ -4137,8 +4155,15 @@
       return `<span class="${cls}">${val}${isDiscarded ? '<small>d</small>' : ''}</span>`;
     }).join(' ');
 
+    const atkBd = Array.isArray(roll.attackBreakdown) ? roll.attackBreakdown : [];
+    const atkBreakdownHtml = atkBd.length > 0
+      ? atkBd.map(b => `${b.value >= 0 ? '+' : ''}${b.value} <small>(${b.label})</small>`).join(' ')
+      : (bonusStr ? `+ Bônus <strong>${bonusStr}</strong>` : '');
+    const buffsList = Array.isArray(roll.appliedBuffs) ? roll.appliedBuffs : [];
+
     let html = `
       <div class="blog-card-attack">
+        ${buffsList.length > 0 ? `<div class="blog-buffs-strip">⚡ <strong>Buffs Ativos:</strong> ${buffsList.join(' • ')}</div>` : ''}
         <!-- SEÇÃO ACERTO -->
         <div class="blog-sub-sec attack-sub">
           <div class="blog-sub-header">
@@ -4148,7 +4173,7 @@
           <div class="blog-dice-row">
             <div class="blog-pills-wrap">${d20Pills}</div>
             <div class="blog-math-breakdown">
-              <span>Dado <strong>${naturalDie}</strong> ${bonusStr ? `+ Bônus <strong>${bonusStr}</strong>` : ''} =</span>
+              <span>Dado <strong>${naturalDie}</strong> ${atkBreakdownHtml} =</span>
               <span class="blog-final-hit ${isCrit ? 'crit' : ''}">
                 ${roll.total} ${isCrit ? '💥 CRÍTICO!' : 'ACERTO'}
               </span>
@@ -4170,11 +4195,28 @@
     if (dmg) {
       const isCritDmg = Boolean(dmg.isCritical);
       const mult = dmg.critMult || critMult;
-      const dRolls = dmg.diceRolls || dmg.rolls || [];
-      const dmgPills = dRolls.map(r => `<span class="blog-die dmg">${r}</span>`).join(' ');
+      const dDetails = Array.isArray(dmg.diceDetails) && dmg.diceDetails.length > 0
+        ? dmg.diceDetails
+        : (dmg.diceRolls || dmg.rolls || []).map(v => ({ value: v, sides: 0 }));
+      const dRolls = dDetails.map(d => d.value);
+      const hasOneDie = dDetails.some(d => d.value === 1);
+      const firstOneDetail = dDetails.find(d => d.value === 1);
+      const dmgPills = dDetails.map(d => {
+        const isOne = d.value === 1;
+        const isMax = d.sides > 0 && d.value === d.sides;
+        const cls = `blog-die dmg${isOne ? ' is-one' : ''}${isMax ? ' is-max' : ''}`;
+        const tip = d.sides ? `d${d.sides}${isOne ? ' (Resultado 1 — Afortunado)' : ''}` : '';
+        return `<span class="${cls}" title="${tip}">${d.value}${d.sides ? `<small>d${d.sides}</small>` : ''}</span>`;
+      }).join(' ');
       const formulaStr = dmg.formula || '1d6';
-      const staticBon = dmg.staticBonus || 0;
-      const staticBonStr = staticBon !== 0 ? (staticBon > 0 ? `+${staticBon}` : `${staticBon}`) : '';
+      const dmgBd = Array.isArray(roll.damageBreakdown) && roll.damageBreakdown.length > 0
+        ? roll.damageBreakdown
+        : (Array.isArray(dmg.breakdown) ? dmg.breakdown : []);
+      const totalMod = (parseInt(dmg.staticBonus, 10) || 0) + (parseInt(dmg.attrBonus, 10) || 0);
+      const dmgModHtml = dmgBd.length > 0
+        ? dmgBd.map(b => `${b.value >= 0 ? '+' : ''}${b.value} <small>(${b.label})</small>`).join(' ')
+        : (totalMod !== 0 ? `${totalMod > 0 ? '+' : ''}${totalMod} <small>(Mod)</small>` : '');
+      const diceSum = dRolls.reduce((s, v) => s + (Number(v) || 0), 0);
 
       html += `
         <!-- SEÇÃO DANO -->
@@ -4186,11 +4228,12 @@
           <div class="blog-dice-row">
             <div class="blog-pills-wrap">${dmgPills}</div>
             <div class="blog-math-breakdown">
-              <span>Dados <strong>[${dRolls.join(', ')}]</strong> ${staticBonStr ? `+ Bônus <strong>${staticBonStr}</strong>` : ''} =</span>
+              <span>Dados <strong>${diceSum}</strong> [${dRolls.join(', ')}] ${dmgModHtml} =</span>
               <span class="blog-final-dmg ${isCritDmg ? 'crit' : ''}">
                 ${dmg.total} DANO
               </span>
             </div>
+            ${hasOneDie ? `<button type="button" class="btn-reroll-one" data-sides="${firstOneDetail?.sides || 6}" data-orig-total="${dmg.total}" onclick="window.handleAfortunadoRerollOne && window.handleAfortunadoRerollOne(this)">🎲 Re-rolar 1 (Afortunado${firstOneDetail?.sides ? ` • 1d${firstOneDetail.sides}` : ''})</button>` : ''}
           </div>
         </div>
       `;
@@ -4640,7 +4683,12 @@
     const isSecret = Boolean(isThreatOrNpc || (state.mode === 'gm' && dom.chkDrawerSecretToggle && dom.chkDrawerSecretToggle.checked));
 
     if (window.CrisEngine) {
+      const hadPendingBuffs = Boolean(char._pendingAttackBuffs);
       const res = window.CrisEngine.executeAttack(char, atk);
+      if (hadPendingBuffs) {
+        delete char._pendingAttackBuffs;
+        if (state.activeDossierId === char.id) renderAttacksList(char);
+      }
       res.title = `${char.name}: Ataque com ${atk.name}`;
 
       showCrisRollToast({
@@ -4655,6 +4703,9 @@
         isCritical: res.isCritical,
         isFumble: res.isFumble,
         damageRoll: res.damageRoll,
+        appliedBuffs: res.appliedBuffs,
+        attackBreakdown: res.attackBreakdown,
+        damageBreakdown: res.damageBreakdown,
         isSecret: isSecret
       });
 
@@ -9543,6 +9594,26 @@
   window.changeCharacterVital = changeCharacterVital;
   window.handleCastRitual = handleCastRitual;
   window.showCrisRollToast = showCrisRollToast;
+  window.handleAfortunadoRerollOne = function (btnEl) {
+    if (!btnEl || btnEl.disabled) return;
+    const sides = Math.max(2, parseInt(btnEl.getAttribute('data-sides'), 10) || 6);
+    const origTotal = parseInt(btnEl.getAttribute('data-orig-total'), 10) || 0;
+    const newVal = Math.floor(Math.random() * sides) + 1;
+    const delta = newVal - 1;
+    const nextTotal = origTotal + delta;
+    btnEl.disabled = true;
+    btnEl.textContent = `✦ Afortunado (1d${sides}): 1 → ${newVal} (Novo Total: ${nextTotal} DANO)`;
+    const card = btnEl.closest('.damage-sub');
+    const finalEl = card?.querySelector('.blog-final-dmg');
+    if (finalEl) finalEl.textContent = `${nextTotal} DANO`;
+    const onePill = card?.querySelector('.blog-die.dmg.is-one');
+    if (onePill) {
+      onePill.classList.remove('is-one');
+      onePill.classList.add('is-rerolled');
+      onePill.innerHTML = `${newVal}<small>d${sides}</small>`;
+    }
+    showToast(`✦ Afortunado re-rolou 1d${sides}: 1 → <strong>${newVal}</strong> (+${delta} dano • Novo total: <strong>${nextTotal}</strong>)!`, 'success');
+  };
   window.rollAttackAction = rollAttackAction;
   window.isGM = () => Boolean(state.isAuthorizedGM && state.mode === 'gm');
   window.refreshActiveDossierConditions = function (charId) {
