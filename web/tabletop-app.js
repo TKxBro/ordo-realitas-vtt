@@ -4233,7 +4233,7 @@
                 ${dmg.total} DANO
               </span>
             </div>
-            ${hasOneDie ? `<button type="button" class="btn-reroll-one" data-sides="${firstOneDetail?.sides || 6}" data-orig-total="${dmg.total}" onclick="window.handleAfortunadoRerollOne && window.handleAfortunadoRerollOne(this)">🎲 Re-rolar 1 (Afortunado${firstOneDetail?.sides ? ` • 1d${firstOneDetail.sides}` : ''})</button>` : ''}
+            ${(hasOneDie && roll.hasAfortunado) ? `<button type="button" class="btn-reroll-one" data-sides="${firstOneDetail?.sides || 6}" data-orig-total="${dmg.total}" onclick="window.handleAfortunadoRerollOne && window.handleAfortunadoRerollOne(this)">🎲 Re-rolar 1 (Afortunado${firstOneDetail?.sides ? ` • 1d${firstOneDetail.sides}` : ''})</button>` : ''}
           </div>
         </div>
       `;
@@ -4691,6 +4691,11 @@
       }
       res.title = `${char.name}: Ataque com ${atk.name}`;
 
+      const hasAfortunado = Boolean(
+        (window.PowerAutomations && typeof window.PowerAutomations.charHasPower === 'function' && window.PowerAutomations.charHasPower(char, 'afortunado')) ||
+        [...(char.abilities || []), ...(char.powers || [])].some(p => /afortunado/i.test(typeof p === 'string' ? p : (p?.name || '')))
+      );
+
       showCrisRollToast({
         author: char.name,
         title: res.title,
@@ -4706,6 +4711,7 @@
         appliedBuffs: res.appliedBuffs,
         attackBreakdown: res.attackBreakdown,
         damageBreakdown: res.damageBreakdown,
+        hasAfortunado,
         isSecret: isSecret
       });
 
