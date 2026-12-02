@@ -1316,7 +1316,7 @@
   }
 
   function checkAttackDistance(attackerTok, targetTok, attack, gridSize = 60) {
-    if (!attackerTok || !targetTok) return { inRange: true };
+    if (!attackerTok || !targetTok) return { inRange: true, blocked: false, rangePenalty: 0 };
     const g = Math.max(10, Number(gridSize) || 60);
     const r1 = (attackerTok.size || g) / 2;
     const r2 = (targetTok.size || g) / 2;
@@ -1328,16 +1328,30 @@
 
     const spec = resolveAttackMaxRangeMeters(attack);
     const inRange = distanceMeters <= (spec.maxMeters + 0.01);
+
+    // Regra Oficial Ordem 1.3 (p. 55):
+    // - Corpo a Corpo: bloqueio estrito além de 1,5m (ou 3m Alongada).
+    // - À Distância: até 1 categoria de alcance além do normal aplica -5 no ataque; além disso, bloqueio estrito!
+    const nextBandMap = { 9: 18, 18: 36, 36: 90, 90: 90 };
+    const hardMaxMeters = spec.isMelee ? spec.maxMeters : (nextBandMap[spec.maxMeters] || (spec.maxMeters * 2));
+    const blocked = distanceMeters > (hardMaxMeters + 0.01);
+    const rangePenalty = (!inRange && !blocked && !spec.isMelee) ? -5 : 0;
+
     return {
       inRange,
+      blocked,
+      rangePenalty,
       isMelee: spec.isMelee,
       distanceMeters,
       distanceSquares: squares,
       maxRangeMeters: spec.maxMeters,
+      hardMaxMeters,
       rangeLabel: spec.label,
-      warningText: inRange
-        ? ''
-        : `${attack?.name || 'Ataque'} tem alcance ${spec.label}, mas ${targetTok.name || 'o alvo'} está a ${distanceMeters}m (${squares}q)!`
+      warningText: blocked
+        ? `${attack?.name || 'Ataque'} tem alcance ${spec.label}, mas ${targetTok.name || 'o alvo'} está a ${distanceMeters}m (${squares}q). Aproxime-se para atacar!`
+        : (rangePenalty < 0
+          ? `${attack?.name || 'Ataque'} está 1 categoria além do alcance ${spec.label} (${distanceMeters}m) — penalidade oficial de -5 aplicada no ataque!`
+          : '')
     };
   }
 
