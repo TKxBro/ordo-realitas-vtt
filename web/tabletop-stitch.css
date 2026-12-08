@@ -1992,17 +1992,21 @@ body {
   scrollbar-width: none !important;
 }
 
-/* 3. Modais e popups no desktop centralizados dentro da área segura (sem cobrir topbar/dock) */
+/* 3. Modais e popups no desktop centralizados dentro da área segura (sem cobrir topbar/dock/map-action-bar) */
 @media (min-width: 901px) {
   .modal-dialog,
-  .enigma-modal-backdrop {
-    padding: 62px 18px 74px !important;
+  .enigma-modal-backdrop,
+  #modal-handouts-drawer,
+  #modal-handout-viewer {
+    padding: 62px 18px 128px !important;
     box-sizing: border-box !important;
   }
 
   .modal-dialog .modal-content,
   .enigma-modal-backdrop .enigma-modal-card,
-  .enigma-modal-backdrop .enigma-modal-window {
-    max-height: calc(100vh - 148px) !important;
+  .enigma-modal-backdrop .enigma-modal-window,
+  #modal-handouts-drawer .handouts-drawer-dialog,
+  #modal-handout-viewer .handout-viewer-dialog {
+    max-height: calc(100vh - 196px) !important;
   }
 }
