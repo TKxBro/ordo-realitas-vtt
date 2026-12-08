@@ -1930,3 +1930,79 @@ body {
     text-transform: uppercase !important;
   }
 }
+
+
+/* ==========================================================================
+   FIX RESPONSIVO: RECOLHER C.R.I.S + POPUPS SEM COBRIR BOTÕES (2026-12-08)
+   ========================================================================== */
+
+/* 1. Recolher Dossiê C.R.I.S de verdade para 0px (vence #sidebar-docs.sidebar-docs) */
+@media (min-width: 961px) {
+  #sidebar-docs.sidebar-docs.collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    flex: 0 0 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Quando o C.R.I.S está recolhido, desloca o pill de cenário para não ficar atrás de "▶ C.R.I.S" */
+  #sidebar-docs.collapsed ~ .tabletop-stage .stitch-map-scenario-pill {
+    left: 126px !important;
+  }
+
+  #sidebar-docs.collapsed ~ .tabletop-stage #btn-expand-sidebar {
+    top: 14px !important;
+    left: 14px !important;
+    z-index: 45 !important;
+  }
+}
+
+/* 2. Barra inferior do mapa e topbar compactas + rolagem horizontal suave sem cortar botões em 1366px */
+.map-action-bar {
+  max-width: calc(100% - 20px) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  padding: 4px 6px !important;
+  gap: 5px !important;
+}
+
+.map-action-bar::-webkit-scrollbar,
+.stitch-vtt-topbar::-webkit-scrollbar {
+  display: none;
+}
+
+.map-action-bar .map-btn {
+  padding: 6px 9px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.stitch-vtt-topbar {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+
+/* 3. Modais e popups no desktop centralizados dentro da área segura (sem cobrir topbar/dock) */
+@media (min-width: 901px) {
+  .modal-dialog,
+  .enigma-modal-backdrop {
+    padding: 62px 18px 74px !important;
+    box-sizing: border-box !important;
+  }
+
+  .modal-dialog .modal-content,
+  .enigma-modal-backdrop .enigma-modal-card,
+  .enigma-modal-backdrop .enigma-modal-window {
+    max-height: calc(100vh - 148px) !important;
+  }
+}

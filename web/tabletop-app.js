@@ -7922,8 +7922,24 @@
     const isFig = state.canvasEngine.getTokenShape && state.canvasEngine.getTokenShape(token) === 'figure';
     const topWorldOffset = isFig ? (visualH - (token.size || state.canvasEngine.gridSize) * 0.25) : (visualH / 2);
     const topPx = topWorldOffset * state.canvasEngine.scale;
-    dom.tokenFloatingHud.style.left = `${screen.x}px`;
-    dom.tokenFloatingHud.style.top = `${Math.max(60, screen.y - topPx - 12)}px`;
+
+    // Mantém o HUD do token dentro da área segura do mapa (sem cobrir a barra inferior nem o pill superior)
+    const vp = document.getElementById('viewport-container');
+    const vpW = vp ? vp.clientWidth : window.innerWidth;
+    const vpH = vp ? vp.clientHeight : window.innerHeight;
+    const hudW = dom.tokenFloatingHud.offsetWidth || 260;
+    const hudH = dom.tokenFloatingHud.offsetHeight || 86;
+
+    const minX = Math.round(hudW / 2) + 12;
+    const maxX = Math.max(minX, vpW - Math.round(hudW / 2) - 12);
+    const clampedX = Math.min(maxX, Math.max(minX, screen.x));
+
+    const minTop = 64;
+    const maxTop = Math.max(minTop, vpH - hudH - 68);
+    const clampedTop = Math.min(maxTop, Math.max(minTop, screen.y - topPx - 12));
+
+    dom.tokenFloatingHud.style.left = `${clampedX}px`;
+    dom.tokenFloatingHud.style.top = `${clampedTop}px`;
   }
 
   function handleTokenContextMenu(token, clientX, clientY) {
